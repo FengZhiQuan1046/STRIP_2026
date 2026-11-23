@@ -418,7 +418,9 @@ def parse_args(argv=None):
     )
     parser.add_argument("--seed", type=int, help="A seed for reproducible training.")
     runtime.add_arguments(parser)
-    args = runtime.prepare(parser.parse_args(argv))
+    from stripv4_runtime import add_arguments
+    add_arguments(parser)
+    args = runtime.prepare(parser.parse_args(argv), allow_stripv4=True)
 
     # # Sanity checks
     # if args.dataset_name is None and args.train_file is None and args.validation_file is None:
@@ -439,6 +441,9 @@ def parse_args(argv=None):
 
 def main(argv=None):
     args = parse_args(argv)
+    if args.mode == "stripv4":
+        from stripv4_generation import run
+        return run(args)
     if args.mode == "stripv3":
         from stripv3_runtime import main as strip_main
         return strip_main(args)

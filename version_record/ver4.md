@@ -98,3 +98,34 @@ datasets. Each dataset starts with fresh rank-32 LoRA training before pruning.
 Logs and outputs follow the STRIP directory structure. `predictions.json`
 contains official evaluation predictions from the selected configuration, and
 the batch summary under `outputs/summaries/` reports that accuracy.
+
+## 7. Generation experiment
+
+The launcher runs Natural Questions Open, GSM8K, and MBPP in that order. Launch the batch from the project root.
+
+```bash
+GPU_ID=1 bash cmd/stripv4_generation/run.sh
+```
+
+The launcher reads local Arrow caches for NQ-Open train/validation, GSM8K main train/test, and MBPP full train/test. It uses
+Meta-Llama-3-8B, rank-32 ordinary LoRA on Q/K/V/O/Up/Down, and response-only
+next-token training. The training split provides separate fit, guide, and
+search examples. Periodic evaluation generates responses greedily from
+prompt-only inputs. The log identifies the metric used for each task. NQ-Open scores normalized
+exact match against any reference alias. GSM8K scores numeric final-answer
+exact match using the last number after the final `####` delimiter, or the
+last number of the continuation if the delimiter is absent. MBPP scores an
+exact match of the parsed Python syntax tree against the reference solution.
+It is a strict structural proxy and can reject functionally equivalent code.
+
+Generation reuses the backbone rotation, DEU scoring, candidate search, and
+quality gate from reasoning. The search gate uses the dataset's exact-match metric.
+LoRA stays in memory between training and pruning. Outputs contain
+`predictions.json` and `stripv4_metrics.json`. The batch summary reports the
+selected model's official score. Logs and the retention plot are stored in
+`logs/stripv4/generation/<dataset>/<run_id>/`.
+
+For reasoning and generation, the retention plot fixes the final selected
+basis and set of pruned matrices. It varies the retention ratio from 100%
+to 5%, and reuses the official selected score at its corresponding ratio.
+When the intact model is selected, the plot contains the 100% point.

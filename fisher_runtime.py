@@ -38,7 +38,7 @@ def add_arguments(parser):
 def prepare(args, *, allow_stripv4=False):
     stripv4 = args.mode.lower() == "stripv4"
     if stripv4 and not allow_stripv4:
-        raise ValueError("STRIPv4 is supported by run_reasoning.py")
+        raise ValueError("STRIPv4 is supported by run_reasoning.py and run_generation.py")
     if args.adapter_path and args.mode.lower() != 'stripv3':
         saved = json.loads((Path(args.adapter_path)/'run_config.json').read_text())
         for name in ('mode', 'model_name_or_path', 'lora_rank', 'lora_alpha', 'num_experts', 'topk', 'target_modules'):

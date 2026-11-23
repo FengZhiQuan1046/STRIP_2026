@@ -106,7 +106,7 @@ def collect_guide(model, modules, loader, device):
         handles.append(module.base_layer.register_forward_pre_hook(capture))
     try:
         for batch in loader:
-            batch = {key: value.to(device) for key, value in batch.items()}
+            batch = {key: value.to(device) for key, value in batch.items() if isinstance(value, torch.Tensor)}
             mask = batch['attention_mask'].bool()
             model(**batch)
     finally:
@@ -147,7 +147,9 @@ def rotate(detectors, module, mode, block_size, align_rank, generator):
 
 @torch.no_grad()
 def candidates(modules, guide, args):
-    variants = {(kind, ratio): {} for kind in args.stripv4_bases for ratio in args.stripv4_keep_ratios}
+    sweep_ratios = tuple(percent / 100 for percent in range(95, 0, -5))
+    ratios = tuple(dict.fromkeys((*args.stripv4_keep_ratios, *sweep_ratios)))
+    variants = {(kind, ratio): {} for kind in args.stripv4_bases for ratio in ratios}
     details = []
     probes = {kind: [] for kind in args.stripv4_bases}
     for name, module in tqdm(modules.items(), desc='STRIPv4 factorization', unit='matrix'):
@@ -187,16 +189,42 @@ def candidates(modules, guide, args):
                                 deu_score=scores.cpu().tolist(), detector_rms=detector_rms.cpu().tolist(),
                                 effector_norm=effector_norm.cpu().tolist(), anchor_error=anchor_error,
                                 signed_lora_overlap=alignment.cpu().tolist()))
-            for ratio in args.stripv4_keep_ratios:
+            max_width = max(1, math.floor(min(weight.shape) * max(ratios)))
+            indices = order[:max_width]
+            stored_left = l_factor[:, indices].to(device='cpu', dtype=weight.dtype)
+            stored_right = h_factor[:, indices].to(device='cpu', dtype=weight.dtype)
+            for ratio in ratios:
                 width = max(1, math.floor(min(weight.shape) * ratio))
-                indices = order[:width]
-                variants[kind, ratio][name] = (l_factor[:, indices].to(device='cpu', dtype=weight.dtype),
-                                                h_factor[:, indices].to(device='cpu', dtype=weight.dtype))
+                variants[kind, ratio][name] = (stored_left[:, :width], stored_right[:, :width])
         guide.pop(name)
-    return variants, details, probes
+    return variants, details, probes, sweep_ratios
 
 
-def run(model, guide_loader, eval_loader, args, logger, *, search_loader):
+def plot_retention_curve(points, task, destination, *, ylabel='Evaluation accuracy (%)'):
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.figure import Figure
+
+    figure = Figure(figsize=(9, 5), layout='constrained')
+    FigureCanvasAgg(figure)
+    axis = figure.subplots()
+    for basis in dict.fromkeys(point['basis'] for point in points):
+        curve = [point for point in points if point['basis'] == basis]
+        axis.plot([100 * point['keep_ratio'] for point in curve],
+                  [100 * point['accuracy'] for point in curve], marker='o', label=basis)
+    axis.set(xlim=(101, 4), xticks=range(100, 0, -5), ylim=(0, 100),
+             xlabel='Components retained per target matrix (%)',
+             ylabel=ylabel, title=f'{task.upper()} — STRIPv4 retention sweep')
+    if len(points) == 1:
+        axis.annotate('Dense model selected; no matrices to sweep',
+                      xy=(100, 100 * points[0]['accuracy']), xytext=(10, 0),
+                      textcoords='offset points', va='center')
+    axis.grid(alpha=0.3)
+    axis.legend()
+    figure.savefig(destination, dpi=180)
+
+
+def run(model, guide_loader, eval_loader, args, logger, *, search_loader, evaluator=evaluate, generation=False,
+        accuracy_label="Evaluation accuracy"):
     model.eval().requires_grad_(False)
     device = next(model.parameters()).device
     modules = {name: module for name, module in model.named_modules()
@@ -207,15 +235,16 @@ def run(model, guide_loader, eval_loader, args, logger, *, search_loader):
     log_record(logger, 'hyperparameters', verified_target_count=len(modules),
                guide_samples=len(guide_loader.dataset), svd_dtype='float32')
     print('STRIPv4 evaluating intact LoRA model', flush=True)
-    baseline, (reference, targets) = evaluate(model, eval_loader, device)
-    search_baseline, _ = evaluate(model, search_loader, device)
+    baseline, (reference, targets) = evaluator(model, eval_loader, device)
+    search_baseline, _ = evaluator(model, search_loader, device)
     log_record(logger, 'evaluation', phase='search_baseline', step=0, **search_baseline)
     log_record(logger, 'evaluation', phase='baseline', step=0, **baseline)
     guide = collect_guide(model, modules, guide_loader, device)
-    variants, details, probes = candidates(modules, guide, args)
+    variants, details, probes, sweep_ratios = candidates(modules, guide, args)
+    probe_metric = 'accuracy' if generation else 'margin'
     ablations = []
     if args.stripv4_probe_count:
-        guide_baseline, _ = evaluate(model, guide_loader, device)
+        guide_baseline, _ = evaluator(model, guide_loader, device)
         log_record(logger, 'evaluation', phase='guide_baseline', **guide_baseline)
         for kind, entries in probes.items():
             for _, name, index, left, right in entries:
@@ -228,13 +257,13 @@ def run(model, guide_loader, eval_loader, args, logger, *, search_loader):
 
                 handle = layer.register_forward_hook(remove_component)
                 try:
-                    score, _ = evaluate(model, guide_loader, device)
+                    score, _ = evaluator(model, guide_loader, device)
                 finally:
                     handle.remove()
                 ablations.append(dict(basis=kind, module=name, index=index,
-                                      guide_margin_drop=guide_baseline['margin'] - score['margin']))
+                                      metric=probe_metric, guide_score_drop=guide_baseline[probe_metric] - score[probe_metric]))
                 log_record(logger, 'evaluation', phase='guide_probe', basis=kind, module=name,
-                           component=index, **score, guide_margin_drop=ablations[-1]['guide_margin_drop'])
+                           component=index, **score, guide_score_drop=ablations[-1]['guide_score_drop'], probe_metric=probe_metric)
     originals = {name: module.base_layer for name, module in modules.items()}
     results = []
     dense_scalars = sum(layer.weight.numel() for layer in originals.values())
@@ -244,46 +273,48 @@ def run(model, guide_loader, eval_loader, args, logger, *, search_loader):
     print('STRIPv4 screening pruning candidates on the search split', flush=True)
     step = 0
     selected_factors = {}
-    for (kind, ratio), factors in variants.items():
-        component_rows = {row['module']: row for row in details if row['basis'] == kind}
+    for kind in args.stripv4_bases:
+        for ratio in args.stripv4_keep_ratios:
+            factors = variants[kind, ratio]
+            component_rows = {row['module']: row for row in details if row['basis'] == kind}
 
-        def removed_energy_fraction(name):
-            scores = sorted(component_rows[name]['deu_score'], reverse=True)
-            width = factors[name][0].shape[1]
-            total = sum(value**2 for value in scores)
-            return sum(value**2 for value in scores[width:]) / max(total, 1e-30)
+            def removed_energy_fraction(name):
+                scores = sorted(component_rows[name]['deu_score'], reverse=True)
+                width = factors[name][0].shape[1]
+                total = sum(value**2 for value in scores)
+                return sum(value**2 for value in scores[width:]) / max(total, 1e-30)
 
-        ordered = sorted(factors, key=removed_energy_fraction)
-        ordered = [name for name in ordered if sum(t.numel() for t in factors[name]) <
-                   originals[name].weight.numel()]
-        widths = sorted({1, 4, 16, 64, len(ordered)} & set(range(1, len(ordered) + 1)))
-        for count in widths:
-            step += 1
-            subset = {name: factors[name] for name in ordered[:count]}
-            try:
-                for name, (left, right) in subset.items():
-                    modules[name].base_layer = FactorizedLinear(
-                        left.to(device), right.to(device), originals[name].bias)
-                score, _ = evaluate(model, search_loader, device)
-            finally:
-                for name in subset:
-                    modules[name].base_layer = originals[name]
-            cost = dense_scalars + sum(
-                l.numel() + h.numel() - originals[name].weight.numel()
-                for name, (l, h) in subset.items())
-            accepted = score['accuracy'] >= search_baseline['accuracy'] - args.stripv4_max_accuracy_drop
-            result = dict(basis=kind, keep_ratio=ratio, **score, eligible=accepted,
-                          backbone_factor_scalars=cost,
-                          retained_widths={name: left.shape[1] for name, (left, _) in subset.items()})
-            results.append(result)
-            log_record(logger, 'evaluation', phase='search', step=step, **result)
-            print(f'STRIPv4 {kind} {ratio:.0%}, {count} matrices: search accuracy {score["accuracy"]:.2%}', flush=True)
-            key = (cost, -score['accuracy'])
-            if accepted and key < selected_key:
-                selected_key = key
-                selected_factors = subset
-                selected = dict(phase='pruning', step=step, basis=kind, keep_ratio=ratio,
-                                pruned_matrices=count)
+            ordered = sorted(factors, key=removed_energy_fraction)
+            ordered = [name for name in ordered if sum(t.numel() for t in factors[name]) <
+                       originals[name].weight.numel()]
+            widths = sorted({1, 4, 16, 64, len(ordered)} & set(range(1, len(ordered) + 1)))
+            for count in widths:
+                step += 1
+                subset = {name: factors[name] for name in ordered[:count]}
+                try:
+                    for name, (left, right) in subset.items():
+                        modules[name].base_layer = FactorizedLinear(
+                            left.to(device), right.to(device), originals[name].bias)
+                    score, _ = evaluator(model, search_loader, device)
+                finally:
+                    for name in subset:
+                        modules[name].base_layer = originals[name]
+                cost = dense_scalars + sum(
+                    l.numel() + h.numel() - originals[name].weight.numel()
+                    for name, (l, h) in subset.items())
+                accepted = score['accuracy'] >= search_baseline['accuracy'] - args.stripv4_max_accuracy_drop
+                result = dict(basis=kind, keep_ratio=ratio, **score, eligible=accepted,
+                              backbone_factor_scalars=cost,
+                              retained_widths={name: left.shape[1] for name, (left, _) in subset.items()})
+                results.append(result)
+                log_record(logger, 'evaluation', phase='search', step=step, **result)
+                print(f'STRIPv4 {kind} {ratio:.0%}, {count} matrices: search accuracy {score["accuracy"]:.2%}', flush=True)
+                key = (cost, -score['accuracy'])
+                if accepted and key < selected_key:
+                    selected_key = key
+                    selected_factors = subset
+                    selected = dict(phase='pruning', step=step, basis=kind, keep_ratio=ratio,
+                                    pruned_matrices=count)
 
     if selected['phase'] == 'pruning':
         factors = selected_factors
@@ -291,22 +322,50 @@ def run(model, guide_loader, eval_loader, args, logger, *, search_loader):
             for name, (left, right) in factors.items():
                 modules[name].base_layer = FactorizedLinear(
                     left.to(device), right.to(device), originals[name].bias)
-            score, (selected_logits, _) = evaluate(model, eval_loader, device, reference)
+            score, (selected_logits, _) = evaluator(model, eval_loader, device, reference)
         finally:
             for name, layer in originals.items():
                 modules[name].base_layer = layer
         selected['accuracy'] = score['accuracy']
-        selected['margin'] = score['margin']
-    else:
+        if 'margin' in score:
+            selected['margin'] = score['margin']
+    elif 'margin' in baseline:
         selected['margin'] = baseline['margin']
 
-    rows = [dict(id=index, prediction=str(pred), predicted_label=str(pred),
+    rows = selected_logits if generation else [dict(id=index, prediction=str(pred), predicted_label=str(pred),
                  reference=str(target), correct=pred == target)
             for index, (pred, target) in enumerate(zip(selected_logits.argmax(-1).tolist(), targets.tolist()))]
     temporary = root / 'predictions.json.tmp'
     temporary.write_text(json.dumps(dict(**selected, predictions=rows), indent=2))
     temporary.replace(root / 'predictions.json')
     log_record(logger, 'evaluation', selected=True, **selected)
+    kind = selected['basis']
+    matrix_names = tuple(selected_factors)
+    curve = [dict(basis=kind, keep_ratio=1.0, pruned_matrices=0, **baseline)]
+    log_record(logger, 'evaluation', phase='retention_sweep', **curve[0])
+    if matrix_names:
+        selected_ratio = selected['keep_ratio']
+        for ratio in sorted({*sweep_ratios, selected_ratio}, reverse=True):
+            is_selected_ratio = ratio == selected_ratio
+            if is_selected_ratio:
+                score = {key: selected[key] for key in ('accuracy', 'margin') if key in selected}
+                score['samples'] = baseline['samples']
+            else:
+                try:
+                    for name in matrix_names:
+                        left, right = variants[kind, ratio][name]
+                        modules[name].base_layer = FactorizedLinear(
+                            left.to(device), right.to(device), originals[name].bias)
+                    score, _ = evaluator(model, eval_loader, device)
+                finally:
+                    for name in matrix_names:
+                        modules[name].base_layer = originals[name]
+            curve.append(dict(basis=kind, keep_ratio=ratio, pruned_matrices=len(matrix_names),
+                              selected_ratio=is_selected_ratio, **score))
+            log_record(logger, 'evaluation', phase='retention_sweep', **curve[-1])
+            print(f'STRIPv4 {kind} retention {ratio:.0%}: {score["accuracy"]:.2%}', flush=True)
+    plot_retention_curve(curve, args.task_name, Path(args.log_dir) / 'retention_accuracy.png',
+                         ylabel=f"{accuracy_label} (%)")
     metrics = dict(baseline=baseline, search_baseline=search_baseline, selected=selected,
-                   dense_target_scalars=dense_scalars, variants=results, guide_ablations=ablations)
+                   dense_target_scalars=dense_scalars, variants=results, guide_ablations=ablations, retention_sweep=curve)
     (root / 'stripv4_metrics.json').write_text(json.dumps(metrics, indent=2))
