@@ -1,0 +1,45 @@
+{
+  "started_at_taipei": "2026-10-30T03:25:38.741767+08:00",
+  "status": "running_verified",
+  "campaign": "stripv3_taskgrad_fp32_proxy_predictions_20261030_032538",
+  "tmux_session": "stripv3_reasoning_gpu2",
+  "tmux_window_id": "@11",
+  "physical_gpu": 2,
+  "model": "meta-llama/Meta-Llama-3-8B",
+  "tasks": [
+    "arcc",
+    "arce",
+    "boolq",
+    "obqa",
+    "piqa",
+    "siqa",
+    "winogrande",
+    "hellaswag"
+  ],
+  "gain_count_per_projection": 32,
+  "seed": 25252,
+  "gain_selection": "task_gradient",
+  "screening": "proxy",
+  "gain_master_dtype": "float32",
+  "backbone_dtype": "bfloat16",
+  "predictions_only": true,
+  "console": "/workspace/P78123011/Interpretable_LoRA/logs/stripv3/restarts/stripv3_taskgrad_fp32_proxy_predictions_20261030_032538_console.log",
+  "previous_processes_stopped": [
+    2419600,
+    2419622,
+    2419626
+  ],
+  "old_log_and_prediction_artifacts_retained": true,
+  "source_sha256": {
+    "stripv3_runtime.py": "32e439704b03de59b0c071c728b006761e79905eafcc431827fa4be7460f232c",
+    "models/stripv3_layer.py": "46598296f151093992701dca400fd0991c6a5d50a906aa86773b9850c25f4a0b",
+    "models/stripv3_model.py": "22dec06eea29e4546deb7d50fb27e658bafc1e4c56f6aba7409aea4b8fef9adb",
+    "cmd/stripv3_reasoning/gpu2_predictions.sh": "4633fe4ca9ecda875631f4879e58ecf0a079337ac77b6446e677ccdded7fb1fa",
+    "cmd/stripv3_reasoning/run.sh": "289f53776222927b1feddd46f0b9a20a2a9559270fa9bc2752eb1793a9b7b6b6"
+  },
+  "current_task": "arcc",
+  "phase": "svd_initialization",
+  "worker_pid": 2463085,
+  "current_log": "/workspace/P78123011/Interpretable_LoRA/logs/stripv3/kv_cache/arcc/stripv3_taskgrad_fp32_proxy_predictions_20261030_032538_20261030_032540/logging_stripv3.log",
+  "current_output": "/workspace/P78123011/Interpretable_LoRA/outputs/stripv3/kv_cache/arcc/r32/seed_25252/stripv3_taskgrad_fp32_proxy_predictions_20261030_032538_20261030_032540"
+}

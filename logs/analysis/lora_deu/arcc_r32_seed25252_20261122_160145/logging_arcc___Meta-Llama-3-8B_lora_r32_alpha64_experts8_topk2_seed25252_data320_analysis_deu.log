@@ -1,0 +1,49 @@
+2026-11-22 16:01:50,914 - root - INFO - Distributed environment: NO
+Num processes: 1
+Process index: 0
+Local process index: 0
+Device: cuda
+
+Mixed precision type: no
+
+2026-11-22 16:01:52,201 - models.modeling_utils - WARNING - `torch_dtype` is deprecated! Use `dtype` instead!
+2026-11-22 16:01:52,201 - models.modeling_utils - INFO - Offline mode: forcing local_files_only=True
+2026-11-22 16:01:52,201 - models.modeling_utils - INFO - loading weights file model.safetensors from cache at /dataspace/P78123011/cache/models--meta-llama--Meta-Llama-3-8B/snapshots/8cde5ca8380496c9a6cc7ef3a8b46a0372a1d920/model.safetensors.index.json
+2026-11-22 16:01:52,202 - models.modeling_utils - INFO - Instantiating LlamaForSequenceClassification model under default dtype torch.bfloat16.
+2026-11-22 16:01:52,337 - models.modeling_utils - INFO - Some weights of the model checkpoint at meta-llama/Meta-Llama-3-8B were not used when initializing LlamaForSequenceClassification: ['lm_head.weight']
+- This IS expected if you are initializing LlamaForSequenceClassification from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing LlamaForSequenceClassification from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+2026-11-22 16:01:52,337 - models.modeling_utils - WARNING - Some weights of LlamaForSequenceClassification were not initialized from the model checkpoint at meta-llama/Meta-Llama-3-8B and are newly initialized: ['score.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+2026-11-22 16:01:55,745 - root - INFO - Hyperparameters: {"version": "analysis_deu", "task_name": "arcc", "baseline": null, "eval_steps": 100, "mode": "lora", "train_file": "/workspace/P78123011/MediaTek_2026_LoRA/analysis/lora_deu/outputs/arcc_r32_seed25252_20261122_160145/data/train.jsonl", "validation_file": "/workspace/P78123011/MediaTek_2026_LoRA/analysis/lora_deu/outputs/arcc_r32_seed25252_20261122_160145/data/test.jsonl", "log_dir": "/workspace/P78123011/MediaTek_2026_LoRA/logs/analysis/lora_deu/arcc_r32_seed25252_20261122_160145", "output_dir": "/workspace/P78123011/MediaTek_2026_LoRA/analysis/lora_deu/outputs/arcc_r32_seed25252_20261122_160145/adapter", "scores_dir": null, "statistics_dir": "/workspace/P78123011/MediaTek_2026_LoRA/analysis/lora_deu/outputs/arcc_r32_seed25252_20261122_160145/statistics", "cache_dir": "/dataspace/P78123011/cache", "max_length": 200, "pad_to_max_length": false, "model_name_or_path": "meta-llama/Meta-Llama-3-8B", "use_slow_tokenizer": false, "per_device_train_batch_size": 8, "per_device_eval_batch_size": 8, "data_rank": 16, "data_num": 320, "lora_rank": 32, "lora_alpha": 64, "learning_rate": 8e-05, "learning_rate_router": 5e-08, "weight_decay": 0.1, "num_train_epochs": 14, "num_experts": 8, "topk": 2, "max_train_steps": null, "gradient_accumulation_steps": 1, "lr_scheduler_type": "linear", "num_warmup_steps": 200, "experiment_group": null, "expert_scaling": 1.0, "seed": 25252, "time": 0, "max_source_length": null, "max_target_length": 32, "tokenizer_name": null, "num_beams": 1, "max_train_samples": null, "max_eval_samples": null, "torch_dtype": "bfloat16", "action": "train", "adapter_path": null, "strip_revision": null, "stripv3_predictions_only": false, "stripv3_stage": "kv_cache", "stripv3_objective": null, "stripv3_layers": null, "stripv3_scale_rank": null, "stripv3_cache_length": 2048, "stripv3_rank_multiple": 64, "stripv3_kv_rank_multiple": 16, "stripv3_recovery_steps": 20, "stripv3_recovery_lr": 2e-05, "stripv3_rounds": 8, "stripv3_candidates": 4, "stripv3_guide_samples": 128, "stripv3_max_positions": 16, "stripv3_local_tolerance": 0.01, "stripv3_task_tolerance": 0.02, "stripv3_retention_tolerance": 0.02, "stripv3_retention_file": null, "stripv3_selector": "trajectory", "stripv3_gain_selection": "activation", "stripv3_screening": "exhaustive", "stripv3_benchmark_repeats": 5, "stripv3_benchmark_decode_tokens": 8, "max_new_tokens": 64, "skip_plot": true, "load_model_on_gpu": false, "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj", "up_proj", "down_proj"]}
+2026-11-22 16:01:55,748 - root - INFO - Number of Trainable Parameters: 65032192
+2026-11-22 16:01:55,800 - root - INFO - Initialization time: 3.5469107627868652 seconds.
+2026-11-22 16:01:55,800 - root - INFO - Run 0 hours.
+2026-11-22 16:01:55,800 - root - INFO - ***** Running training *****
+2026-11-22 16:01:55,800 - root - INFO -   Num examples = 1119
+2026-11-22 16:01:55,800 - root - INFO -   Num Epochs = 14
+2026-11-22 16:01:55,800 - root - INFO -   Instantaneous batch size per device = 8
+2026-11-22 16:01:55,800 - root - INFO -   Total train batch size (w. parallel, distributed & accumulation) = 8
+2026-11-22 16:01:55,800 - root - INFO -   Gradient Accumulation steps = 1
+2026-11-22 16:01:55,800 - root - INFO -   Total optimization steps = 1960
+2026-11-22 16:03:28,812 - root - INFO - epoch 0: {'accuracy': 0.7679180887372014}
+2026-11-22 16:05:02,524 - root - INFO - epoch 1: {'accuracy': 0.6143344709897611}
+2026-11-22 16:06:36,361 - root - INFO - epoch 2: {'accuracy': 0.7261092150170648}
+2026-11-22 16:08:10,312 - root - INFO - epoch 2: {'accuracy': 0.7337883959044369}
+2026-11-22 16:09:44,204 - root - INFO - epoch 3: {'accuracy': 0.7192832764505119}
+2026-11-22 16:11:18,145 - root - INFO - epoch 4: {'accuracy': 0.7329351535836177}
+2026-11-22 16:12:52,101 - root - INFO - epoch 4: {'accuracy': 0.7440273037542662}
+2026-11-22 16:14:26,077 - root - INFO - epoch 5: {'accuracy': 0.75}
+2026-11-22 16:15:59,913 - root - INFO - epoch 6: {'accuracy': 0.7474402730375427}
+2026-11-22 16:17:33,890 - root - INFO - epoch 7: {'accuracy': 0.7525597269624573}
+2026-11-22 16:19:07,763 - root - INFO - epoch 7: {'accuracy': 0.7542662116040956}
+2026-11-22 16:20:41,643 - root - INFO - epoch 8: {'accuracy': 0.7534129692832765}
+2026-11-22 16:22:15,519 - root - INFO - epoch 9: {'accuracy': 0.7517064846416383}
+2026-11-22 16:23:49,342 - root - INFO - epoch 9: {'accuracy': 0.7542662116040956}
+2026-11-22 16:25:23,218 - root - INFO - epoch 10: {'accuracy': 0.7517064846416383}
+2026-11-22 16:26:57,251 - root - INFO - epoch 11: {'accuracy': 0.7508532423208191}
+2026-11-22 16:28:31,179 - root - INFO - epoch 12: {'accuracy': 0.7525597269624573}
+2026-11-22 16:30:05,181 - root - INFO - epoch 12: {'accuracy': 0.7517064846416383}
+2026-11-22 16:31:39,080 - root - INFO - epoch 13: {'accuracy': 0.7508532423208191}
+2026-11-22 16:32:49,289 - root - INFO - epoch 13: {'accuracy': 0.7534129692832765}
+2026-11-22 16:32:49,295 - root - INFO - Max accuracy: 0.7679180887372014

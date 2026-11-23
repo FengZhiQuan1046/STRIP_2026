@@ -1,0 +1,91 @@
+{
+  "source_log": "logs/stripv3/kv_cache/arcc/stripv3_fp32svd_predictions_20261030_010025/logging_stripv3.log",
+  "observed_fitting_evaluations": [
+    {
+      "step": 100,
+      "accuracy": 0.7201365187713311
+    },
+    {
+      "step": 200,
+      "accuracy": 0.71160409556314
+    },
+    {
+      "step": 300,
+      "accuracy": 0.7158703071672355
+    },
+    {
+      "step": 400,
+      "accuracy": 0.7141638225255973
+    },
+    {
+      "step": 500,
+      "accuracy": 0.7133105802047781
+    },
+    {
+      "step": 600,
+      "accuracy": 0.7158703071672355
+    },
+    {
+      "step": 700,
+      "accuracy": 0.7150170648464164
+    },
+    {
+      "step": 800,
+      "accuracy": 0.712457337883959
+    },
+    {
+      "step": 900,
+      "accuracy": 0.7133105802047781
+    },
+    {
+      "step": 1000,
+      "accuracy": 0.7133105802047781
+    },
+    {
+      "step": 1100,
+      "accuracy": 0.7158703071672355
+    },
+    {
+      "step": 1200,
+      "accuracy": 0.7133105802047781
+    },
+    {
+      "step": 1300,
+      "accuracy": 0.71160409556314
+    },
+    {
+      "step": 1400,
+      "accuracy": 0.7107508532423208
+    },
+    {
+      "step": 1500,
+      "accuracy": 0.712457337883959
+    },
+    {
+      "step": 1565,
+      "accuracy": 0.7141638225255973
+    }
+  ],
+  "trainable_configuration": {
+    "svd_dtype": "float32",
+    "trainable_parameters": 6144
+  },
+  "facts": [
+    "Best observed fit accuracy is before compression",
+    "Only sparse native gains are trainable",
+    "All 1172 ARC-C eval prompts fit the 200-token budget",
+    "No letter/number alias-only mismatches in saved best predictions"
+  ],
+  "method_changes": [
+    "cross-view task-gradient gain selection",
+    "FP32 gain and singular-value masters",
+    "family-diverse proxy screening capped at twice existing candidate count",
+    "exact analytical exported-state byte accounting",
+    "aggregate logs without per-layer DEU identities"
+  ],
+  "tests": {
+    "stripv3_tests_passed": 12,
+    "large_model_improvement_verified": false
+  },
+  "live_process_policy": "Existing GPU2 process retained; it has not hot-reloaded the changes and retains its trajectory only in RAM."
+}
