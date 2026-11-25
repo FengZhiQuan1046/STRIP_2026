@@ -1,0 +1,290 @@
+2026-11-24 18:01:18,062 {"type": "hyperparameters", "version": "stripv6_backbone", "task_name": "piqa", "baseline": null, "eval_steps": 1000, "mode": "stripv6", "train_file": "/tmp/tmp.FKuJVApl2c/piqa-train.jsonl", "validation_file": "/tmp/tmp.FKuJVApl2c/piqa-eval.jsonl", "log_dir": "/workspace/P78123011/MediaTek_2026_LoRA/logs/stripv6/piqa/stripv6_backbone_20261124_015450_963742", "output_dir": "/workspace/P78123011/MediaTek_2026_LoRA/outputs/stripv6/backbone/piqa/r32/seed_25252/stripv6_backbone_20261124_015450_963742", "scores_dir": null, "statistics_dir": "/workspace/P78123011/MediaTek_2026_LoRA/outputs/stripv6/backbone/piqa/r32/seed_25252/stripv6_backbone_20261124_015450_963742", "cache_dir": "/dataspace/P78123011/cache", "max_length": 240, "pad_to_max_length": false, "model_name_or_path": "meta-llama/Meta-Llama-3-8B", "use_slow_tokenizer": false, "per_device_train_batch_size": 4, "per_device_eval_batch_size": 4, "data_rank": 16, "data_num": 320, "lora_rank": 32, "lora_alpha": 64, "learning_rate": 8e-05, "learning_rate_router": 5e-08, "weight_decay": 0.1, "num_train_epochs": 5, "num_experts": 8, "topk": 2, "max_train_steps": null, "gradient_accumulation_steps": 1, "lr_scheduler_type": "linear", "num_warmup_steps": 400, "experiment_group": null, "expert_scaling": 1.0, "seed": 25252, "time": 0, "max_source_length": null, "max_target_length": 32, "tokenizer_name": null, "num_beams": 1, "max_train_samples": null, "max_eval_samples": null, "torch_dtype": "bfloat16", "action": "train", "adapter_path": null, "strip_revision": null, "stripv3_predictions_only": false, "stripv3_stage": "kv_cache", "stripv3_objective": null, "stripv3_layers": null, "stripv3_scale_rank": null, "stripv3_cache_length": 2048, "stripv3_rank_multiple": 64, "stripv3_kv_rank_multiple": 16, "stripv3_recovery_steps": 20, "stripv3_recovery_lr": 2e-05, "stripv3_rounds": 8, "stripv3_candidates": 4, "stripv3_guide_samples": 128, "stripv3_max_positions": 16, "stripv3_local_tolerance": 0.01, "stripv3_task_tolerance": 0.02, "stripv3_retention_tolerance": 0.02, "stripv3_retention_file": null, "stripv3_selector": "trajectory", "stripv3_gain_selection": "activation", "stripv3_screening": "exhaustive", "stripv3_benchmark_repeats": 5, "stripv3_benchmark_decode_tokens": 8, "max_new_tokens": 64, "skip_plot": true, "load_model_on_gpu": false, "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj", "up_proj", "down_proj"], "stripv4_align_rank": 32, "stripv4_block_size": 64, "stripv4_guide_samples": 16, "stripv4_search_samples": 64, "stripv4_max_accuracy_drop": 0.02, "stripv4_keep_ratios": [0.25, 0.4], "stripv4_probe_count": 4, "stripv4_bases": ["native", "random", "lora"], "stripv5_guide_samples": 16, "stripv5_search_samples": 512, "stripv5_verify_samples": 128, "stripv5_max_accuracy_drop": 0.02, "stripv5_basis_trials": 8, "stripv5_search_steps": 32, "stripv5_block_size": 64, "stripv5_activation_only": false, "stripv6_guide_samples": 16, "stripv6_search_samples": 512, "stripv6_verify_samples": 128, "stripv6_bases": ["native"], "stripv6_block_size": 64, "stripv6_align_rank": 32}
+2026-11-24 18:01:26,610 {"type": "hyperparameters", "fit_samples": 15457, "epochs": 5, "optimization_steps": 19325}
+2026-11-24 18:09:35,977 {"type": "evaluation", "phase": "fit", "step": 1000, "epoch": 1, "accuracy": 0.7867246866226196, "margin": 0.8606321215629578, "samples": 1838}
+2026-11-24 18:17:44,859 {"type": "evaluation", "phase": "fit", "step": 2000, "epoch": 1, "accuracy": 0.8389554023742676, "margin": 2.276618003845215, "samples": 1838}
+2026-11-24 18:25:54,568 {"type": "evaluation", "phase": "fit", "step": 3000, "epoch": 1, "accuracy": 0.854733407497406, "margin": 4.038733959197998, "samples": 1838}
+2026-11-24 18:34:04,364 {"type": "evaluation", "phase": "fit", "step": 4000, "epoch": 2, "accuracy": 0.8879216313362122, "margin": 4.331076622009277, "samples": 1838}
+2026-11-24 18:42:14,214 {"type": "evaluation", "phase": "fit", "step": 5000, "epoch": 2, "accuracy": 0.8939064145088196, "margin": 4.747959613800049, "samples": 1838}
+2026-11-24 18:50:24,420 {"type": "evaluation", "phase": "fit", "step": 6000, "epoch": 2, "accuracy": 0.8966267704963684, "margin": 4.816585540771484, "samples": 1838}
+2026-11-24 18:58:34,478 {"type": "evaluation", "phase": "fit", "step": 7000, "epoch": 2, "accuracy": 0.8977149128913879, "margin": 5.178826808929443, "samples": 1838}
+2026-11-24 19:06:43,225 {"type": "evaluation", "phase": "fit", "step": 8000, "epoch": 3, "accuracy": 0.9031556248664856, "margin": 5.79121208190918, "samples": 1838}
+2026-11-24 19:14:52,073 {"type": "evaluation", "phase": "fit", "step": 9000, "epoch": 3, "accuracy": 0.9036996960639954, "margin": 6.76674222946167, "samples": 1838}
+2026-11-24 19:23:01,178 {"type": "evaluation", "phase": "fit", "step": 10000, "epoch": 3, "accuracy": 0.9009793400764465, "margin": 6.946649074554443, "samples": 1838}
+2026-11-24 19:31:09,996 {"type": "evaluation", "phase": "fit", "step": 11000, "epoch": 3, "accuracy": 0.9015234112739563, "margin": 7.24561071395874, "samples": 1838}
+2026-11-24 19:39:19,040 {"type": "evaluation", "phase": "fit", "step": 12000, "epoch": 4, "accuracy": 0.9009793400764465, "margin": 7.3848772048950195, "samples": 1838}
+2026-11-24 19:47:27,651 {"type": "evaluation", "phase": "fit", "step": 13000, "epoch": 4, "accuracy": 0.9009793400764465, "margin": 7.425915718078613, "samples": 1838}
+2026-11-24 19:55:36,138 {"type": "evaluation", "phase": "fit", "step": 14000, "epoch": 4, "accuracy": 0.9004352688789368, "margin": 7.455165386199951, "samples": 1838}
+2026-11-24 20:03:44,693 {"type": "evaluation", "phase": "fit", "step": 15000, "epoch": 4, "accuracy": 0.9004352688789368, "margin": 7.467223167419434, "samples": 1838}
+2026-11-24 20:11:53,201 {"type": "evaluation", "phase": "fit", "step": 16000, "epoch": 5, "accuracy": 0.9015234112739563, "margin": 7.471810817718506, "samples": 1838}
+2026-11-24 20:20:01,829 {"type": "evaluation", "phase": "fit", "step": 17000, "epoch": 5, "accuracy": 0.9015234112739563, "margin": 7.475694179534912, "samples": 1838}
+2026-11-24 20:28:10,536 {"type": "evaluation", "phase": "fit", "step": 18000, "epoch": 5, "accuracy": 0.9004352688789368, "margin": 7.47531270980835, "samples": 1838}
+2026-11-24 20:36:19,138 {"type": "evaluation", "phase": "fit", "step": 19000, "epoch": 5, "accuracy": 0.899891197681427, "margin": 7.472287654876709, "samples": 1838}
+2026-11-24 20:39:51,358 {"type": "evaluation", "phase": "fit", "step": 19325, "epoch": 5, "accuracy": 0.9004352688789368, "margin": 7.481052875518799, "samples": 1838}
+2026-11-24 20:39:51,393 {"type": "hyperparameters", "verified_target_count": 192, "cohort_size": 16, "actual_guide_samples": 16, "actual_search_samples": 512, "actual_verify_samples": 128, "svd_dtype": "float32", "decomposition": "backbone_only"}
+2026-11-24 20:41:10,647 {"type": "evaluation", "phase": "baseline", "pruned_matrices": 0, "factor_bytes": 10200547328, "accuracy": 0.9004352688789368, "margin": 7.481052875518799, "samples": 1838, "loss": 0.36455509066581726}
+2026-11-24 20:41:32,725 {"type": "evaluation", "phase": "search_baseline", "pruned_matrices": 0, "accuracy": 0.8828125, "margin": 7.299317359924316, "samples": 512, "loss": 0.40486738085746765}
+2026-11-24 20:41:38,242 {"type": "evaluation", "phase": "verification_baseline", "pruned_matrices": 0, "accuracy": 0.8828125, "margin": 7.321985244750977, "samples": 128, "loss": 0.38700225949287415}
+2026-11-24 20:54:10,603 {"type": "evaluation", "phase": "round_reference", "round": 1, "retention_percent": 100, "pruned_matrices": 0, "accuracy": 0.8828125, "margin": 7.299317359924316, "samples": 512, "loss": 0.40486738085746765}
+2026-11-24 20:54:33,837 {"type": "evaluation", "phase": "search_ratio", "round": 1, "basis": "native", "retention_percent": 95, "pruned_matrices": 16, "accuracy": 0.880859375}
+2026-11-24 20:54:56,394 {"type": "evaluation", "phase": "search_ratio", "round": 1, "basis": "native", "retention_percent": 90, "pruned_matrices": 16, "accuracy": 0.884765625}
+2026-11-24 20:55:19,584 {"type": "evaluation", "phase": "search_ratio", "round": 1, "basis": "native", "retention_percent": 85, "pruned_matrices": 16, "accuracy": 0.87890625}
+2026-11-24 20:55:42,090 {"type": "evaluation", "phase": "search_ratio", "round": 1, "basis": "native", "retention_percent": 80, "pruned_matrices": 16, "accuracy": 0.876953125}
+2026-11-24 20:56:04,213 {"type": "evaluation", "phase": "search_ratio", "round": 1, "basis": "native", "retention_percent": 75, "pruned_matrices": 16, "accuracy": 0.884765625}
+2026-11-24 20:56:27,142 {"type": "evaluation", "phase": "search_ratio", "round": 1, "basis": "native", "retention_percent": 70, "pruned_matrices": 16, "accuracy": 0.880859375}
+2026-11-24 20:56:49,613 {"type": "evaluation", "phase": "search_ratio", "round": 1, "basis": "native", "retention_percent": 65, "pruned_matrices": 16, "accuracy": 0.884765625}
+2026-11-24 20:57:12,458 {"type": "evaluation", "phase": "search_ratio", "round": 1, "basis": "native", "retention_percent": 60, "pruned_matrices": 16, "accuracy": 0.8828125}
+2026-11-24 20:57:34,862 {"type": "evaluation", "phase": "search_ratio", "round": 1, "basis": "native", "retention_percent": 55, "pruned_matrices": 16, "accuracy": 0.8828125}
+2026-11-24 20:57:56,967 {"type": "evaluation", "phase": "search_ratio", "round": 1, "basis": "native", "retention_percent": 50, "pruned_matrices": 16, "accuracy": 0.888671875}
+2026-11-24 20:58:19,627 {"type": "evaluation", "phase": "search_ratio", "round": 1, "basis": "native", "retention_percent": 45, "pruned_matrices": 16, "accuracy": 0.890625}
+2026-11-24 20:58:41,883 {"type": "evaluation", "phase": "search_ratio", "round": 1, "basis": "native", "retention_percent": 40, "pruned_matrices": 16, "accuracy": 0.88671875}
+2026-11-24 20:59:04,324 {"type": "evaluation", "phase": "search_ratio", "round": 1, "basis": "native", "retention_percent": 35, "pruned_matrices": 16, "accuracy": 0.890625}
+2026-11-24 20:59:26,499 {"type": "evaluation", "phase": "search_ratio", "round": 1, "basis": "native", "retention_percent": 30, "pruned_matrices": 16, "accuracy": 0.88671875}
+2026-11-24 20:59:48,450 {"type": "evaluation", "phase": "search_ratio", "round": 1, "basis": "native", "retention_percent": 25, "pruned_matrices": 16, "accuracy": 0.88671875}
+2026-11-24 21:00:10,658 {"type": "evaluation", "phase": "search_ratio", "round": 1, "basis": "native", "retention_percent": 20, "pruned_matrices": 16, "accuracy": 0.884765625}
+2026-11-24 21:00:32,660 {"type": "evaluation", "phase": "search_ratio", "round": 1, "basis": "native", "retention_percent": 15, "pruned_matrices": 16, "accuracy": 0.896484375}
+2026-11-24 21:00:54,672 {"type": "evaluation", "phase": "search_ratio", "round": 1, "basis": "native", "retention_percent": 10, "pruned_matrices": 16, "accuracy": 0.87890625}
+2026-11-24 21:01:16,523 {"type": "evaluation", "phase": "search_ratio", "round": 1, "basis": "native", "retention_percent": 5, "pruned_matrices": 16, "accuracy": 0.875}
+2026-11-24 21:01:22,067 {"type": "evaluation", "phase": "round_commit", "round": 1, "pruned_matrices": 16, "basis": "native", "retention_percent": 15, "factor_bytes": 9857978368, "accuracy": 0.8828125, "margin": 6.383394241333008, "samples": 128, "loss": 0.4692036211490631}
+2026-11-24 21:02:40,992 {"type": "evaluation", "phase": "round_evaluation", "round": 1, "pruned_matrices": 16, "factor_bytes": 9857978368, "retention_percent": 15, "selected": false, "accuracy": 0.8960826992988586, "margin": 6.701160907745361, "samples": 1838, "loss": 0.40003466606140137}
+2026-11-24 21:02:48,311 {"type": "evaluation", "phase": "round_reference", "round": 2, "retention_percent": 100, "pruned_matrices": 16, "accuracy": 0.896484375, "margin": 6.570136070251465, "samples": 512, "loss": 0.4260047376155853}
+2026-11-24 21:03:11,973 {"type": "evaluation", "phase": "search_ratio", "round": 2, "basis": "native", "retention_percent": 95, "pruned_matrices": 32, "accuracy": 0.892578125}
+2026-11-24 21:03:34,733 {"type": "evaluation", "phase": "search_ratio", "round": 2, "basis": "native", "retention_percent": 90, "pruned_matrices": 32, "accuracy": 0.89453125}
+2026-11-24 21:03:58,270 {"type": "evaluation", "phase": "search_ratio", "round": 2, "basis": "native", "retention_percent": 85, "pruned_matrices": 32, "accuracy": 0.8984375}
+2026-11-24 21:04:20,849 {"type": "evaluation", "phase": "search_ratio", "round": 2, "basis": "native", "retention_percent": 80, "pruned_matrices": 32, "accuracy": 0.892578125}
+2026-11-24 21:04:43,011 {"type": "evaluation", "phase": "search_ratio", "round": 2, "basis": "native", "retention_percent": 75, "pruned_matrices": 32, "accuracy": 0.896484375}
+2026-11-24 21:05:06,060 {"type": "evaluation", "phase": "search_ratio", "round": 2, "basis": "native", "retention_percent": 70, "pruned_matrices": 32, "accuracy": 0.896484375}
+2026-11-24 21:05:28,522 {"type": "evaluation", "phase": "search_ratio", "round": 2, "basis": "native", "retention_percent": 65, "pruned_matrices": 32, "accuracy": 0.892578125}
+2026-11-24 21:05:51,409 {"type": "evaluation", "phase": "search_ratio", "round": 2, "basis": "native", "retention_percent": 60, "pruned_matrices": 32, "accuracy": 0.892578125}
+2026-11-24 21:06:13,771 {"type": "evaluation", "phase": "search_ratio", "round": 2, "basis": "native", "retention_percent": 55, "pruned_matrices": 32, "accuracy": 0.892578125}
+2026-11-24 21:06:35,798 {"type": "evaluation", "phase": "search_ratio", "round": 2, "basis": "native", "retention_percent": 50, "pruned_matrices": 32, "accuracy": 0.890625}
+2026-11-24 21:06:58,415 {"type": "evaluation", "phase": "search_ratio", "round": 2, "basis": "native", "retention_percent": 45, "pruned_matrices": 32, "accuracy": 0.890625}
+2026-11-24 21:07:20,562 {"type": "evaluation", "phase": "search_ratio", "round": 2, "basis": "native", "retention_percent": 40, "pruned_matrices": 32, "accuracy": 0.89453125}
+2026-11-24 21:07:42,958 {"type": "evaluation", "phase": "search_ratio", "round": 2, "basis": "native", "retention_percent": 35, "pruned_matrices": 32, "accuracy": 0.89453125}
+2026-11-24 21:08:05,027 {"type": "evaluation", "phase": "search_ratio", "round": 2, "basis": "native", "retention_percent": 30, "pruned_matrices": 32, "accuracy": 0.888671875}
+2026-11-24 21:08:26,867 {"type": "evaluation", "phase": "search_ratio", "round": 2, "basis": "native", "retention_percent": 25, "pruned_matrices": 32, "accuracy": 0.890625}
+2026-11-24 21:08:49,027 {"type": "evaluation", "phase": "search_ratio", "round": 2, "basis": "native", "retention_percent": 20, "pruned_matrices": 32, "accuracy": 0.890625}
+2026-11-24 21:09:10,929 {"type": "evaluation", "phase": "search_ratio", "round": 2, "basis": "native", "retention_percent": 15, "pruned_matrices": 32, "accuracy": 0.8828125}
+2026-11-24 21:09:32,882 {"type": "evaluation", "phase": "search_ratio", "round": 2, "basis": "native", "retention_percent": 10, "pruned_matrices": 32, "accuracy": 0.880859375}
+2026-11-24 21:09:54,644 {"type": "evaluation", "phase": "search_ratio", "round": 2, "basis": "native", "retention_percent": 5, "pruned_matrices": 32, "accuracy": 0.880859375}
+2026-11-24 21:10:00,541 {"type": "evaluation", "phase": "round_commit", "round": 2, "pruned_matrices": 32, "basis": "native", "retention_percent": 85, "factor_bytes": 10233630720, "accuracy": 0.875, "margin": 6.387022495269775, "samples": 128, "loss": 0.47141632437705994}
+2026-11-24 21:11:24,613 {"type": "evaluation", "phase": "round_evaluation", "round": 2, "pruned_matrices": 32, "factor_bytes": 10233630720, "retention_percent": 85, "selected": false, "accuracy": 0.8977149128913879, "margin": 6.7067551612854, "samples": 1838, "loss": 0.40133699774742126}
+2026-11-24 21:11:31,111 {"type": "evaluation", "phase": "round_reference", "round": 3, "retention_percent": 100, "pruned_matrices": 32, "accuracy": 0.8984375, "margin": 6.5682268142700195, "samples": 512, "loss": 0.4262693524360657}
+2026-11-24 21:11:54,907 {"type": "evaluation", "phase": "search_ratio", "round": 3, "basis": "native", "retention_percent": 95, "pruned_matrices": 48, "accuracy": 0.890625}
+2026-11-24 21:12:18,634 {"type": "evaluation", "phase": "search_ratio", "round": 3, "basis": "native", "retention_percent": 90, "pruned_matrices": 48, "accuracy": 0.890625}
+2026-11-24 21:12:42,382 {"type": "evaluation", "phase": "search_ratio", "round": 3, "basis": "native", "retention_percent": 85, "pruned_matrices": 48, "accuracy": 0.88671875}
+2026-11-24 21:13:06,073 {"type": "evaluation", "phase": "search_ratio", "round": 3, "basis": "native", "retention_percent": 80, "pruned_matrices": 48, "accuracy": 0.88671875}
+2026-11-24 21:13:29,490 {"type": "evaluation", "phase": "search_ratio", "round": 3, "basis": "native", "retention_percent": 75, "pruned_matrices": 48, "accuracy": 0.888671875}
+2026-11-24 21:13:53,159 {"type": "evaluation", "phase": "search_ratio", "round": 3, "basis": "native", "retention_percent": 70, "pruned_matrices": 48, "accuracy": 0.890625}
+2026-11-24 21:14:16,811 {"type": "evaluation", "phase": "search_ratio", "round": 3, "basis": "native", "retention_percent": 65, "pruned_matrices": 48, "accuracy": 0.890625}
+2026-11-24 21:14:40,444 {"type": "evaluation", "phase": "search_ratio", "round": 3, "basis": "native", "retention_percent": 60, "pruned_matrices": 48, "accuracy": 0.890625}
+2026-11-24 21:15:04,044 {"type": "evaluation", "phase": "search_ratio", "round": 3, "basis": "native", "retention_percent": 55, "pruned_matrices": 48, "accuracy": 0.892578125}
+2026-11-24 21:15:27,438 {"type": "evaluation", "phase": "search_ratio", "round": 3, "basis": "native", "retention_percent": 50, "pruned_matrices": 48, "accuracy": 0.896484375}
+2026-11-24 21:15:51,009 {"type": "evaluation", "phase": "search_ratio", "round": 3, "basis": "native", "retention_percent": 45, "pruned_matrices": 48, "accuracy": 0.896484375}
+2026-11-24 21:16:14,524 {"type": "evaluation", "phase": "search_ratio", "round": 3, "basis": "native", "retention_percent": 40, "pruned_matrices": 48, "accuracy": 0.888671875}
+2026-11-24 21:16:38,037 {"type": "evaluation", "phase": "search_ratio", "round": 3, "basis": "native", "retention_percent": 35, "pruned_matrices": 48, "accuracy": 0.880859375}
+2026-11-24 21:17:01,514 {"type": "evaluation", "phase": "search_ratio", "round": 3, "basis": "native", "retention_percent": 30, "pruned_matrices": 48, "accuracy": 0.875}
+2026-11-24 21:17:24,830 {"type": "evaluation", "phase": "search_ratio", "round": 3, "basis": "native", "retention_percent": 25, "pruned_matrices": 48, "accuracy": 0.857421875}
+2026-11-24 21:17:48,220 {"type": "evaluation", "phase": "search_ratio", "round": 3, "basis": "native", "retention_percent": 20, "pruned_matrices": 48, "accuracy": 0.84765625}
+2026-11-24 21:18:11,574 {"type": "evaluation", "phase": "search_ratio", "round": 3, "basis": "native", "retention_percent": 15, "pruned_matrices": 48, "accuracy": 0.84375}
+2026-11-24 21:18:35,041 {"type": "evaluation", "phase": "search_ratio", "round": 3, "basis": "native", "retention_percent": 10, "pruned_matrices": 48, "accuracy": 0.814453125}
+2026-11-24 21:18:58,300 {"type": "evaluation", "phase": "search_ratio", "round": 3, "basis": "native", "retention_percent": 5, "pruned_matrices": 48, "accuracy": 0.748046875}
+2026-11-24 21:19:04,201 {"type": "evaluation", "phase": "round_commit", "round": 3, "pruned_matrices": 48, "basis": "native", "retention_percent": 45, "factor_bytes": 10175737856, "accuracy": 0.90625, "margin": 6.473137855529785, "samples": 128, "loss": 0.40775707364082336}
+2026-11-24 21:20:28,741 {"type": "evaluation", "phase": "round_evaluation", "round": 3, "pruned_matrices": 48, "factor_bytes": 10175737856, "retention_percent": 45, "selected": false, "accuracy": 0.8841131925582886, "margin": 6.62406587600708, "samples": 1838, "loss": 0.4336198568344116}
+2026-11-24 21:20:33,764 {"type": "evaluation", "phase": "round_reference", "round": 4, "retention_percent": 100, "pruned_matrices": 48, "accuracy": 0.896484375, "margin": 6.500934600830078, "samples": 512, "loss": 0.44642433524131775}
+2026-11-24 21:20:57,975 {"type": "evaluation", "phase": "search_ratio", "round": 4, "basis": "native", "retention_percent": 95, "pruned_matrices": 64, "accuracy": 0.8984375}
+2026-11-24 21:21:21,935 {"type": "evaluation", "phase": "search_ratio", "round": 4, "basis": "native", "retention_percent": 90, "pruned_matrices": 64, "accuracy": 0.896484375}
+2026-11-24 21:21:45,992 {"type": "evaluation", "phase": "search_ratio", "round": 4, "basis": "native", "retention_percent": 85, "pruned_matrices": 64, "accuracy": 0.890625}
+2026-11-24 21:22:09,868 {"type": "evaluation", "phase": "search_ratio", "round": 4, "basis": "native", "retention_percent": 80, "pruned_matrices": 64, "accuracy": 0.884765625}
+2026-11-24 21:22:33,405 {"type": "evaluation", "phase": "search_ratio", "round": 4, "basis": "native", "retention_percent": 75, "pruned_matrices": 64, "accuracy": 0.87890625}
+2026-11-24 21:22:57,321 {"type": "evaluation", "phase": "search_ratio", "round": 4, "basis": "native", "retention_percent": 70, "pruned_matrices": 64, "accuracy": 0.88671875}
+2026-11-24 21:23:21,112 {"type": "evaluation", "phase": "search_ratio", "round": 4, "basis": "native", "retention_percent": 65, "pruned_matrices": 64, "accuracy": 0.880859375}
+2026-11-24 21:23:44,956 {"type": "evaluation", "phase": "search_ratio", "round": 4, "basis": "native", "retention_percent": 60, "pruned_matrices": 64, "accuracy": 0.875}
+2026-11-24 21:24:08,675 {"type": "evaluation", "phase": "search_ratio", "round": 4, "basis": "native", "retention_percent": 55, "pruned_matrices": 64, "accuracy": 0.86328125}
+2026-11-24 21:24:32,129 {"type": "evaluation", "phase": "search_ratio", "round": 4, "basis": "native", "retention_percent": 50, "pruned_matrices": 64, "accuracy": 0.8515625}
+2026-11-24 21:24:55,831 {"type": "evaluation", "phase": "search_ratio", "round": 4, "basis": "native", "retention_percent": 45, "pruned_matrices": 64, "accuracy": 0.83203125}
+2026-11-24 21:25:19,425 {"type": "evaluation", "phase": "search_ratio", "round": 4, "basis": "native", "retention_percent": 40, "pruned_matrices": 64, "accuracy": 0.8203125}
+2026-11-24 21:25:43,053 {"type": "evaluation", "phase": "search_ratio", "round": 4, "basis": "native", "retention_percent": 35, "pruned_matrices": 64, "accuracy": 0.79296875}
+2026-11-24 21:26:06,615 {"type": "evaluation", "phase": "search_ratio", "round": 4, "basis": "native", "retention_percent": 30, "pruned_matrices": 64, "accuracy": 0.7421875}
+2026-11-24 21:26:29,966 {"type": "evaluation", "phase": "search_ratio", "round": 4, "basis": "native", "retention_percent": 25, "pruned_matrices": 64, "accuracy": 0.625}
+2026-11-24 21:26:53,437 {"type": "evaluation", "phase": "search_ratio", "round": 4, "basis": "native", "retention_percent": 20, "pruned_matrices": 64, "accuracy": 0.54296875}
+2026-11-24 21:27:16,811 {"type": "evaluation", "phase": "search_ratio", "round": 4, "basis": "native", "retention_percent": 15, "pruned_matrices": 64, "accuracy": 0.5}
+2026-11-24 21:27:40,160 {"type": "evaluation", "phase": "search_ratio", "round": 4, "basis": "native", "retention_percent": 10, "pruned_matrices": 64, "accuracy": 0.5}
+2026-11-24 21:28:03,454 {"type": "evaluation", "phase": "search_ratio", "round": 4, "basis": "native", "retention_percent": 5, "pruned_matrices": 64, "accuracy": 0.5}
+2026-11-24 21:28:09,506 {"type": "evaluation", "phase": "round_commit", "round": 4, "pruned_matrices": 64, "basis": "native", "retention_percent": 95, "factor_bytes": 10278268928, "accuracy": 0.8984375, "margin": 6.514970779418945, "samples": 128, "loss": 0.40145406126976013}
+2026-11-24 21:29:36,165 {"type": "evaluation", "phase": "round_evaluation", "round": 4, "pruned_matrices": 64, "factor_bytes": 10278268928, "retention_percent": 95, "selected": false, "accuracy": 0.8819369077682495, "margin": 6.609769821166992, "samples": 1838, "loss": 0.43819093704223633}
+2026-11-24 21:29:41,171 {"type": "evaluation", "phase": "round_reference", "round": 5, "retention_percent": 100, "pruned_matrices": 64, "accuracy": 0.8984375, "margin": 6.5540595054626465, "samples": 512, "loss": 0.44015687704086304}
+2026-11-24 21:30:06,897 {"type": "evaluation", "phase": "search_ratio", "round": 5, "basis": "native", "retention_percent": 95, "pruned_matrices": 80, "accuracy": 0.8984375}
+2026-11-24 21:30:31,749 {"type": "evaluation", "phase": "search_ratio", "round": 5, "basis": "native", "retention_percent": 90, "pruned_matrices": 80, "accuracy": 0.8984375}
+2026-11-24 21:30:57,156 {"type": "evaluation", "phase": "search_ratio", "round": 5, "basis": "native", "retention_percent": 85, "pruned_matrices": 80, "accuracy": 0.896484375}
+2026-11-24 21:31:21,830 {"type": "evaluation", "phase": "search_ratio", "round": 5, "basis": "native", "retention_percent": 80, "pruned_matrices": 80, "accuracy": 0.89453125}
+2026-11-24 21:31:46,078 {"type": "evaluation", "phase": "search_ratio", "round": 5, "basis": "native", "retention_percent": 75, "pruned_matrices": 80, "accuracy": 0.890625}
+2026-11-24 21:32:11,187 {"type": "evaluation", "phase": "search_ratio", "round": 5, "basis": "native", "retention_percent": 70, "pruned_matrices": 80, "accuracy": 0.892578125}
+2026-11-24 21:32:35,778 {"type": "evaluation", "phase": "search_ratio", "round": 5, "basis": "native", "retention_percent": 65, "pruned_matrices": 80, "accuracy": 0.896484375}
+2026-11-24 21:33:00,728 {"type": "evaluation", "phase": "search_ratio", "round": 5, "basis": "native", "retention_percent": 60, "pruned_matrices": 80, "accuracy": 0.890625}
+2026-11-24 21:33:25,402 {"type": "evaluation", "phase": "search_ratio", "round": 5, "basis": "native", "retention_percent": 55, "pruned_matrices": 80, "accuracy": 0.888671875}
+2026-11-24 21:33:49,522 {"type": "evaluation", "phase": "search_ratio", "round": 5, "basis": "native", "retention_percent": 50, "pruned_matrices": 80, "accuracy": 0.884765625}
+2026-11-24 21:34:14,197 {"type": "evaluation", "phase": "search_ratio", "round": 5, "basis": "native", "retention_percent": 45, "pruned_matrices": 80, "accuracy": 0.880859375}
+2026-11-24 21:34:38,503 {"type": "evaluation", "phase": "search_ratio", "round": 5, "basis": "native", "retention_percent": 40, "pruned_matrices": 80, "accuracy": 0.873046875}
+2026-11-24 21:35:03,002 {"type": "evaluation", "phase": "search_ratio", "round": 5, "basis": "native", "retention_percent": 35, "pruned_matrices": 80, "accuracy": 0.87109375}
+2026-11-24 21:35:27,202 {"type": "evaluation", "phase": "search_ratio", "round": 5, "basis": "native", "retention_percent": 30, "pruned_matrices": 80, "accuracy": 0.86328125}
+2026-11-24 21:35:51,149 {"type": "evaluation", "phase": "search_ratio", "round": 5, "basis": "native", "retention_percent": 25, "pruned_matrices": 80, "accuracy": 0.875}
+2026-11-24 21:36:15,388 {"type": "evaluation", "phase": "search_ratio", "round": 5, "basis": "native", "retention_percent": 20, "pruned_matrices": 80, "accuracy": 0.869140625}
+2026-11-24 21:36:39,411 {"type": "evaluation", "phase": "search_ratio", "round": 5, "basis": "native", "retention_percent": 15, "pruned_matrices": 80, "accuracy": 0.837890625}
+2026-11-24 21:37:03,483 {"type": "evaluation", "phase": "search_ratio", "round": 5, "basis": "native", "retention_percent": 10, "pruned_matrices": 80, "accuracy": 0.828125}
+2026-11-24 21:37:27,384 {"type": "evaluation", "phase": "search_ratio", "round": 5, "basis": "native", "retention_percent": 5, "pruned_matrices": 80, "accuracy": 0.779296875}
+2026-11-24 21:37:33,647 {"type": "evaluation", "phase": "round_commit", "round": 5, "pruned_matrices": 80, "basis": "native", "retention_percent": 90, "factor_bytes": 10587688960, "accuracy": 0.8984375, "margin": 6.332088470458984, "samples": 128, "loss": 0.39660879969596863}
+2026-11-24 21:39:03,078 {"type": "evaluation", "phase": "round_evaluation", "round": 5, "pruned_matrices": 80, "factor_bytes": 10587688960, "retention_percent": 90, "selected": false, "accuracy": 0.8841131925582886, "margin": 6.460045337677002, "samples": 1838, "loss": 0.42623233795166016}
+2026-11-24 21:39:07,918 {"type": "evaluation", "phase": "round_reference", "round": 6, "retention_percent": 100, "pruned_matrices": 80, "accuracy": 0.8984375, "margin": 6.4000067710876465, "samples": 512, "loss": 0.428309828042984}
+2026-11-24 21:39:34,558 {"type": "evaluation", "phase": "search_ratio", "round": 6, "basis": "native", "retention_percent": 95, "pruned_matrices": 96, "accuracy": 0.896484375}
+2026-11-24 21:40:00,281 {"type": "evaluation", "phase": "search_ratio", "round": 6, "basis": "native", "retention_percent": 90, "pruned_matrices": 96, "accuracy": 0.896484375}
+2026-11-24 21:40:26,608 {"type": "evaluation", "phase": "search_ratio", "round": 6, "basis": "native", "retention_percent": 85, "pruned_matrices": 96, "accuracy": 0.892578125}
+2026-11-24 21:40:52,116 {"type": "evaluation", "phase": "search_ratio", "round": 6, "basis": "native", "retention_percent": 80, "pruned_matrices": 96, "accuracy": 0.89453125}
+2026-11-24 21:41:17,204 {"type": "evaluation", "phase": "search_ratio", "round": 6, "basis": "native", "retention_percent": 75, "pruned_matrices": 96, "accuracy": 0.890625}
+2026-11-24 21:41:43,151 {"type": "evaluation", "phase": "search_ratio", "round": 6, "basis": "native", "retention_percent": 70, "pruned_matrices": 96, "accuracy": 0.888671875}
+2026-11-24 21:42:08,512 {"type": "evaluation", "phase": "search_ratio", "round": 6, "basis": "native", "retention_percent": 65, "pruned_matrices": 96, "accuracy": 0.88671875}
+2026-11-24 21:42:34,290 {"type": "evaluation", "phase": "search_ratio", "round": 6, "basis": "native", "retention_percent": 60, "pruned_matrices": 96, "accuracy": 0.890625}
+2026-11-24 21:42:59,558 {"type": "evaluation", "phase": "search_ratio", "round": 6, "basis": "native", "retention_percent": 55, "pruned_matrices": 96, "accuracy": 0.8828125}
+2026-11-24 21:43:24,503 {"type": "evaluation", "phase": "search_ratio", "round": 6, "basis": "native", "retention_percent": 50, "pruned_matrices": 96, "accuracy": 0.890625}
+2026-11-24 21:43:50,030 {"type": "evaluation", "phase": "search_ratio", "round": 6, "basis": "native", "retention_percent": 45, "pruned_matrices": 96, "accuracy": 0.884765625}
+2026-11-24 21:44:15,100 {"type": "evaluation", "phase": "search_ratio", "round": 6, "basis": "native", "retention_percent": 40, "pruned_matrices": 96, "accuracy": 0.880859375}
+2026-11-24 21:44:40,415 {"type": "evaluation", "phase": "search_ratio", "round": 6, "basis": "native", "retention_percent": 35, "pruned_matrices": 96, "accuracy": 0.873046875}
+2026-11-24 21:45:05,387 {"type": "evaluation", "phase": "search_ratio", "round": 6, "basis": "native", "retention_percent": 30, "pruned_matrices": 96, "accuracy": 0.87109375}
+2026-11-24 21:45:30,147 {"type": "evaluation", "phase": "search_ratio", "round": 6, "basis": "native", "retention_percent": 25, "pruned_matrices": 96, "accuracy": 0.87890625}
+2026-11-24 21:45:55,210 {"type": "evaluation", "phase": "search_ratio", "round": 6, "basis": "native", "retention_percent": 20, "pruned_matrices": 96, "accuracy": 0.861328125}
+2026-11-24 21:46:20,027 {"type": "evaluation", "phase": "search_ratio", "round": 6, "basis": "native", "retention_percent": 15, "pruned_matrices": 96, "accuracy": 0.849609375}
+2026-11-24 21:46:44,869 {"type": "evaluation", "phase": "search_ratio", "round": 6, "basis": "native", "retention_percent": 10, "pruned_matrices": 96, "accuracy": 0.814453125}
+2026-11-24 21:47:09,507 {"type": "evaluation", "phase": "search_ratio", "round": 6, "basis": "native", "retention_percent": 5, "pruned_matrices": 96, "accuracy": 0.75390625}
+2026-11-24 21:47:15,991 {"type": "evaluation", "phase": "round_commit", "round": 6, "pruned_matrices": 96, "basis": "native", "retention_percent": 90, "factor_bytes": 11017080832, "accuracy": 0.8984375, "margin": 6.329000473022461, "samples": 128, "loss": 0.395137220621109}
+2026-11-24 21:48:48,425 {"type": "evaluation", "phase": "round_evaluation", "round": 6, "pruned_matrices": 96, "factor_bytes": 11017080832, "retention_percent": 90, "selected": false, "accuracy": 0.8835691213607788, "margin": 6.452905178070068, "samples": 1838, "loss": 0.42611056566238403}
+2026-11-24 21:48:53,522 {"type": "evaluation", "phase": "round_reference", "round": 7, "retention_percent": 100, "pruned_matrices": 96, "accuracy": 0.896484375, "margin": 6.395785808563232, "samples": 512, "loss": 0.4273242652416229}
+2026-11-24 21:49:21,697 {"type": "evaluation", "phase": "search_ratio", "round": 7, "basis": "native", "retention_percent": 95, "pruned_matrices": 112, "accuracy": 0.892578125}
+2026-11-24 21:49:48,584 {"type": "evaluation", "phase": "search_ratio", "round": 7, "basis": "native", "retention_percent": 90, "pruned_matrices": 112, "accuracy": 0.896484375}
+2026-11-24 21:50:16,257 {"type": "evaluation", "phase": "search_ratio", "round": 7, "basis": "native", "retention_percent": 85, "pruned_matrices": 112, "accuracy": 0.884765625}
+2026-11-24 21:50:42,717 {"type": "evaluation", "phase": "search_ratio", "round": 7, "basis": "native", "retention_percent": 80, "pruned_matrices": 112, "accuracy": 0.87890625}
+2026-11-24 21:51:08,518 {"type": "evaluation", "phase": "search_ratio", "round": 7, "basis": "native", "retention_percent": 75, "pruned_matrices": 112, "accuracy": 0.875}
+2026-11-24 21:51:35,706 {"type": "evaluation", "phase": "search_ratio", "round": 7, "basis": "native", "retention_percent": 70, "pruned_matrices": 112, "accuracy": 0.865234375}
+2026-11-24 21:52:01,958 {"type": "evaluation", "phase": "search_ratio", "round": 7, "basis": "native", "retention_percent": 65, "pruned_matrices": 112, "accuracy": 0.849609375}
+2026-11-24 21:52:28,794 {"type": "evaluation", "phase": "search_ratio", "round": 7, "basis": "native", "retention_percent": 60, "pruned_matrices": 112, "accuracy": 0.8359375}
+2026-11-24 21:52:54,790 {"type": "evaluation", "phase": "search_ratio", "round": 7, "basis": "native", "retention_percent": 55, "pruned_matrices": 112, "accuracy": 0.833984375}
+2026-11-24 21:53:20,280 {"type": "evaluation", "phase": "search_ratio", "round": 7, "basis": "native", "retention_percent": 50, "pruned_matrices": 112, "accuracy": 0.8203125}
+2026-11-24 21:53:46,726 {"type": "evaluation", "phase": "search_ratio", "round": 7, "basis": "native", "retention_percent": 45, "pruned_matrices": 112, "accuracy": 0.81640625}
+2026-11-24 21:54:12,446 {"type": "evaluation", "phase": "search_ratio", "round": 7, "basis": "native", "retention_percent": 40, "pruned_matrices": 112, "accuracy": 0.76953125}
+2026-11-24 21:54:38,583 {"type": "evaluation", "phase": "search_ratio", "round": 7, "basis": "native", "retention_percent": 35, "pruned_matrices": 112, "accuracy": 0.728515625}
+2026-11-24 21:55:04,139 {"type": "evaluation", "phase": "search_ratio", "round": 7, "basis": "native", "retention_percent": 30, "pruned_matrices": 112, "accuracy": 0.6953125}
+2026-11-24 21:55:29,359 {"type": "evaluation", "phase": "search_ratio", "round": 7, "basis": "native", "retention_percent": 25, "pruned_matrices": 112, "accuracy": 0.66796875}
+2026-11-24 21:55:55,018 {"type": "evaluation", "phase": "search_ratio", "round": 7, "basis": "native", "retention_percent": 20, "pruned_matrices": 112, "accuracy": 0.625}
+2026-11-24 21:56:20,295 {"type": "evaluation", "phase": "search_ratio", "round": 7, "basis": "native", "retention_percent": 15, "pruned_matrices": 112, "accuracy": 0.5625}
+2026-11-24 21:56:45,627 {"type": "evaluation", "phase": "search_ratio", "round": 7, "basis": "native", "retention_percent": 10, "pruned_matrices": 112, "accuracy": 0.50390625}
+2026-11-24 21:57:10,776 {"type": "evaluation", "phase": "search_ratio", "round": 7, "basis": "native", "retention_percent": 5, "pruned_matrices": 112, "accuracy": 0.501953125}
+2026-11-24 21:57:17,515 {"type": "evaluation", "phase": "round_commit", "round": 7, "pruned_matrices": 112, "basis": "native", "retention_percent": 90, "factor_bytes": 11293517824, "accuracy": 0.890625, "margin": 6.12040901184082, "samples": 128, "loss": 0.3848768174648285}
+2026-11-24 21:58:53,442 {"type": "evaluation", "phase": "round_evaluation", "round": 7, "pruned_matrices": 112, "factor_bytes": 11293517824, "retention_percent": 90, "selected": false, "accuracy": 0.8857453465461731, "margin": 6.19727087020874, "samples": 1838, "loss": 0.42315810918807983}
+2026-11-24 21:58:58,172 {"type": "evaluation", "phase": "round_reference", "round": 8, "retention_percent": 100, "pruned_matrices": 112, "accuracy": 0.896484375, "margin": 6.108309268951416, "samples": 512, "loss": 0.41703277826309204}
+2026-11-24 21:59:27,610 {"type": "evaluation", "phase": "search_ratio", "round": 8, "basis": "native", "retention_percent": 95, "pruned_matrices": 128, "accuracy": 0.888671875}
+2026-11-24 21:59:55,374 {"type": "evaluation", "phase": "search_ratio", "round": 8, "basis": "native", "retention_percent": 90, "pruned_matrices": 128, "accuracy": 0.884765625}
+2026-11-24 22:00:24,235 {"type": "evaluation", "phase": "search_ratio", "round": 8, "basis": "native", "retention_percent": 85, "pruned_matrices": 128, "accuracy": 0.876953125}
+2026-11-24 22:00:51,769 {"type": "evaluation", "phase": "search_ratio", "round": 8, "basis": "native", "retention_percent": 80, "pruned_matrices": 128, "accuracy": 0.873046875}
+2026-11-24 22:01:18,472 {"type": "evaluation", "phase": "search_ratio", "round": 8, "basis": "native", "retention_percent": 75, "pruned_matrices": 128, "accuracy": 0.865234375}
+2026-11-24 22:01:46,800 {"type": "evaluation", "phase": "search_ratio", "round": 8, "basis": "native", "retention_percent": 70, "pruned_matrices": 128, "accuracy": 0.861328125}
+2026-11-24 22:02:14,062 {"type": "evaluation", "phase": "search_ratio", "round": 8, "basis": "native", "retention_percent": 65, "pruned_matrices": 128, "accuracy": 0.84765625}
+2026-11-24 22:02:42,016 {"type": "evaluation", "phase": "search_ratio", "round": 8, "basis": "native", "retention_percent": 60, "pruned_matrices": 128, "accuracy": 0.845703125}
+2026-11-24 22:03:09,068 {"type": "evaluation", "phase": "search_ratio", "round": 8, "basis": "native", "retention_percent": 55, "pruned_matrices": 128, "accuracy": 0.853515625}
+2026-11-24 22:03:35,516 {"type": "evaluation", "phase": "search_ratio", "round": 8, "basis": "native", "retention_percent": 50, "pruned_matrices": 128, "accuracy": 0.826171875}
+2026-11-24 22:04:03,005 {"type": "evaluation", "phase": "search_ratio", "round": 8, "basis": "native", "retention_percent": 45, "pruned_matrices": 128, "accuracy": 0.8046875}
+2026-11-24 22:04:29,681 {"type": "evaluation", "phase": "search_ratio", "round": 8, "basis": "native", "retention_percent": 40, "pruned_matrices": 128, "accuracy": 0.767578125}
+2026-11-24 22:04:56,833 {"type": "evaluation", "phase": "search_ratio", "round": 8, "basis": "native", "retention_percent": 35, "pruned_matrices": 128, "accuracy": 0.736328125}
+2026-11-24 22:05:23,397 {"type": "evaluation", "phase": "search_ratio", "round": 8, "basis": "native", "retention_percent": 30, "pruned_matrices": 128, "accuracy": 0.681640625}
+2026-11-24 22:05:49,541 {"type": "evaluation", "phase": "search_ratio", "round": 8, "basis": "native", "retention_percent": 25, "pruned_matrices": 128, "accuracy": 0.630859375}
+2026-11-24 22:06:16,132 {"type": "evaluation", "phase": "search_ratio", "round": 8, "basis": "native", "retention_percent": 20, "pruned_matrices": 128, "accuracy": 0.548828125}
+2026-11-24 22:06:42,565 {"type": "evaluation", "phase": "search_ratio", "round": 8, "basis": "native", "retention_percent": 15, "pruned_matrices": 128, "accuracy": 0.5}
+2026-11-24 22:07:08,776 {"type": "evaluation", "phase": "search_ratio", "round": 8, "basis": "native", "retention_percent": 10, "pruned_matrices": 128, "accuracy": 0.5}
+2026-11-24 22:07:34,756 {"type": "evaluation", "phase": "search_ratio", "round": 8, "basis": "native", "retention_percent": 5, "pruned_matrices": 128, "accuracy": 0.515625}
+2026-11-24 22:07:42,073 {"type": "evaluation", "phase": "round_commit", "round": 8, "pruned_matrices": 128, "basis": "native", "retention_percent": 95, "factor_bytes": 11611744256, "accuracy": 0.8828125, "margin": 6.204484939575195, "samples": 128, "loss": 0.3711971342563629}
+2026-11-24 22:09:26,605 {"type": "evaluation", "phase": "round_evaluation", "round": 8, "pruned_matrices": 128, "factor_bytes": 11611744256, "retention_percent": 95, "selected": false, "accuracy": 0.8824809789657593, "margin": 6.205560684204102, "samples": 1838, "loss": 0.4303992688655853}
+2026-11-24 22:09:30,994 {"type": "evaluation", "phase": "round_reference", "round": 9, "retention_percent": 100, "pruned_matrices": 128, "accuracy": 0.888671875, "margin": 6.157173156738281, "samples": 512, "loss": 0.41315552592277527}
+2026-11-24 22:10:02,573 {"type": "evaluation", "phase": "search_ratio", "round": 9, "basis": "native", "retention_percent": 95, "pruned_matrices": 144, "accuracy": 0.892578125}
+2026-11-24 22:10:32,608 {"type": "evaluation", "phase": "search_ratio", "round": 9, "basis": "native", "retention_percent": 90, "pruned_matrices": 144, "accuracy": 0.888671875}
+2026-11-24 22:11:03,674 {"type": "evaluation", "phase": "search_ratio", "round": 9, "basis": "native", "retention_percent": 85, "pruned_matrices": 144, "accuracy": 0.888671875}
+2026-11-24 22:11:33,507 {"type": "evaluation", "phase": "search_ratio", "round": 9, "basis": "native", "retention_percent": 80, "pruned_matrices": 144, "accuracy": 0.8828125}
+2026-11-24 22:12:02,590 {"type": "evaluation", "phase": "search_ratio", "round": 9, "basis": "native", "retention_percent": 75, "pruned_matrices": 144, "accuracy": 0.873046875}
+2026-11-24 22:12:33,142 {"type": "evaluation", "phase": "search_ratio", "round": 9, "basis": "native", "retention_percent": 70, "pruned_matrices": 144, "accuracy": 0.873046875}
+2026-11-24 22:13:02,760 {"type": "evaluation", "phase": "search_ratio", "round": 9, "basis": "native", "retention_percent": 65, "pruned_matrices": 144, "accuracy": 0.869140625}
+2026-11-24 22:13:32,965 {"type": "evaluation", "phase": "search_ratio", "round": 9, "basis": "native", "retention_percent": 60, "pruned_matrices": 144, "accuracy": 0.873046875}
+2026-11-24 22:14:02,337 {"type": "evaluation", "phase": "search_ratio", "round": 9, "basis": "native", "retention_percent": 55, "pruned_matrices": 144, "accuracy": 0.873046875}
+2026-11-24 22:14:31,095 {"type": "evaluation", "phase": "search_ratio", "round": 9, "basis": "native", "retention_percent": 50, "pruned_matrices": 144, "accuracy": 0.873046875}
+2026-11-24 22:15:00,836 {"type": "evaluation", "phase": "search_ratio", "round": 9, "basis": "native", "retention_percent": 45, "pruned_matrices": 144, "accuracy": 0.869140625}
+2026-11-24 22:15:29,860 {"type": "evaluation", "phase": "search_ratio", "round": 9, "basis": "native", "retention_percent": 40, "pruned_matrices": 144, "accuracy": 0.8671875}
+2026-11-24 22:15:59,319 {"type": "evaluation", "phase": "search_ratio", "round": 9, "basis": "native", "retention_percent": 35, "pruned_matrices": 144, "accuracy": 0.857421875}
+2026-11-24 22:16:28,199 {"type": "evaluation", "phase": "search_ratio", "round": 9, "basis": "native", "retention_percent": 30, "pruned_matrices": 144, "accuracy": 0.81640625}
+2026-11-24 22:16:56,736 {"type": "evaluation", "phase": "search_ratio", "round": 9, "basis": "native", "retention_percent": 25, "pruned_matrices": 144, "accuracy": 0.78125}
+2026-11-24 22:17:25,659 {"type": "evaluation", "phase": "search_ratio", "round": 9, "basis": "native", "retention_percent": 20, "pruned_matrices": 144, "accuracy": 0.72265625}
+2026-11-24 22:17:54,263 {"type": "evaluation", "phase": "search_ratio", "round": 9, "basis": "native", "retention_percent": 15, "pruned_matrices": 144, "accuracy": 0.638671875}
+2026-11-24 22:18:22,877 {"type": "evaluation", "phase": "search_ratio", "round": 9, "basis": "native", "retention_percent": 10, "pruned_matrices": 144, "accuracy": 0.544921875}
+2026-11-24 22:18:51,274 {"type": "evaluation", "phase": "search_ratio", "round": 9, "basis": "native", "retention_percent": 5, "pruned_matrices": 144, "accuracy": 0.546875}
+2026-11-24 22:18:59,126 {"type": "evaluation", "phase": "round_commit", "round": 9, "pruned_matrices": 144, "basis": "native", "retention_percent": 95, "factor_bytes": 11905538048, "accuracy": 0.875, "margin": 5.991360664367676, "samples": 128, "loss": 0.3895972967147827}
+2026-11-24 22:20:51,445 {"type": "evaluation", "phase": "round_evaluation", "round": 9, "pruned_matrices": 144, "factor_bytes": 11905538048, "retention_percent": 95, "selected": false, "accuracy": 0.8824809789657593, "margin": 6.064996242523193, "samples": 1838, "loss": 0.4257977604866028}
+2026-11-24 22:20:55,444 {"type": "evaluation", "phase": "round_reference", "round": 10, "retention_percent": 100, "pruned_matrices": 144, "accuracy": 0.892578125, "margin": 6.002349376678467, "samples": 512, "loss": 0.40593069791793823}
+2026-11-24 22:21:28,681 {"type": "evaluation", "phase": "search_ratio", "round": 10, "basis": "native", "retention_percent": 95, "pruned_matrices": 160, "accuracy": 0.88671875}
+2026-11-24 22:22:00,696 {"type": "evaluation", "phase": "search_ratio", "round": 10, "basis": "native", "retention_percent": 90, "pruned_matrices": 160, "accuracy": 0.876953125}
+2026-11-24 22:22:33,409 {"type": "evaluation", "phase": "search_ratio", "round": 10, "basis": "native", "retention_percent": 85, "pruned_matrices": 160, "accuracy": 0.876953125}
+2026-11-24 22:23:05,248 {"type": "evaluation", "phase": "search_ratio", "round": 10, "basis": "native", "retention_percent": 80, "pruned_matrices": 160, "accuracy": 0.873046875}
+2026-11-24 22:23:36,544 {"type": "evaluation", "phase": "search_ratio", "round": 10, "basis": "native", "retention_percent": 75, "pruned_matrices": 160, "accuracy": 0.869140625}
+2026-11-24 22:24:08,853 {"type": "evaluation", "phase": "search_ratio", "round": 10, "basis": "native", "retention_percent": 70, "pruned_matrices": 160, "accuracy": 0.849609375}
+2026-11-24 22:24:40,538 {"type": "evaluation", "phase": "search_ratio", "round": 10, "basis": "native", "retention_percent": 65, "pruned_matrices": 160, "accuracy": 0.845703125}
+2026-11-24 22:25:12,584 {"type": "evaluation", "phase": "search_ratio", "round": 10, "basis": "native", "retention_percent": 60, "pruned_matrices": 160, "accuracy": 0.83203125}
+2026-11-24 22:25:44,306 {"type": "evaluation", "phase": "search_ratio", "round": 10, "basis": "native", "retention_percent": 55, "pruned_matrices": 160, "accuracy": 0.814453125}
+2026-11-24 22:26:15,354 {"type": "evaluation", "phase": "search_ratio", "round": 10, "basis": "native", "retention_percent": 50, "pruned_matrices": 160, "accuracy": 0.8125}
+2026-11-24 22:26:47,131 {"type": "evaluation", "phase": "search_ratio", "round": 10, "basis": "native", "retention_percent": 45, "pruned_matrices": 160, "accuracy": 0.794921875}
+2026-11-24 22:27:18,408 {"type": "evaluation", "phase": "search_ratio", "round": 10, "basis": "native", "retention_percent": 40, "pruned_matrices": 160, "accuracy": 0.77734375}
+2026-11-24 22:27:49,971 {"type": "evaluation", "phase": "search_ratio", "round": 10, "basis": "native", "retention_percent": 35, "pruned_matrices": 160, "accuracy": 0.759765625}
+2026-11-24 22:28:21,161 {"type": "evaluation", "phase": "search_ratio", "round": 10, "basis": "native", "retention_percent": 30, "pruned_matrices": 160, "accuracy": 0.74609375}
+2026-11-24 22:28:52,079 {"type": "evaluation", "phase": "search_ratio", "round": 10, "basis": "native", "retention_percent": 25, "pruned_matrices": 160, "accuracy": 0.701171875}
+2026-11-24 22:29:23,307 {"type": "evaluation", "phase": "search_ratio", "round": 10, "basis": "native", "retention_percent": 20, "pruned_matrices": 160, "accuracy": 0.650390625}
+2026-11-24 22:29:54,300 {"type": "evaluation", "phase": "search_ratio", "round": 10, "basis": "native", "retention_percent": 15, "pruned_matrices": 160, "accuracy": 0.591796875}
+2026-11-24 22:30:25,282 {"type": "evaluation", "phase": "search_ratio", "round": 10, "basis": "native", "retention_percent": 10, "pruned_matrices": 160, "accuracy": 0.529296875}
+2026-11-24 22:30:56,064 {"type": "evaluation", "phase": "search_ratio", "round": 10, "basis": "native", "retention_percent": 5, "pruned_matrices": 160, "accuracy": 0.50390625}
+2026-11-24 22:31:04,373 {"type": "evaluation", "phase": "round_commit", "round": 10, "pruned_matrices": 160, "basis": "native", "retention_percent": 95, "factor_bytes": 12150466560, "accuracy": 0.8828125, "margin": 6.25526237487793, "samples": 128, "loss": 0.40479421615600586}
+2026-11-24 22:33:02,517 {"type": "evaluation", "phase": "round_evaluation", "round": 10, "pruned_matrices": 160, "factor_bytes": 12150466560, "retention_percent": 95, "selected": false, "accuracy": 0.8786724805831909, "margin": 6.2795796394348145, "samples": 1838, "loss": 0.4491744637489319}
+2026-11-24 22:33:05,670 {"type": "evaluation", "phase": "round_reference", "round": 11, "retention_percent": 100, "pruned_matrices": 160, "accuracy": 0.88671875, "margin": 6.208856582641602, "samples": 512, "loss": 0.4451974034309387}
+2026-11-24 22:33:41,326 {"type": "evaluation", "phase": "search_ratio", "round": 11, "basis": "native", "retention_percent": 95, "pruned_matrices": 176, "accuracy": 0.8828125}
+2026-11-24 22:34:15,165 {"type": "evaluation", "phase": "search_ratio", "round": 11, "basis": "native", "retention_percent": 90, "pruned_matrices": 176, "accuracy": 0.87890625}
+2026-11-24 22:34:50,070 {"type": "evaluation", "phase": "search_ratio", "round": 11, "basis": "native", "retention_percent": 85, "pruned_matrices": 176, "accuracy": 0.87109375}
+2026-11-24 22:35:23,642 {"type": "evaluation", "phase": "search_ratio", "round": 11, "basis": "native", "retention_percent": 80, "pruned_matrices": 176, "accuracy": 0.876953125}
+2026-11-24 22:35:56,501 {"type": "evaluation", "phase": "search_ratio", "round": 11, "basis": "native", "retention_percent": 75, "pruned_matrices": 176, "accuracy": 0.8828125}
+2026-11-24 22:36:30,858 {"type": "evaluation", "phase": "search_ratio", "round": 11, "basis": "native", "retention_percent": 70, "pruned_matrices": 176, "accuracy": 0.8671875}
+2026-11-24 22:37:04,242 {"type": "evaluation", "phase": "search_ratio", "round": 11, "basis": "native", "retention_percent": 65, "pruned_matrices": 176, "accuracy": 0.8671875}
+2026-11-24 22:37:38,152 {"type": "evaluation", "phase": "search_ratio", "round": 11, "basis": "native", "retention_percent": 60, "pruned_matrices": 176, "accuracy": 0.857421875}
+2026-11-24 22:38:11,252 {"type": "evaluation", "phase": "search_ratio", "round": 11, "basis": "native", "retention_percent": 55, "pruned_matrices": 176, "accuracy": 0.84765625}
+2026-11-24 22:38:43,791 {"type": "evaluation", "phase": "search_ratio", "round": 11, "basis": "native", "retention_percent": 50, "pruned_matrices": 176, "accuracy": 0.82421875}
+2026-11-24 22:39:17,286 {"type": "evaluation", "phase": "search_ratio", "round": 11, "basis": "native", "retention_percent": 45, "pruned_matrices": 176, "accuracy": 0.814453125}
+2026-11-24 22:39:50,020 {"type": "evaluation", "phase": "search_ratio", "round": 11, "basis": "native", "retention_percent": 40, "pruned_matrices": 176, "accuracy": 0.7890625}
+2026-11-24 22:40:23,221 {"type": "evaluation", "phase": "search_ratio", "round": 11, "basis": "native", "retention_percent": 35, "pruned_matrices": 176, "accuracy": 0.744140625}
+2026-11-24 22:40:55,864 {"type": "evaluation", "phase": "search_ratio", "round": 11, "basis": "native", "retention_percent": 30, "pruned_matrices": 176, "accuracy": 0.716796875}
+2026-11-24 22:41:28,110 {"type": "evaluation", "phase": "search_ratio", "round": 11, "basis": "native", "retention_percent": 25, "pruned_matrices": 176, "accuracy": 0.68359375}
+2026-11-24 22:42:00,890 {"type": "evaluation", "phase": "search_ratio", "round": 11, "basis": "native", "retention_percent": 20, "pruned_matrices": 176, "accuracy": 0.65234375}
+2026-11-24 22:42:33,241 {"type": "evaluation", "phase": "search_ratio", "round": 11, "basis": "native", "retention_percent": 15, "pruned_matrices": 176, "accuracy": 0.580078125}
+2026-11-24 22:43:05,598 {"type": "evaluation", "phase": "search_ratio", "round": 11, "basis": "native", "retention_percent": 10, "pruned_matrices": 176, "accuracy": 0.548828125}
+2026-11-24 22:43:37,682 {"type": "evaluation", "phase": "search_ratio", "round": 11, "basis": "native", "retention_percent": 5, "pruned_matrices": 176, "accuracy": 0.521484375}
+2026-11-24 22:43:46,016 {"type": "evaluation", "phase": "round_commit", "round": 11, "pruned_matrices": 176, "basis": "native", "retention_percent": 75, "factor_bytes": 12094367744, "accuracy": 0.84375, "margin": 5.194828033447266, "samples": 128, "loss": 0.5607470273971558}
+2026-11-24 22:45:44,070 {"type": "evaluation", "phase": "round_evaluation", "round": 11, "pruned_matrices": 176, "factor_bytes": 12094367744, "retention_percent": 75, "selected": false, "accuracy": 0.8531011939048767, "margin": 5.476649284362793, "samples": 1838, "loss": 0.570758581161499}
+2026-11-24 22:45:46,041 {"type": "evaluation", "phase": "round_reference", "round": 12, "retention_percent": 100, "pruned_matrices": 176, "accuracy": 0.8828125, "margin": 5.577541351318359, "samples": 512, "loss": 0.45379406213760376}
+2026-11-24 22:46:20,478 {"type": "evaluation", "phase": "search_ratio", "round": 12, "basis": "native", "retention_percent": 95, "pruned_matrices": 192, "accuracy": 0.88671875}
+2026-11-24 22:46:53,899 {"type": "evaluation", "phase": "search_ratio", "round": 12, "basis": "native", "retention_percent": 90, "pruned_matrices": 192, "accuracy": 0.8828125}
+2026-11-24 22:47:27,740 {"type": "evaluation", "phase": "search_ratio", "round": 12, "basis": "native", "retention_percent": 85, "pruned_matrices": 192, "accuracy": 0.869140625}
+2026-11-24 22:48:01,016 {"type": "evaluation", "phase": "search_ratio", "round": 12, "basis": "native", "retention_percent": 80, "pruned_matrices": 192, "accuracy": 0.859375}
+2026-11-24 22:48:33,786 {"type": "evaluation", "phase": "search_ratio", "round": 12, "basis": "native", "retention_percent": 75, "pruned_matrices": 192, "accuracy": 0.857421875}
+2026-11-24 22:49:07,340 {"type": "evaluation", "phase": "search_ratio", "round": 12, "basis": "native", "retention_percent": 70, "pruned_matrices": 192, "accuracy": 0.84765625}
+2026-11-24 22:49:40,509 {"type": "evaluation", "phase": "search_ratio", "round": 12, "basis": "native", "retention_percent": 65, "pruned_matrices": 192, "accuracy": 0.736328125}
+2026-11-24 22:50:13,872 {"type": "evaluation", "phase": "search_ratio", "round": 12, "basis": "native", "retention_percent": 60, "pruned_matrices": 192, "accuracy": 0.734375}
+2026-11-24 22:50:46,887 {"type": "evaluation", "phase": "search_ratio", "round": 12, "basis": "native", "retention_percent": 55, "pruned_matrices": 192, "accuracy": 0.6953125}
+2026-11-24 22:51:19,553 {"type": "evaluation", "phase": "search_ratio", "round": 12, "basis": "native", "retention_percent": 50, "pruned_matrices": 192, "accuracy": 0.693359375}
+2026-11-24 22:51:52,685 {"type": "evaluation", "phase": "search_ratio", "round": 12, "basis": "native", "retention_percent": 45, "pruned_matrices": 192, "accuracy": 0.60546875}
+2026-11-24 22:52:25,484 {"type": "evaluation", "phase": "search_ratio", "round": 12, "basis": "native", "retention_percent": 40, "pruned_matrices": 192, "accuracy": 0.609375}
+2026-11-24 22:52:58,430 {"type": "evaluation", "phase": "search_ratio", "round": 12, "basis": "native", "retention_percent": 35, "pruned_matrices": 192, "accuracy": 0.580078125}
+2026-11-24 22:53:31,139 {"type": "evaluation", "phase": "search_ratio", "round": 12, "basis": "native", "retention_percent": 30, "pruned_matrices": 192, "accuracy": 0.5703125}
+2026-11-24 22:54:03,603 {"type": "evaluation", "phase": "search_ratio", "round": 12, "basis": "native", "retention_percent": 25, "pruned_matrices": 192, "accuracy": 0.486328125}
+2026-11-24 22:54:36,317 {"type": "evaluation", "phase": "search_ratio", "round": 12, "basis": "native", "retention_percent": 20, "pruned_matrices": 192, "accuracy": 0.470703125}
+2026-11-24 22:55:08,892 {"type": "evaluation", "phase": "search_ratio", "round": 12, "basis": "native", "retention_percent": 15, "pruned_matrices": 192, "accuracy": 0.51953125}
+2026-11-24 22:55:41,462 {"type": "evaluation", "phase": "search_ratio", "round": 12, "basis": "native", "retention_percent": 10, "pruned_matrices": 192, "accuracy": 0.501953125}
+2026-11-24 22:56:13,903 {"type": "evaluation", "phase": "search_ratio", "round": 12, "basis": "native", "retention_percent": 5, "pruned_matrices": 192, "accuracy": 0.50390625}
+2026-11-24 22:56:22,445 {"type": "evaluation", "phase": "round_commit", "round": 12, "pruned_matrices": 192, "basis": "native", "retention_percent": 95, "factor_bytes": 12265998336, "accuracy": 0.84375, "margin": 5.046348571777344, "samples": 128, "loss": 0.5914033651351929}
+2026-11-24 22:58:24,360 {"type": "evaluation", "phase": "pruning", "round": 12, "pruned_matrices": 192, "factor_bytes": 12265998336, "retention_percent": 95, "selected": true, "accuracy": 0.8520130515098572, "margin": 5.322141170501709, "samples": 1838, "loss": 0.5848960280418396}

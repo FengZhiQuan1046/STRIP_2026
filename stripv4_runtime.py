@@ -26,14 +26,14 @@ def add_arguments(parser):
     group.add_argument('--stripv4_bases', choices=BASES, nargs='+', default=list(BASES))
 
 
-def make_logger(args):
-    logger = logging.getLogger('stripv4')
+def make_logger(args, *, mode='stripv4'):
+    logger = logging.getLogger(mode)
     logger.setLevel(logging.INFO)
     logger.propagate = False
     for handler in logger.handlers[:]:
         logger.removeHandler(handler)
         handler.close()
-    handler = logging.FileHandler(Path(args.log_dir) / 'logging_stripv4.log')
+    handler = logging.FileHandler(Path(args.log_dir) / f'logging_{mode}.log')
     handler.setFormatter(logging.Formatter('%(asctime)s %(message)s'))
     logger.addHandler(handler)
     return logger
@@ -210,7 +210,7 @@ def plot_retention_curve(points, task, destination, *, ylabel='Evaluation accura
     for basis in dict.fromkeys(point['basis'] for point in points):
         curve = [point for point in points if point['basis'] == basis]
         axis.plot([100 * point['keep_ratio'] for point in curve],
-                  [100 * point['accuracy'] for point in curve], marker='o', label=basis)
+                  [100 * point['accuracy'] for point in curve], marker='o')
     axis.set(xlim=(101, 4), xticks=range(100, 0, -5), ylim=(0, 100),
              xlabel='Components retained per target matrix (%)',
              ylabel=ylabel, title=f'{task.upper()} — STRIPv4 retention sweep')
@@ -219,7 +219,6 @@ def plot_retention_curve(points, task, destination, *, ylabel='Evaluation accura
                       xy=(100, 100 * points[0]['accuracy']), xytext=(10, 0),
                       textcoords='offset points', va='center')
     axis.grid(alpha=0.3)
-    axis.legend()
     figure.savefig(destination, dpi=180)
 
 

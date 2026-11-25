@@ -113,7 +113,7 @@ metrics = {
 
 from models import lora_layer, lora_moe_layer, stripv3_layer
 
-mode_mapping = {'lora': 'LORA', 'molora': 'MOLORA', 'stripv3': 'STRIPV3', 'stripv4': 'LORA'}
+mode_mapping = {'lora': 'LORA', 'molora': 'MOLORA', 'stripv3': 'STRIPV3', 'stripv4': 'LORA', 'stripv5': 'LORA', 'stripv6': 'LORA'}
 package_mapping = {'lora': lora_layer, 'molora': lora_moe_layer, 'stripv3': stripv3_layer}
 
 
@@ -273,10 +273,18 @@ def parse_args(argv=None):
     parser.add_argument('--num_beams', type=int, default=1)
     runtime.add_arguments(parser)
     import stripv4_runtime
+    import stripv5_runtime
+    import stripv6_runtime
     stripv4_runtime.add_arguments(parser)
+    stripv5_runtime.add_arguments(parser)
+    stripv6_runtime.add_arguments(parser)
     args = runtime.prepare(parser.parse_args(argv), allow_stripv4=True)
     if args.mode == 'stripv4':
         stripv4_runtime.prepare(args)
+    elif args.mode == "stripv5":
+        stripv5_runtime.prepare(args)
+    elif args.mode == "stripv6":
+        stripv6_runtime.prepare(args)
 
     # Sanity checks
     if args.task_name is None and args.train_file is None and args.validation_file is None:
@@ -334,18 +342,24 @@ def main(argv=None, *, after_training=None):
         args.max_source_length = args.max_source_length or args.max_length
         return strip_main(args)
     save_file_name = f"{args.task_name}_{args.experiment_group if 'max' in args.mode else ''}_{args.expert_scaling if 'max' in args.mode else ''}_{args.model_name_or_path.split('/')[-1]}_{args.mode}_r{args.lora_rank}_alpha{args.lora_alpha}_experts{args.num_experts}_topk{args.topk}_seed{args.seed}_data{args.data_num}_{args.version}"
-    if args.mode == 'stripv4':
-        import stripv4_runtime
-        logger = stripv4_runtime.make_logger(args)
-        stripv4_runtime.log_record(logger, 'hyperparameters', **vars(args))
+    pruning = args.mode in ('stripv4', 'stripv5', 'stripv6')
+    if pruning:
+        if args.mode == 'stripv6':
+            import stripv6_runtime as pruning_runtime
+        elif args.mode == 'stripv5':
+            import stripv5_runtime as pruning_runtime
+        else:
+            import stripv4_runtime as pruning_runtime
+        logger = pruning_runtime.make_logger(args)
+        pruning_runtime.log_record(logger, 'hyperparameters', **vars(args))
     else:
         logger = get_logger(save_file_name, args.log_dir)
     # Initialize the accelerator. We will let the accelerator handle device placement for us in this example.
     accelerator = Accelerator()
     
-    if args.mode == 'stripv4' and accelerator.num_processes != 1:
-        raise ValueError('STRIPv4 supports one process')
-    if args.mode != "stripv4":
+    if pruning and accelerator.num_processes != 1:
+        raise ValueError('Backbone pruning supports one process')
+    if not pruning:
         logger.info(accelerator.state)
     # nlp_parser = NLPParser(device="cuda")
 
@@ -463,7 +477,7 @@ def main(argv=None, *, after_training=None):
         expected = {name for name, module in model.named_modules() if name.rsplit('.', 1)[-1] in args.target_modules}
         if actual != expected:
             raise ValueError(f'LoRA scope mismatch: {actual ^ expected}')
-    if args.mode != 'stripv4':
+    if not pruning:
         logger.info('Hyperparameters: %s', json.dumps(vars(args), default=str))
 
     time_used = time.time() - start
@@ -475,7 +489,7 @@ def main(argv=None, *, after_training=None):
             for dim in param.shape:
                 sub_num_param *= dim  
             num_param += sub_num_param
-    if args.mode != "stripv4":
+    if not pruning:
         logger.info("Number of Trainable Parameters: %d"%(int(num_param))) 
     model.config.pad_token_id = tokenizer.pad_token_id
     model.to(dtype=getattr(torch, args.torch_dtype))
@@ -508,22 +522,52 @@ def main(argv=None, *, after_training=None):
     else:
         data_collator = DataCollatorWithPadding(tokenizer, pad_to_multiple_of=None)
 
-    if args.mode == 'stripv4':
-        import stripv4_runtime
-        guide_size = args.stripv4_guide_samples
-        search_size = args.stripv4_search_samples
-        if len(train_dataset) <= guide_size + search_size:
-            raise ValueError('STRIPv4 requires more training examples than guide and search samples')
-        split = train_dataset.train_test_split(test_size=guide_size + search_size, seed=args.seed)
-        train_dataset = split['train']
-        search_loader = DataLoader(split['test'].select(range(guide_size, guide_size + search_size)),
-                                   collate_fn=data_collator, batch_size=args.per_device_eval_batch_size)
-        guide_loader = DataLoader(split['test'].select(range(guide_size)), collate_fn=data_collator,
-                                  batch_size=args.per_device_eval_batch_size)
+    if pruning:
+        verify_pruning = args.mode in ('stripv5', 'stripv6')
+        guide_size = getattr(args, f'{args.mode}_guide_samples')
+        search_size = getattr(args, f'{args.mode}_search_samples')
+        verify_size = getattr(args, f'{args.mode}_verify_samples') if verify_pruning else 0
+        held_size = guide_size + search_size + verify_size
+        if len(train_dataset) <= held_size:
+            raise ValueError(f'{args.mode} needs more training examples than its held-out split sizes')
+        if verify_pruning:
+            train_dataset = train_dataset.add_column('split_label', train_dataset['labels'])
+            train_dataset = train_dataset.class_encode_column('split_label')
+
+        def split_pruning_data(dataset, test_size, seed, role):
+            if verify_pruning:
+                from collections import Counter
+
+                counts = Counter(dataset['split_label'])
+                if min(counts.values()) >= 2 and min(test_size, len(dataset) - test_size) >= len(counts):
+                    return dataset.train_test_split(test_size=test_size, seed=seed,
+                                                    stratify_by_column='split_label')
+                pruning_runtime.log_record(logger, 'hyperparameters', split=role,
+                                           split_strategy='seeded_random', label_counts=dict(counts))
+            return dataset.train_test_split(test_size=test_size, seed=seed)
+
+        split = split_pruning_data(train_dataset, held_size, args.seed, 'fit_holdout')
+        train_dataset, held = split['train'], split['test']
+        if verify_pruning:
+            train_dataset = train_dataset.remove_columns('split_label')
+            split = split_pruning_data(held, verify_size, args.seed + 1, 'verification')
+            verify = split['test'].remove_columns('split_label')
+            held = split_pruning_data(split['train'], guide_size, args.seed + 2, 'guide')
+            guide = held['test'].remove_columns('split_label')
+            search = held['train'].remove_columns('split_label')
+        else:
+            guide, search = held.select(range(guide_size)), held.select(range(guide_size, held_size))
+        guide_loader = DataLoader(guide, collate_fn=data_collator,
+                                  batch_size=1 if args.mode == 'stripv5' else args.per_device_eval_batch_size)
+        search_loader = DataLoader(search, collate_fn=data_collator, batch_size=args.per_device_eval_batch_size)
+        pruning_inputs = {'search_loader': search_loader}
+        if verify_pruning:
+            pruning_inputs['verify_loader'] = DataLoader(
+                verify, collate_fn=data_collator, batch_size=args.per_device_eval_batch_size)
         if args.adapter_path:
             eval_loader = DataLoader(eval_dataset, collate_fn=data_collator,
                                      batch_size=args.per_device_eval_batch_size)
-            return stripv4_runtime.run(model, guide_loader, eval_loader, args, logger, search_loader=search_loader)
+            return pruning_runtime.run(model, guide_loader, eval_loader, args, logger, **pruning_inputs)
 
     train_dataloader = DataLoader(
         train_dataset, shuffle=True, collate_fn=data_collator, batch_size=args.per_device_train_batch_size
@@ -533,7 +577,7 @@ def main(argv=None, *, after_training=None):
     # Optimizer
     # Split weights in two groups, one with weight decay and the other not.
     no_decay = ["bias", "LayerNorm.weight"]
-    if args.mode in ("lora", "stripv4"):
+    if args.mode == "lora" or pruning:
         optimizer_grouped_parameters = [
             {
                 "params": [p for n, p in model.named_parameters() if not any(nd in n for nd in no_decay)],
@@ -594,17 +638,21 @@ def main(argv=None, *, after_training=None):
     if args.task_name is not None:
         metric = runtime.Accuracy()
 
-    logger.info(f"Initialization time: {time_used} seconds.")
-    # Train!
-    total_batch_size = args.per_device_train_batch_size * accelerator.num_processes * args.gradient_accumulation_steps
-    logger.info(f"Run {args.time} hours.")
-    logger.info("***** Running training *****")
-    logger.info(f"  Num examples = {len(train_dataset)}")
-    logger.info(f"  Num Epochs = {args.num_train_epochs}")
-    logger.info(f"  Instantaneous batch size per device = {args.per_device_train_batch_size}")
-    logger.info(f"  Total train batch size (w. parallel, distributed & accumulation) = {total_batch_size}")
-    logger.info(f"  Gradient Accumulation steps = {args.gradient_accumulation_steps}")
-    logger.info(f"  Total optimization steps = {args.max_train_steps}")
+    if args.mode in ('stripv5', 'stripv6'):
+        pruning_runtime.log_record(logger, 'hyperparameters', fit_samples=len(train_dataset),
+                                   epochs=args.num_train_epochs, optimization_steps=args.max_train_steps)
+    else:
+        logger.info(f"Initialization time: {time_used} seconds.")
+        # Train!
+        total_batch_size = args.per_device_train_batch_size * accelerator.num_processes * args.gradient_accumulation_steps
+        logger.info(f"Run {args.time} hours.")
+        logger.info("***** Running training *****")
+        logger.info(f"  Num examples = {len(train_dataset)}")
+        logger.info(f"  Num Epochs = {args.num_train_epochs}")
+        logger.info(f"  Instantaneous batch size per device = {args.per_device_train_batch_size}")
+        logger.info(f"  Total train batch size (w. parallel, distributed & accumulation) = {total_batch_size}")
+        logger.info(f"  Gradient Accumulation steps = {args.gradient_accumulation_steps}")
+        logger.info(f"  Total optimization steps = {args.max_train_steps}")
     # Only show the progress bar once on each machine.
     progress_bar = tqdm(range(args.max_train_steps), disable=not accelerator.is_local_main_process)
     # exit()
@@ -650,14 +698,14 @@ def main(argv=None, *, after_training=None):
                 val = False
 
             should_evaluate = val and (completed_steps % args.eval_steps == 0 or completed_steps >= args.max_train_steps)
-            if args.mode == "stripv4" and should_evaluate:
+            if pruning and should_evaluate:
                 model.eval()
-                fit_scores, _ = stripv4_runtime.evaluate(model, eval_dataloader, accelerator.device)
-                stripv4_runtime.log_record(logger, 'evaluation', phase='fit',
+                fit_scores, _ = pruning_runtime.evaluate(model, eval_dataloader, accelerator.device)
+                pruning_runtime.log_record(logger, 'evaluation', phase='fit',
                                            step=completed_steps, epoch=epoch + 1, **fit_scores)
                 model.train()
 
-            if args.mode != "stripv4" and should_evaluate:
+            if not pruning and should_evaluate:
                 if args.version == "statistics":
                     for name, module in model.named_modules():
                         if hasattr(module, "logits") and isinstance(module.logits, list):
@@ -732,15 +780,16 @@ def main(argv=None, *, after_training=None):
                 break
         if completed_steps >= args.max_train_steps:
             break
-    if args.mode != "stripv4":
+    if not pruning:
         logger.info(f"Max {metrics[args.task_name]}: {max_score}")
 
 
     if after_training is not None:
         runtime.save_run_config(accelerator, args)
         after_training(accelerator.unwrap_model(model), args)
-    if args.mode == 'stripv4':
-        stripv4_runtime.run(accelerator.unwrap_model(model), guide_loader, eval_dataloader, args, logger, search_loader=search_loader)
+    if pruning:
+        pruning_runtime.run(accelerator.unwrap_model(model), guide_loader, eval_dataloader, args, logger,
+                            **pruning_inputs)
 
 if __name__ == "__main__":
     main()

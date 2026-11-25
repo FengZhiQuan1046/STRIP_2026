@@ -36,21 +36,22 @@ def add_arguments(parser):
 
 
 def prepare(args, *, allow_stripv4=False):
-    stripv4 = args.mode.lower() == "stripv4"
-    if stripv4 and not allow_stripv4:
-        raise ValueError("STRIPv4 is supported by run_reasoning.py and run_generation.py")
+    requested_mode = args.mode.lower()
+    joint_pruning = requested_mode in ("stripv4", "stripv5", "stripv6")
+    if joint_pruning and not allow_stripv4:
+        raise ValueError("STRIPv4, STRIPv5, and STRIPv6 are supported by run_reasoning.py and run_generation.py")
     if args.adapter_path and args.mode.lower() != 'stripv3':
         saved = json.loads((Path(args.adapter_path)/'run_config.json').read_text())
         for name in ('mode', 'model_name_or_path', 'lora_rank', 'lora_alpha', 'num_experts', 'topk', 'target_modules'):
             setattr(args, name, saved[name])
-        if stripv4:
+        if joint_pruning:
             if args.mode.lower() != 'lora':
-                raise ValueError('STRIPv4 requires an ordinary LoRA adapter checkpoint')
-            args.mode = 'stripv4'
+                raise ValueError(f'{requested_mode} requires an ordinary LoRA adapter checkpoint')
+            args.mode = requested_mode
     args.mode = args.mode.lower()
-    args.torch_dtype = args.torch_dtype or ('bfloat16' if args.mode in ('stripv3', 'stripv4') else 'float32')
-    if args.mode not in ('lora', 'molora', 'lora_moe', 'stripv3', 'stripv4'):
-        raise ValueError('Supported modes: lora, molora (alias lora_moe), stripv3, stripv4')
+    args.torch_dtype = args.torch_dtype or ('bfloat16' if args.mode in ('stripv3', 'stripv4', 'stripv5', 'stripv6') else 'float32')
+    if args.mode not in ('lora', 'molora', 'lora_moe', 'stripv3', 'stripv4', 'stripv5', 'stripv6'):
+        raise ValueError('Supported modes: lora, molora (alias lora_moe), stripv3, stripv4, stripv5, stripv6')
     if args.mode == 'lora_moe':
         args.mode = 'molora'
     for name in ('log_dir', 'output_dir', 'statistics_dir'):
@@ -71,7 +72,7 @@ def prepare(args, *, allow_stripv4=False):
 def install(model, args):
     from models.lora_config import LoraConfig
     from models.peft import PeftAdapterMixin
-    config = LoraConfig(peft_type='LORA' if args.mode == 'stripv4' else args.mode.upper(), r=args.lora_rank,
+    config = LoraConfig(peft_type='LORA' if args.mode in ('stripv4', 'stripv5', 'stripv6') else args.mode.upper(), r=args.lora_rank,
         lora_alpha=args.lora_alpha, num_experts=args.num_experts, topk=args.topk,
         init_lora_weights='gaussian',
         target_modules=args.target_modules or ['q_proj', 'k_proj', 'v_proj', 'up_proj', 'down_proj'])

@@ -113,10 +113,4 @@ def data_to_sequence_arc(examples, sentence1_key, sentence2_key, label_key, args
 
 
 def data_to_sequence_classification(examples, sentence1_key, sentence2_key, args):
-    # sentence1 = examples[sentence1_key]
-    sentence2 = examples[sentence2_key]
-    # sentences = [f"{instructions[args.task_name]} Passage: {sentence1[i]} Question: {sentence2[i]}" for i in range(len(sentence1))]
-    sentences = [f"{instructions[args.task_name]} Question: {sentence2[i]}\nAnswer:" for i in range(len(sentence2))]
-    # print(sentences)
-    # exit()
-    return (sentences, )
+    return ([f"Question: {question}\nAnswer:" for question in examples[sentence2_key]],)

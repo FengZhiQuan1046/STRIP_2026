@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
+pruning_mode="${STRIP_PRUNING_MODE:-stripv4}"
 export CUDA_VISIBLE_DEVICES="${GPU_ID:-1}"
 export HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
 export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/tmp/mediatek-stripv4-datasets-$UID}"
@@ -13,7 +14,7 @@ declare -A warmup_steps
 declare -A eval_steps
 declare -A epochs
 
-lr=(["arcc"]=0.8e-4 ["arce"]=0.8e-4 ["boolq"]=1e-4 ["hellaswag"]=0.8e-4 ["obqa"]=1e-4 ["piqa"]=0.8e-4 ["siqa"]=0.9e-4 ["winogrande"]=0.8e-4)
+lr=(["arcc"]=0.8e-4 ["arce"]=0.8e-4 ["boolq"]=0.8e-4 ["hellaswag"]=0.8e-4 ["obqa"]=1e-4 ["piqa"]=0.8e-4 ["siqa"]=0.9e-4 ["winogrande"]=0.8e-4)
 max_length=(["arcc"]=200 ["arce"]=200 ["boolq"]=900 ["hellaswag"]=360 ["obqa"]=128 ["piqa"]=240 ["siqa"]=128 ["winogrande"]=240)
 batch_size=(["arcc"]=8 ["arce"]=8 ["boolq"]=8 ["hellaswag"]=4 ["obqa"]=8 ["piqa"]=4 ["siqa"]=8 ["winogrande"]=8)
 warmup_steps=(["arcc"]=200 ["arce"]=200 ["boolq"]=800 ["hellaswag"]=2000 ["obqa"]=500 ["piqa"]=400 ["siqa"]=500 ["winogrande"]=500)
@@ -22,7 +23,7 @@ epochs=(["arcc"]=14 ["arce"]=5 ["boolq"]=4 ["hellaswag"]=3 ["obqa"]=12 ["piqa"]=
 
 read -r -a tasks <<< "${TASKS:-arcc arce boolq hellaswag obqa piqa siqa winogrande}"
 run_id="${VERSION:-stripv4_lora_rotation}_$(date +%Y%m%d_%H%M%S)_$$"
-cache="${STRIPV4_CACHE:-/dataspace/P78123011/cache}"
+cache="${STRIPV5_CACHE:-${STRIPV4_CACHE:-/dataspace/P78123011/cache}}"
 data_dir="$(mktemp -d)"
 trap 'rm -r -- "$data_dir"' EXIT
 "$python_bin" - "$cache" "$data_dir" "${tasks[@]}" <<'PY'
@@ -47,10 +48,10 @@ PY
 project_dir="$PWD"
 source cmd/common/summary.sh
 for task in "${tasks[@]}"; do
-    out="$PWD/outputs/stripv4/backbone/$task/r32/seed_25252/$run_id"
-    logs="$PWD/logs/stripv4/$task/$run_id"
+    out="$PWD/outputs/$pruning_mode/backbone/$task/r32/seed_25252/$run_id"
+    logs="$PWD/logs/$pruning_mode/$task/$run_id"
     printf 'Dataset %s\nLogs %s\nOutputs %s\n' "$task" "$logs" "$out"
-    PYTHONUNBUFFERED=1 run_with_summary "$python_bin" run_reasoning.py --mode stripv4 --task_name "$task" \
+    PYTHONUNBUFFERED=1 run_with_summary "$python_bin" run_reasoning.py --mode "$pruning_mode" --task_name "$task" \
         --model_name_or_path "${MODEL_NAME_OR_PATH:-meta-llama/Meta-Llama-3-8B}" \
         --train_file "$data_dir/$task-train.jsonl" --validation_file "$data_dir/$task-eval.jsonl" \
         --lora_rank 32 --lora_alpha 64 --seed 25252 --max_length "${max_length[$task]}" \

@@ -73,7 +73,7 @@ class GenerationEvaluator:
         return dict(accuracy=sum(row['correct'] for row in rows) / len(rows), samples=len(rows)), (rows, None)
 
 
-def make_loader(rows, tokenizer, args, *, training=False):
+def make_loader(rows, tokenizer, args, *, training=False, calibration=False, loss_only=False):
     examples = tokenize(rows, tokenizer, args.max_source_length, args.max_target_length, labeled=training)
     for example, row in zip(examples, rows):
         example['response'] = row['response']
@@ -99,23 +99,26 @@ def make_loader(rows, tokenizer, args, *, training=False):
                          aliases=[item['aliases'] for item in items])
         return batch
 
-    return DataLoader(examples, shuffle=training, collate_fn=collate,
-                      batch_size=args.per_device_train_batch_size if training else args.per_device_eval_batch_size)
+    batch_size = args.per_device_train_batch_size if training else args.per_device_eval_batch_size
+    return DataLoader(examples, shuffle=training and not (calibration or loss_only), collate_fn=collate,
+                      batch_size=1 if calibration else batch_size)
 
 
-def run(args):
-    stripv4_runtime.prepare(args)
+def run(args, *, pruning_runtime=stripv4_runtime):
+    pruning_runtime.prepare(args)
+    v5 = args.mode == 'stripv5'
+    verify_pruning = args.mode in ('stripv5', 'stripv6')
     if args.dataset_name not in METRICS or args.push_to_hub:
-        raise ValueError('STRIPv4 generation supports Natural Questions Open, GSM8K, and MBPP without hub publishing')
+        raise ValueError('Backbone pruning for generation supports Natural Questions Open, GSM8K, and MBPP without hub publishing')
     args.task_name = args.dataset_name
     if min(args.eval_steps, args.max_new_tokens, args.gradient_accumulation_steps) < 1:
         raise ValueError('Evaluation, decoding, and accumulation steps must be positive')
     accelerator = Accelerator(gradient_accumulation_steps=args.gradient_accumulation_steps)
     if accelerator.num_processes != 1:
-        raise ValueError('STRIPv4 generation requires one process')
+        raise ValueError('Backbone pruning for generation requires one process')
     set_seed(args.seed)
-    logger = stripv4_runtime.make_logger(args)
-    stripv4_runtime.log_record(logger, 'hyperparameters', evaluation_metric=METRICS[args.dataset_name], **vars(args))
+    logger = pruning_runtime.make_logger(args)
+    pruning_runtime.log_record(logger, 'hyperparameters', evaluation_metric=METRICS[args.dataset_name], **vars(args))
 
     training = get_rows(args, 'fit')[:args.max_train_samples]
     evaluation = get_rows(args, 'eval')[:args.max_eval_samples]
@@ -126,13 +129,28 @@ def run(args):
             aliases = {canonical(row['prompt']): row['aliases'] for row in read_json(path)}
             for row in pool:
                 row['aliases'] = aliases[row['id']]
-    guide_size = args.stripv4_guide_samples
-    boundary = guide_size + args.stripv4_search_samples
-    if len(training) <= boundary or not evaluation:
+    guide_size = getattr(args, f'{args.mode}_guide_samples')
+    search_size = getattr(args, f'{args.mode}_search_samples')
+    verify_size = getattr(args, f'{args.mode}_verify_samples') if verify_pruning else 0
+    if verify_pruning:
+        # Small training splits (such as MBPP) still need enough examples for LoRA.
+        holdout = len(training) // 2 - guide_size
+        verify_size = min(verify_size, max(1, holdout // 4))
+        search_size = min(search_size, holdout - verify_size)
+        if search_size < 1:
+            raise ValueError(f'{args.mode} needs enough training rows for calibration, search, verification, and fit')
+        pruning_runtime.log_record(logger, 'hyperparameters', actual_guide_samples=guide_size,
+                                   actual_search_samples=search_size, actual_verify_samples=verify_size)
+    boundary = guide_size + search_size
+    verify_boundary = boundary + verify_size
+    if len(training) <= verify_boundary or not evaluation:
         raise ValueError('Need nonempty fit, guide, search, and evaluation splits')
     order = torch.randperm(len(training), generator=torch.Generator().manual_seed(args.seed)).tolist()
     rows = [training[index] for index in order]
-    pools = dict(guide=rows[:guide_size], search=rows[guide_size:boundary], fit=rows[boundary:], evaluation=evaluation)
+    pools = dict(guide=rows[:guide_size], search=rows[guide_size:boundary],
+                 fit=rows[verify_boundary:], evaluation=evaluation)
+    if verify_pruning:
+        pools['verify'] = rows[boundary:verify_boundary]
     check_disjoint(pools)
 
     tokenizer = AutoTokenizer.from_pretrained(args.model_name_or_path, cache_dir=args.cache_dir)
@@ -143,7 +161,7 @@ def run(args):
     model = fisher_runtime.install(model, args).to(accelerator.device)
     model.config.pad_token_id = tokenizer.pad_token_id
     evaluator = GenerationEvaluator(tokenizer, args)
-    guide = make_loader(pools['guide'], tokenizer, args)
+    guide = make_loader(pools['guide'], tokenizer, args, training=v5, calibration=v5)
     search = make_loader(pools['search'], tokenizer, args)
     official = make_loader(pools['evaluation'], tokenizer, args)
     if not args.adapter_path:
@@ -158,7 +176,7 @@ def run(args):
         model, optimizer, fit, scheduler = accelerator.prepare(model, optimizer, fit, scheduler)
         step = 0
         model.train()
-        with tqdm(total=steps, desc='STRIPv4 generation LoRA', unit='step') as progress:
+        with tqdm(total=steps, desc=f'{args.mode.upper()} generation LoRA', unit='step') as progress:
             for _ in range(math.ceil(steps / updates_per_epoch)):
                 for batch in fit:
                     with accelerator.accumulate(model):
@@ -172,13 +190,18 @@ def run(args):
                         if step % args.eval_steps == 0 or step == steps:
                             model.eval()
                             score, _ = evaluator(model, official, accelerator.device)
-                            stripv4_runtime.log_record(logger, 'evaluation', phase='fit', step=step, **score)
+                            pruning_runtime.log_record(logger, 'evaluation', phase='fit', step=step, **score)
                             model.train()
                         if step == steps:
                             break
                 if step == steps:
                     break
 
-    stripv4_runtime.run(accelerator.unwrap_model(model), guide, official, args, logger,
-                        search_loader=search, evaluator=evaluator, generation=True,
+    pruning_inputs = {'search_loader': search}
+    if verify_pruning:
+        pruning_inputs['verify_loader'] = make_loader(pools['verify'], tokenizer, args)
+    if v5:
+        pruning_inputs['labeled_search_loader'] = make_loader(pools['search'], tokenizer, args, training=True, loss_only=True)
+    pruning_runtime.run(accelerator.unwrap_model(model), guide, official, args, logger,
+                        evaluator=evaluator, generation=True, **pruning_inputs,
                         accuracy_label=METRICS[args.dataset_name].replace("_", " ").capitalize())
