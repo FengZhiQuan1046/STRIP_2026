@@ -424,7 +424,10 @@ def parse_args(argv=None):
     stripv4_runtime.add_arguments(parser)
     stripv5_runtime.add_arguments(parser)
     stripv6_runtime.add_arguments(parser)
-    args = runtime.prepare(parser.parse_args(argv), allow_stripv4=True)
+    args = parser.parse_args(argv)
+    if args.mode.lower() == "stripv7":
+        parser.error("STRIPv7 is currently available through run_reasoning.py")
+    args = runtime.prepare(args, allow_stripv4=True)
 
     # # Sanity checks
     # if args.dataset_name is None and args.train_file is None and args.validation_file is None:

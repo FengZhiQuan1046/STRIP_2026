@@ -52,7 +52,7 @@ def make_logger(args):
     return logger
 
 
-def collect_calibration(model, modules, loader, device, generation):
+def collect_calibration(model, modules, loader, device, generation, *, label="STRIPv5"):
     records = {name: [] for name in modules}
     handles = []
     mask = None
@@ -74,10 +74,10 @@ def collect_calibration(model, modules, loader, device, generation):
         lambda layer, inputs, output: output.requires_grad_(True)))
     try:
         with torch.enable_grad():
-            for batch in tqdm(loader, desc='STRIPv5 sensitivity calibration', unit='example'):
+            for batch in tqdm(loader, desc=f'{label} sensitivity calibration', unit='example'):
                 batch = {key: value.to(device) for key, value in batch.items() if torch.is_tensor(value)}
                 if batch['input_ids'].shape[0] != 1:
-                    raise ValueError('STRIPv5 calibration requires one example per batch')
+                    raise ValueError(f'{label} calibration requires one example per batch')
                 mask = batch['attention_mask'].bool()
                 if generation and not (batch['labels'][:, 1:] != -100).any():
                     continue
@@ -86,7 +86,7 @@ def collect_calibration(model, modules, loader, device, generation):
         for handle in handles:
             handle.remove()
     if any(not samples for samples in records.values()):
-        raise ValueError('STRIPv5 calibration did not capture every target projection')
+        raise ValueError(f'{label} calibration did not capture every target projection')
     return records
 
 

@@ -113,7 +113,7 @@ metrics = {
 
 from models import lora_layer, lora_moe_layer, stripv3_layer
 
-mode_mapping = {'lora': 'LORA', 'molora': 'MOLORA', 'stripv3': 'STRIPV3', 'stripv4': 'LORA', 'stripv5': 'LORA', 'stripv6': 'LORA'}
+mode_mapping = {'lora': 'LORA', 'molora': 'MOLORA', 'stripv3': 'STRIPV3', 'stripv4': 'LORA', 'stripv5': 'LORA', 'stripv6': 'LORA', 'stripv7': 'LORA'}
 package_mapping = {'lora': lora_layer, 'molora': lora_moe_layer, 'stripv3': stripv3_layer}
 
 
@@ -275,9 +275,11 @@ def parse_args(argv=None):
     import stripv4_runtime
     import stripv5_runtime
     import stripv6_runtime
+    import stripv7_runtime
     stripv4_runtime.add_arguments(parser)
     stripv5_runtime.add_arguments(parser)
     stripv6_runtime.add_arguments(parser)
+    stripv7_runtime.add_arguments(parser)
     args = runtime.prepare(parser.parse_args(argv), allow_stripv4=True)
     if args.mode == 'stripv4':
         stripv4_runtime.prepare(args)
@@ -285,6 +287,8 @@ def parse_args(argv=None):
         stripv5_runtime.prepare(args)
     elif args.mode == "stripv6":
         stripv6_runtime.prepare(args)
+    elif args.mode == "stripv7":
+        stripv7_runtime.prepare(args)
 
     # Sanity checks
     if args.task_name is None and args.train_file is None and args.validation_file is None:
@@ -342,9 +346,11 @@ def main(argv=None, *, after_training=None):
         args.max_source_length = args.max_source_length or args.max_length
         return strip_main(args)
     save_file_name = f"{args.task_name}_{args.experiment_group if 'max' in args.mode else ''}_{args.expert_scaling if 'max' in args.mode else ''}_{args.model_name_or_path.split('/')[-1]}_{args.mode}_r{args.lora_rank}_alpha{args.lora_alpha}_experts{args.num_experts}_topk{args.topk}_seed{args.seed}_data{args.data_num}_{args.version}"
-    pruning = args.mode in ('stripv4', 'stripv5', 'stripv6')
+    pruning = args.mode in ('stripv4', 'stripv5', 'stripv6', 'stripv7')
     if pruning:
-        if args.mode == 'stripv6':
+        if args.mode == 'stripv7':
+            import stripv7_runtime as pruning_runtime
+        elif args.mode == 'stripv6':
             import stripv6_runtime as pruning_runtime
         elif args.mode == 'stripv5':
             import stripv5_runtime as pruning_runtime
@@ -558,7 +564,7 @@ def main(argv=None, *, after_training=None):
         else:
             guide, search = held.select(range(guide_size)), held.select(range(guide_size, held_size))
         guide_loader = DataLoader(guide, collate_fn=data_collator,
-                                  batch_size=1 if args.mode == 'stripv5' else args.per_device_eval_batch_size)
+                                  batch_size=1 if args.mode in ('stripv5', 'stripv7') else args.per_device_eval_batch_size)
         search_loader = DataLoader(search, collate_fn=data_collator, batch_size=args.per_device_eval_batch_size)
         pruning_inputs = {'search_loader': search_loader}
         if verify_pruning:
@@ -627,6 +633,11 @@ def main(argv=None, *, after_training=None):
     else:
         args.num_train_epochs = math.ceil(args.max_train_steps / num_update_steps_per_epoch)
 
+    two_stage = None
+    if args.mode == 'stripv7':
+        two_stage = pruning_runtime.TwoStagePruning(
+            accelerator.unwrap_model(model), guide_loader, search_loader, eval_dataloader, args, logger)
+
     lr_scheduler = get_scheduler(
         name=args.lr_scheduler_type,
         optimizer=optimizer,
@@ -638,7 +649,7 @@ def main(argv=None, *, after_training=None):
     if args.task_name is not None:
         metric = runtime.Accuracy()
 
-    if args.mode in ('stripv5', 'stripv6'):
+    if args.mode in ('stripv5', 'stripv6', 'stripv7'):
         pruning_runtime.log_record(logger, 'hyperparameters', fit_samples=len(train_dataset),
                                    epochs=args.num_train_epochs, optimization_steps=args.max_train_steps)
     else:
@@ -693,6 +704,8 @@ def main(argv=None, *, after_training=None):
                     loss=loss.item()
                 )
                 completed_steps += 1
+                if two_stage is not None and completed_steps == pruning_runtime.WARMUP_STEPS:
+                    two_stage.early()
                 val = True
             else:
                 val = False
@@ -787,7 +800,9 @@ def main(argv=None, *, after_training=None):
     if after_training is not None:
         runtime.save_run_config(accelerator, args)
         after_training(accelerator.unwrap_model(model), args)
-    if pruning:
+    if two_stage is not None:
+        two_stage.finish()
+    elif pruning:
         pruning_runtime.run(accelerator.unwrap_model(model), guide_loader, eval_dataloader, args, logger,
                             **pruning_inputs)
 
