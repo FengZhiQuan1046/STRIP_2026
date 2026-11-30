@@ -421,9 +421,11 @@ def parse_args(argv=None):
     import stripv4_runtime
     import stripv5_runtime
     import stripv6_runtime
+    import stripv8_runtime
     stripv4_runtime.add_arguments(parser)
     stripv5_runtime.add_arguments(parser)
     stripv6_runtime.add_arguments(parser)
+    stripv8_runtime.add_arguments(parser)
     args = parser.parse_args(argv)
     if args.mode.lower() == "stripv7":
         parser.error("STRIPv7 is currently available through run_reasoning.py")
@@ -448,15 +450,19 @@ def parse_args(argv=None):
 
 def main(argv=None):
     args = parse_args(argv)
-    if args.mode in ("stripv4", "stripv5", "stripv6"):
+    if args.mode == "stripv8":
+        from stripv8_generation import run
+        return run(args)
+    if args.mode == "stripv4":
         from stripv4_generation import run
+        return run(args)
+    if args.mode in ("stripv5", "stripv6"):
+        from strip_generation_common import run
         if args.mode == "stripv5":
             import stripv5_runtime
-            return run(args, pruning_runtime=stripv5_runtime)
-        if args.mode == "stripv6":
-            import stripv6_runtime
-            return run(args, pruning_runtime=stripv6_runtime)
-        return run(args)
+            return run(args, pruning_runtime=stripv5_runtime, verify_pruning=True, labeled_calibration=True)
+        import stripv6_runtime
+        return run(args, pruning_runtime=stripv6_runtime, verify_pruning=True)
     if args.mode == "stripv3":
         from stripv3_runtime import main as strip_main
         return strip_main(args)

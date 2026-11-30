@@ -127,7 +127,7 @@ def main():
         code = 130
     finally:
         scores, sources = collect(output, logs, before_logs, before_output,
-                                  selected_only=options.get("--mode") in {"stripv4", "stripv5", "stripv6", "stripv7"})
+                                  selected_only=options.get("--mode") in {"stripv4", "stripv5", "stripv6", "stripv7", "stripv8"})
         row = dict(dataset=options.get('--task_name', options.get('--dataset_name', '—')),
                    version=options.get('--version', os.environ.get('VERSION', '—')), model=options.get('--model_name_or_path', '—'),
                    mode=options.get('--mode', '—'), stage=options.get('--stripv3_stage', '—'),

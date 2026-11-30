@@ -121,3 +121,8 @@ The default comparison tests the native basis. Pass
 cohort. The plot `cumulative_pruning_accuracy.png` and structured evaluations
 are written under the corresponding `logs/stripv6` dataset directory.
 `outputs/stripv6` contains the final predictions, metrics, and batch summary.
+
+The companion figure `pruning_projection_mix.png` shows the proportion of
+Q, K, V, O, Up, and Down projections in each round's newly pruned cohort.
+The denominator is the number of projections selected in that round.
+The metrics JSON records aggregate counts by projection type.

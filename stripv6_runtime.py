@@ -1,6 +1,7 @@
 """Cumulative backbone DEU pruning in cohorts of sixteen matrices."""
 import json
 import math
+from collections import Counter
 from pathlib import Path
 
 import torch
@@ -78,6 +79,39 @@ def plot_rounds(points, task, log_dir, accuracy_label):
     axis.grid(alpha=0.25)
     destination = Path(log_dir) / 'cumulative_pruning_accuracy.png'
     temporary = destination.with_name('.cumulative_pruning_accuracy.tmp.png')
+    figure.savefig(temporary, dpi=180)
+    temporary.replace(destination)
+
+
+def plot_projection_mix(rounds, task, log_dir):
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.figure import Figure
+    from matplotlib.ticker import PercentFormatter
+
+    labels = {'q_proj': 'Q', 'k_proj': 'K', 'v_proj': 'V', 'o_proj': 'O',
+              'up_proj': 'Up', 'down_proj': 'Down'}
+    colors = ('#22688d', '#397567', '#654b99', '#a74423', '#9c6419', '#5b6574')
+    numbers = [row['round'] for row in rounds]
+    totals = [sum(row['projection_counts'].values()) for row in rounds]
+    bottoms = [0.0] * len(rounds)
+    figure = Figure(figsize=(11, 5), layout='constrained')
+    FigureCanvasAgg(figure)
+    axis = figure.subplots()
+    for (kind, label), color in zip(labels.items(), colors):
+        shares = [row['projection_counts'].get(kind, 0) / total for row, total in zip(rounds, totals)]
+        axis.bar(numbers, shares, bottom=bottoms, color=color, label=label)
+        for number, share, bottom in zip(numbers, shares, bottoms):
+            if share:
+                axis.text(number, bottom + share / 2, f'{share:.1%}', color='white',
+                          ha='center', va='center', fontsize=8)
+        bottoms = [bottom + share for bottom, share in zip(bottoms, shares)]
+    axis.set(title=f'{task.upper()} · Projection types pruned per round',
+             xlabel='Pruning round', ylabel='Share of newly pruned projections',
+             xticks=numbers, ylim=(0, 1))
+    axis.yaxis.set_major_formatter(PercentFormatter(1))
+    axis.legend(ncols=len(labels), loc='lower center', bbox_to_anchor=(0.5, -0.25), frameon=False)
+    destination = Path(log_dir) / 'pruning_projection_mix.png'
+    temporary = destination.with_name('.pruning_projection_mix.tmp.png')
     figure.savefig(temporary, dpi=180)
     temporary.replace(destination)
 
@@ -228,8 +262,10 @@ def run(model, guide_loader, eval_loader, args, logger, *, search_loader, verify
                 retention_percent=winner['retention_percent'], selected=is_final)
             points.append(dict(round=round_number, pruned_matrices=cumulative, factor_bytes=storage,
                                retention_percent=winner['retention_percent'], **final))
+            projection_counts = Counter(name.rsplit('.', 1)[-1] for name in cohort)
             rounds.append(dict(round=round_number, selected=winner, verification=verify,
-                               evaluation=final, trials=trials))
+                               evaluation=final, trials=trials, projection_counts=dict(projection_counts)))
+            plot_projection_mix(rounds, args.task_name, args.log_dir)
             plot_rounds(points, args.task_name, args.log_dir, accuracy_label)
 
         if not generation:
