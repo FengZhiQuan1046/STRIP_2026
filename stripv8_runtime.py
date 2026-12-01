@@ -259,11 +259,11 @@ def calibrate_ffn(blocks, records, args, backend):
         denominator = targets.float().square().sum().clamp_min(1e-30)
         for up_clip in clips:
             qu, su = quantize(up_base.weight, up_clip)
-            intermediate = gate * (reference_linear(inputs, qu, su, up_base.bias) + up_delta).to(inputs.dtype)
+            intermediate = gate * (reference_linear(inputs, qu, su, up_base.bias, 0) + up_delta).to(inputs.dtype)
             down_delta = adapter_output(down, intermediate)
             for down_clip in clips:
                 qd, sd = quantize(down_base.weight, down_clip)
-                output = (reference_linear(intermediate, qd, sd, down_base.bias) + down_delta).to(inputs.dtype)
+                output = (reference_linear(intermediate, qd, sd, down_base.bias, 1) + down_delta).to(inputs.dtype)
                 error = ((output.float() - targets.float()).square().sum() / denominator).item()
                 key = (error, -up_clip, -down_clip)
                 if best is None or key < best:
@@ -439,7 +439,7 @@ def run(model, guide_loader, eval_loader, args, logger, *, search_loader, fit_lo
         log_record(logger, 'evaluation', phase=phase, **fields, **result)
         return result, predictions
 
-    log_record(logger, 'hyperparameters', packed_backend=backend, target_count=len(modules),
+    log_record(logger, 'hyperparameters', packed_backend=backend, ffn_precision='fp8_e4m3fn', target_count=len(modules),
                guide_samples=len(guide_loader.dataset), search_samples=len(search_loader.dataset))
     assess('bf16_baseline')
     attention_original, attention_selected, retention, rounds = prune_attention(
@@ -488,7 +488,7 @@ def run(model, guide_loader, eval_loader, args, logger, *, search_loader, fit_lo
     adapter_bytes = sum(p.numel() * p.element_size() for pair in packed.values()
                         for module in pair.values() for p in module.parameters())
     selected = dict(**result, attention_retention=retention, recovery_step=best_step,
-                    packed_backend=backend, ffn_precision='int8')
+                    packed_backend=backend, ffn_precision='fp8_e4m3fn')
     for filename, payload in (
         ('predictions.json', dict(**selected, predictions=predictions)),
         ('stripv8_metrics.json', dict(selected=selected, evaluations=evaluations, attention_rounds=rounds,

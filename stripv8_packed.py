@@ -1,4 +1,4 @@
-"""STRIPv8 packed INT8 weight-only projections."""
+"""STRIPv8 packed E4M3FN weights with two-lane BF16 computation."""
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -6,29 +6,48 @@ from torch.nn import functional as F
 
 def quantize(weight, clip):
     weight = weight.float()
-    scale = weight.abs().amax(1) * (clip / 127)
+    if not 0 < clip <= 1 or not torch.isfinite(weight).all():
+        raise ValueError('FP8 quantization requires finite weights and 0 < clip <= 1')
+    scale = weight.abs().amax(1) * (clip / 448)
     scale = torch.where(scale > 0, scale, 1.0)
-    return (weight / scale[:, None]).round().clamp(-127, 127).to(torch.int8), scale
+    values = (weight / scale[:, None]).clamp(-448, 448).to(torch.float8_e4m3fn)
+    return values, scale
 
 
 def pack(values, axis):
-    values = values.movedim(axis, -1)
+    # Reinterpret FP8 storage bits before moving or padding bytes.
+    values = values.view(torch.uint8).movedim(axis, -1)
     if values.size(-1) % 2:
         values = F.pad(values, (0, 1))
     values = values.to(torch.int32)
-    words = (values[..., ::2] & 255) | ((values[..., 1::2] & 255) << 8)
+    words = values[..., ::2] | (values[..., 1::2] << 8)
     return words.to(torch.int16).movedim(-1, axis).contiguous()
 
 
 def unpack(words, axis, width):
     words = words.movedim(axis, -1).to(torch.int32) & 65535
     lanes = torch.stack((words & 255, (words >> 8) & 255), dim=-1)
-    return lanes.flatten(-2)[..., :width].to(torch.int8).movedim(-1, axis)
+    bits = lanes.flatten(-2)[..., :width].to(torch.uint8)
+    return bits.movedim(-1, axis).contiguous().view(torch.float8_e4m3fn)
 
 
-def reference_linear(x, quantized, scale, bias):
+def reference_linear(x, quantized, scale, bias, axis):
     weight = (quantized.float() * scale[:, None]).to(x.dtype)
-    return F.linear(x, weight, bias)
+    # FP32 reference reductions on BF16-rounded operands retain gradients to x.
+    if axis == 0:
+        first = F.linear(x.float(), weight[0::2].float())
+        second = F.linear(x.float(), weight[1::2].float())
+        if first.shape[-1] != second.shape[-1]:
+            second = F.pad(second, (0, 1))
+        output = torch.stack((first, second), dim=-1).flatten(-2)[..., :weight.shape[0]]
+    else:
+        first = F.linear(x[..., 0::2].float(), weight[:, 0::2].float())
+        second = F.linear(x[..., 1::2].float(), weight[:, 1::2].float())
+        output = first + second
+    if bias is not None:
+        output = output + bias.float()
+    # Keep Down in FP32 until PackedLoRA adds its single adapter contribution.
+    return output.to(x.dtype) if axis == 0 else output
 
 
 class PackedLinear(nn.Module):
@@ -45,7 +64,7 @@ class PackedLinear(nn.Module):
             from stripv8_triton import packed_linear
             return packed_linear(x, self.words, self.scale, self.bias, self.out_features, self.axis)
         values = unpack(self.words, self.axis, (self.out_features, self.in_features)[self.axis])
-        return reference_linear(x, values, self.scale, self.bias)
+        return reference_linear(x, values, self.scale, self.bias, self.axis)
 
 
 class PackedLoRA(nn.Module):
