@@ -1,0 +1,52 @@
+{
+  "success": true,
+  "variant_checks": [
+    {
+      "variant": "bf16_plain",
+      "forward_cases": 4,
+      "decode_cases": 2,
+      "training_cases": 6,
+      "module_profiles": 3,
+      "checks": "passed"
+    },
+    {
+      "variant": "bf16_lora",
+      "forward_cases": 4,
+      "decode_cases": 2,
+      "training_cases": 6,
+      "module_profiles": 4,
+      "checks": "passed"
+    },
+    {
+      "variant": "bf16_matched_adapter",
+      "forward_cases": 4,
+      "decode_cases": 2,
+      "training_cases": 3,
+      "module_profiles": 3,
+      "checks": "passed"
+    },
+    {
+      "variant": "v8",
+      "forward_cases": 4,
+      "decode_cases": 2,
+      "training_cases": 3,
+      "module_profiles": 3,
+      "checks": "passed"
+    },
+    {
+      "variant": "mlp_fp8_all",
+      "forward_cases": 4,
+      "decode_cases": 2,
+      "training_cases": 3,
+      "module_profiles": 3,
+      "checks": "passed"
+    }
+  ],
+  "module_rows": 12320,
+  "traces": 9,
+  "source_files": 8,
+  "flops_group_plus_rope_conservation": true,
+  "report_fences_paired": true,
+  "raw_timing_sample_counts_passed": true,
+  "source_hashes_verified": true
+}

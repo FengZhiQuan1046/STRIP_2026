@@ -1,4 +1,4 @@
-"""STRIPv8 attention pruning, packed FFN calibration, and task recovery."""
+"""STRIPv8 packed FP8 FFN calibration and LoRA recovery."""
 import importlib.util
 import json
 import math
@@ -10,7 +10,7 @@ from torch import nn
 from torch.nn import functional as F
 from tqdm.auto import tqdm
 
-from strip_common import FactorizedLinear, collect_guide, evaluate, log_record as structured_record
+from strip_common import FactorizedLinear, evaluate, log_record as structured_record
 from strip_common import make_logger as structured_logger
 from stripv8_packed import PackedLinear, PackedLoRA, quantize, reference_linear
 
@@ -36,8 +36,8 @@ def add_arguments(parser):
 def prepare(args):
     if args.action != 'train' or args.adapter_path or args.version in {'statistics', 'gradient'} or args.time:
         raise ValueError('STRIPv8 requires a fresh training run')
-    if args.lora_rank != 32 or set(args.target_modules or TARGETS) != set(TARGETS):
-        raise ValueError('STRIPv8 requires rank-32 LoRA on Q/K/V/O/Up/Down')
+    if args.lora_rank not in (16, 32) or set(args.target_modules or TARGETS) != set(TARGETS):
+        raise ValueError('STRIPv8 requires rank-16 or rank-32 LoRA on Q/K/V/O/Up/Down')
     if min(args.stripv8_guide_samples, args.stripv8_search_samples, args.stripv8_calibration_tokens) < 1:
         raise ValueError('STRIPv8 guide, search, and calibration sizes must be positive')
     if (min(args.stripv8_recovery_steps, args.stripv8_recovery_rank, args.stripv8_reconstruction_weight) < 0
@@ -59,7 +59,7 @@ def log_record(logger, event_type, **fields):
     elif event_type in ('evaluation', 'compression', 'planned_compression'):
         record = fields
         if event_type == 'evaluation':
-            record = {key: fields[key] for key in ('phase', 'step', 'round', 'retention_percent', 'accuracy')
+            record = {key: fields[key] for key in ('phase', 'step', 'accuracy')
                       if key in fields}
         structured_record(logger, event_type, **record)
         print('STRIPV8_SCORE ' + json.dumps(dict(task=task, type=event_type, **record)), flush=True)
@@ -98,18 +98,13 @@ def log_planned_compression(model, args, logger):
     """Count deployed weights and bytes using shapes, before any optimizer step."""
     baseline = weight_footprint(model)
     packed_bytes = dense_ffn_bytes = ffn_values = recovery_values = recovery_bytes = 0
-    attention_deltas = []
     for name, module in model.named_modules():
         kind = name.rsplit('.', 1)[-1]
-        if kind not in TARGETS or not hasattr(module, 'lora_A'):
+        if kind not in ('up_proj', 'down_proj') or not hasattr(module, 'lora_A'):
             continue
         weight = module.base_layer.weight
         rows, columns = weight.shape
         size = weight.element_size()
-        if kind in ATTENTION:
-            directions = min(rows, columns)
-            attention_deltas.append((weight.numel(), rows + columns, size, directions))
-            continue
         ffn_values += weight.numel()
         dense_ffn_bytes += weight.numel() * size
         words = ((rows + 1) // 2) * columns if kind == 'up_proj' else rows * ((columns + 1) // 2)
@@ -122,12 +117,6 @@ def log_planned_compression(model, args, logger):
                         stored_weight_bytes=baseline['stored_weight_bytes'] - dense_ffn_bytes +
                         packed_bytes + recovery_bytes)
 
-    def footprint_at(retention):
-        deltas = [(max(1, directions * retention // 100) * width - old, size)
-                  for old, width, size, directions in attention_deltas]
-        return dict(stored_weight_values=packed_model['stored_weight_values'] + sum(n for n, _ in deltas),
-                    stored_weight_bytes=packed_model['stored_weight_bytes'] + sum(n * size for n, size in deltas))
-
     log_record(logger, 'planned_compression', dense_model=baseline, packed_ffn_dense_attention=packed_model,
                ffn_up_down=dict(weight_values=ffn_values, dense_bytes=dense_ffn_bytes, packed_bytes=packed_bytes,
                                 memory_reduction_percent=round(
@@ -136,75 +125,7 @@ def log_planned_compression(model, args, logger):
                    100 * (baseline['stored_weight_bytes'] - packed_model['stored_weight_bytes']) /
                    baseline['stored_weight_bytes'], 4),
                recovery_extra_weight_values=recovery_values,
-               recovery_extra_weight_bytes=recovery_bytes,
-               combined_at_5pct_attention=footprint_at(5), combined_at_95pct_attention=footprint_at(95))
-
-
-@torch.no_grad()
-def prune_attention(model, modules, guide_loader, search_loader, evaluator, device, logger, generation):
-    originals = {name: module.base_layer for name, module in modules.items()}
-    remaining = modules.copy()
-    bases = {}
-    selected = {}
-    trials = []
-    for name, layer in tqdm(originals.items(), desc='STRIPv8 attention FP32 SVD'):
-        weight = layer.weight
-        driver = {'driver': 'gesvd'} if weight.is_cuda else {}
-        _, singular, right = torch.linalg.svd(weight.float(), full_matrices=False, **driver)
-        bases[name] = right.T.contiguous().cpu(), singular.cpu()
-    for round_number in range(1, math.ceil(len(modules) / 16) + 1):
-        guide = collect_guide(model, remaining, guide_loader, device)
-        priorities, orders = {}, {}
-        for name in remaining:
-            detectors, singular = (t.to(device) for t in bases[name])
-            energy = torch.zeros_like(singular)
-            for inputs in guide[name]:
-                energy += (inputs.to(device, torch.float32) @ detectors).square().sum(0)
-            energy *= singular.square()
-            order = energy.argsort(descending=True, stable=True)
-            orders[name] = order
-            priorities[name] = (energy[order[max(1, len(order) // 2):]].sum() /
-                                energy.sum().clamp_min(1e-30)).item()
-        cohort = sorted(remaining, key=lambda name: (priorities[name], name))[:16]
-        factors = {}
-        for name in cohort:
-            width = max(1, len(orders[name]) * 95 // 100)
-            right = bases[name][0].to(device)[:, orders[name][:width]]
-            weight = originals[name].weight
-            factors[name] = (weight.float() @ right).to(weight.dtype), right.to(weight.dtype)
-
-        best = None
-        for percent in tqdm(range(95, 0, -5), desc=f'STRIPv8 attention round {round_number}'):
-            candidate = {}
-            try:
-                for name in cohort:
-                    width = max(1, len(orders[name]) * percent // 100)
-                    left, right = factors[name]
-                    candidate[name] = FactorizedLinear(left[:, :width].contiguous(),
-                                                       right[:, :width].contiguous(), originals[name].bias)
-                    modules[name].base_layer = candidate[name]
-                score, predictions = evaluator(model, search_loader, device)
-                size = sum((layer.left.numel() + layer.right.numel()) * layer.left.element_size()
-                           for layer in candidate.values())
-                loss = 0.0 if generation else F.cross_entropy(*predictions).item()
-                widths = sum(layer.left.shape[1] for layer in candidate.values())
-                row = dict(round=round_number, retention_percent=percent, retained_deus=widths,
-                           factor_bytes=size, **score)
-                log_record(logger, 'evaluation', phase='attention_search', **row)
-                key = (-score['accuracy'], size, loss)
-                if best is None or key < best[0]:
-                    best = key, candidate, row
-            finally:
-                for name in cohort:
-                    modules[name].base_layer = originals[name]
-        _, winner, row = best
-        trials.append(row)
-        for name in cohort:
-            selected[name] = modules[name].base_layer = winner[name]
-            del remaining[name], bases[name]
-    retention = sum(layer.left.shape[1] for layer in selected.values()) / sum(
-        min(layer.weight.shape) for layer in originals.values())
-    return originals, selected, retention, trials
+               recovery_extra_weight_bytes=recovery_bytes)
 
 
 @torch.no_grad()
@@ -233,7 +154,7 @@ def collect_ffn(model, blocks, loader, device, limit, seed):
         for handle in handles:
             handle.remove()
     if set(records) != set(blocks) or any(not len(row[0]) for row in records.values()):
-        raise ValueError('STRIPv8 guide did not capture non-padding activations for every FFN')
+        raise ValueError('FFN guide did not capture non-padding activations for every block')
     return records
 
 
@@ -303,12 +224,14 @@ def recover(model, blocks, originals, packed, fit, args, device, assess, generat
             up, down = originals[name]['up_proj'], originals[name]['down_proj']
             up.base_layer.to(device)
             down.base_layer.to(device)
+            gate = originals[name].get('gate_proj', block.gate_proj)
+            gate.to(device)
             with torch.no_grad():
                 snapshots = [(m.lora_A['LORA'].weight.detach().clone(),
                               m.lora_B['LORA'].weight.detach().clone(), m.scaling['LORA'])
                              for m in (up, down)]
 
-            def reconstruction(_, inputs, output, block=block, up=up, down=down, snapshots=snapshots):
+            def reconstruction(_, inputs, output, block=block, up=up, down=down, snapshots=snapshots, gate=gate):
                 if not torch.is_grad_enabled():
                     return
                 x = inputs[0][attention_mask]
@@ -318,7 +241,7 @@ def recover(model, blocks, originals, packed, fit, args, device, assess, generat
                         a, b, scaling = snapshot
                         return layer.base_layer(values) + F.linear(F.linear(values.to(a.dtype), a), b) * scaling
 
-                    intermediate = block.act_fn(block.gate_proj(x)) * teacher_linear(up, snapshots[0], x)
+                    intermediate = block.act_fn(gate(x)) * teacher_linear(up, snapshots[0], x)
                     teacher = teacher_linear(down, snapshots[1], intermediate).float()
                 losses.append((student.float() - teacher).square().sum() /
                               teacher.square().sum().clamp_min(1e-30))
@@ -328,7 +251,7 @@ def recover(model, blocks, originals, packed, fit, args, device, assess, generat
     batches = iter(fit)
     try:
         # Evaluation mode keeps the fixed backbone deterministic and allows autograd.
-        for step in tqdm(range(1, args.stripv8_recovery_steps + 1), desc='STRIPv8 recovery'):
+        for step in tqdm(range(1, args.stripv8_recovery_steps + 1), desc=f"{getattr(args, 'mode', 'stripv8').upper()} recovery"):
             optimizer.zero_grad(set_to_none=True)
             for _ in range(accumulation):
                 batch = next(batches, None)
@@ -360,7 +283,7 @@ def recover(model, blocks, originals, packed, fit, args, device, assess, generat
             handle.remove()
         for pair in originals.values():
             for original in pair.values():
-                original.base_layer.to('cpu')
+                getattr(original, 'base_layer', original).to('cpu')
         for parameter in parameters:
             parameter.requires_grad_(False)
             parameter.grad = None
@@ -406,11 +329,11 @@ def run(model, guide_loader, eval_loader, args, logger, *, search_loader, fit_lo
     expected = {n for n, _ in model.named_modules() if n.rsplit('.', 1)[-1] in TARGETS}
     if (not modules or modules.keys() != expected or
             any(not isinstance(m.base_layer, nn.Linear) or set(m.lora_A) != {'LORA'} or
-                m.lora_A['LORA'].weight.shape[0] != 32 or m.active_adapters != ['LORA'] or
+                m.lora_A['LORA'].weight.shape[0] != args.lora_rank or m.active_adapters != ['LORA'] or
                 m.merged or m.disable_adapters or m.fan_in_fan_out or
                 m.lora_B['LORA'].bias is not None
                 for m in modules.values())):
-        raise ValueError('STRIPv8 requires ordinary rank-32 LoRA on the target linear projections')
+        raise ValueError(f'STRIPv8 requires ordinary rank-{args.lora_rank} LoRA on the target linear projections')
     attention = {n: m for n, m in modules.items() if n.rsplit('.', 1)[-1] in ATTENTION}
     blocks = {name: block for name, block in model.named_modules()
               if all(hasattr(block, attr) for attr in ('up_proj', 'gate_proj', 'down_proj', 'act_fn'))}
@@ -430,7 +353,7 @@ def run(model, guide_loader, eval_loader, args, logger, *, search_loader, fit_lo
         loader = eval_loader if official else search_loader
         score, predictions = evaluator(model, loader, device)
         if official:
-            measure_memory = not args.stripv8_scores_only or phase in ('bf16_baseline', 'combined_after_recovery')
+            measure_memory = not args.stripv8_scores_only or phase in ('bf16_baseline', 'ffn_after_recovery')
             result = dict(**score, weight_bytes=storage_bytes(model), **weight_footprint(model),
                           **(benchmark(model, benchmark_batch, device) if measure_memory else {}))
             evaluations[phase] = result
@@ -442,11 +365,6 @@ def run(model, guide_loader, eval_loader, args, logger, *, search_loader, fit_lo
     log_record(logger, 'hyperparameters', packed_backend=backend, ffn_precision='fp8_e4m3fn', target_count=len(modules),
                guide_samples=len(guide_loader.dataset), search_samples=len(search_loader.dataset))
     assess('bf16_baseline')
-    attention_original, attention_selected, retention, rounds = prune_attention(
-        model, attention, guide_loader, search_loader, evaluator, device, logger, generation)
-    for layer in attention_original.values():
-        layer.to('cpu')
-    assess('attention_only', attention_retention=retention)
     records = collect_ffn(model, blocks, guide_loader, device, args.stripv8_calibration_tokens, args.seed)
     packed, calibration = calibrate_ffn(blocks, records, args, backend)
     for name, block in blocks.items():
@@ -454,21 +372,9 @@ def run(model, guide_loader, eval_loader, args, logger, *, search_loader, fit_lo
             setattr(block, kind, replacement)
             originals[name][kind].base_layer.to('cpu')
 
-    def set_attention(compressed):
-        inactive = attention_original if compressed else attention_selected
-        active = attention_selected if compressed else attention_original
-        for layer in inactive.values():
-            layer.to('cpu')
-        for name, layer in active.items():
-            attention[name].base_layer = layer.to(device)
-
-    set_attention(False)
-    assess('ffn_only', attention_retention=1.0)
-    set_attention(True)
-    assess('combined_before_recovery', attention_retention=retention)
+    assess('ffn_before_recovery')
     best_step = recover(model, blocks, originals, packed, fit_loader, args, device, assess, generation)
-    result, (predictions, targets) = assess('combined_after_recovery', selected=True,
-                                            attention_retention=retention, recovery_step=best_step)
+    result, (predictions, targets) = assess('ffn_after_recovery', selected=True, recovery_step=best_step)
     baseline = evaluations['bf16_baseline']
     resource_keys = ('stored_weight_values', 'stored_weight_bytes', 'peak_allocated_bytes')
     before = {key: baseline[key] for key in resource_keys if key in baseline}
@@ -487,11 +393,11 @@ def run(model, guide_loader, eval_loader, args, logger, *, search_loader, fit_lo
                        for module in pair.values() for b in (module.base_layer.words, module.base_layer.scale))
     adapter_bytes = sum(p.numel() * p.element_size() for pair in packed.values()
                         for module in pair.values() for p in module.parameters())
-    selected = dict(**result, attention_retention=retention, recovery_step=best_step,
+    selected = dict(**result, recovery_step=best_step,
                     packed_backend=backend, ffn_precision='fp8_e4m3fn')
     for filename, payload in (
         ('predictions.json', dict(**selected, predictions=predictions)),
-        ('stripv8_metrics.json', dict(selected=selected, evaluations=evaluations, attention_rounds=rounds,
+        ('stripv8_metrics.json', dict(selected=selected, evaluations=evaluations,
                                      calibration=calibration, ffn_packed_bytes=packed_bytes,
                                      ffn_adapter_bytes=adapter_bytes)),
     ):

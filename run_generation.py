@@ -422,10 +422,12 @@ def parse_args(argv=None):
     import stripv5_runtime
     import stripv6_runtime
     import stripv8_runtime
+    import stripv9_runtime
     stripv4_runtime.add_arguments(parser)
     stripv5_runtime.add_arguments(parser)
     stripv6_runtime.add_arguments(parser)
     stripv8_runtime.add_arguments(parser)
+    stripv9_runtime.add_arguments(parser)
     args = parser.parse_args(argv)
     if args.mode.lower() == "stripv7":
         parser.error("STRIPv7 is currently available through run_reasoning.py")
@@ -450,6 +452,9 @@ def parse_args(argv=None):
 
 def main(argv=None):
     args = parse_args(argv)
+    if args.mode == "stripv9":
+        from stripv9_generation import run
+        return run(args)
     if args.mode == "stripv8":
         from stripv8_generation import run
         return run(args)

@@ -113,7 +113,7 @@ metrics = {
 
 from models import lora_layer, lora_moe_layer, stripv3_layer
 
-mode_mapping = {'lora': 'LORA', 'molora': 'MOLORA', 'stripv3': 'STRIPV3', 'stripv4': 'LORA', 'stripv5': 'LORA', 'stripv6': 'LORA', 'stripv7': 'LORA', 'stripv8': 'LORA'}
+mode_mapping = {'lora': 'LORA', 'molora': 'MOLORA', 'stripv3': 'STRIPV3', 'stripv4': 'LORA', 'stripv5': 'LORA', 'stripv6': 'LORA', 'stripv7': 'LORA', 'stripv8': 'LORA', 'stripv9': 'LORA'}
 package_mapping = {'lora': lora_layer, 'molora': lora_moe_layer, 'stripv3': stripv3_layer}
 
 
@@ -277,11 +277,13 @@ def parse_args(argv=None):
     import stripv6_runtime
     import stripv7_runtime
     import stripv8_runtime
+    import stripv9_runtime
     stripv4_runtime.add_arguments(parser)
     stripv5_runtime.add_arguments(parser)
     stripv6_runtime.add_arguments(parser)
     stripv7_runtime.add_arguments(parser)
     stripv8_runtime.add_arguments(parser)
+    stripv9_runtime.add_arguments(parser)
     args = runtime.prepare(parser.parse_args(argv), allow_stripv4=True)
     if args.mode == 'stripv4':
         stripv4_runtime.prepare(args)
@@ -293,6 +295,8 @@ def parse_args(argv=None):
         stripv7_runtime.prepare(args)
     elif args.mode == "stripv8":
         stripv8_runtime.prepare(args)
+    elif args.mode == "stripv9":
+        stripv9_runtime.prepare(args)
 
     # Sanity checks
     if args.task_name is None and args.train_file is None and args.validation_file is None:
@@ -350,9 +354,12 @@ def main(argv=None, *, after_training=None):
         args.max_source_length = args.max_source_length or args.max_length
         return strip_main(args)
     save_file_name = f"{args.task_name}_{args.experiment_group if 'max' in args.mode else ''}_{args.expert_scaling if 'max' in args.mode else ''}_{args.model_name_or_path.split('/')[-1]}_{args.mode}_r{args.lora_rank}_alpha{args.lora_alpha}_experts{args.num_experts}_topk{args.topk}_seed{args.seed}_data{args.data_num}_{args.version}"
-    pruning = args.mode in ('stripv4', 'stripv5', 'stripv6', 'stripv7', 'stripv8')
+    pruning = args.mode in ('stripv4', 'stripv5', 'stripv6', 'stripv7', 'stripv8', 'stripv9')
+    post_fit_processing = pruning and args.mode != 'stripv9'
     if pruning:
-        if args.mode == 'stripv8':
+        if args.mode == 'stripv9':
+            import stripv9_runtime as pruning_runtime
+        elif args.mode == 'stripv8':
             import stripv8_runtime as pruning_runtime
         elif args.mode == 'stripv7':
             import stripv7_runtime as pruning_runtime
@@ -534,7 +541,7 @@ def main(argv=None, *, after_training=None):
     else:
         data_collator = DataCollatorWithPadding(tokenizer, pad_to_multiple_of=None)
 
-    if pruning:
+    if post_fit_processing:
         verify_pruning = args.mode in ('stripv5', 'stripv6')
         guide_size = getattr(args, f'{args.mode}_guide_samples')
         search_size = getattr(args, f'{args.mode}_search_samples')
@@ -658,7 +665,7 @@ def main(argv=None, *, after_training=None):
     if args.task_name is not None:
         metric = runtime.Accuracy()
 
-    if args.mode in ('stripv5', 'stripv6', 'stripv7', 'stripv8'):
+    if args.mode in ('stripv5', 'stripv6', 'stripv7', 'stripv8', 'stripv9'):
         pruning_runtime.log_record(logger, 'hyperparameters', fit_samples=len(train_dataset),
                                    epochs=args.num_train_epochs, optimization_steps=args.max_train_steps)
     else:
@@ -811,8 +818,8 @@ def main(argv=None, *, after_training=None):
         after_training(accelerator.unwrap_model(model), args)
     if two_stage is not None:
         two_stage.finish()
-    elif pruning:
-        if args.mode == 'stripv8':
+    elif post_fit_processing:
+        if args.mode in ('stripv8', 'stripv9'):
             pruning_inputs['fit_loader'] = train_dataloader
         pruning_runtime.run(accelerator.unwrap_model(model), guide_loader, eval_dataloader, args, logger,
                             **pruning_inputs)

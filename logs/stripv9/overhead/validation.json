@@ -1,0 +1,45 @@
+{
+  "success": true,
+  "variants": [
+    {
+      "variant": "bf16_plain",
+      "inference_cases": 4,
+      "decode_cases": 2,
+      "training_cases": 6,
+      "passed": true
+    },
+    {
+      "variant": "bf16_lora",
+      "inference_cases": 4,
+      "decode_cases": 2,
+      "training_cases": 6,
+      "passed": true
+    },
+    {
+      "variant": "bf16_matched_adapter",
+      "inference_cases": 4,
+      "decode_cases": 2,
+      "training_cases": 3,
+      "passed": true
+    },
+    {
+      "variant": "mlp_fp8_all",
+      "inference_cases": 4,
+      "decode_cases": 2,
+      "training_cases": 3,
+      "passed": true
+    },
+    {
+      "variant": "v9_quantized",
+      "inference_cases": 4,
+      "decode_cases": 2,
+      "training_cases": 3,
+      "passed": true
+    }
+  ],
+  "module_rows": 12742,
+  "actual_kernel_traces": 9,
+  "flops_group_conservation": true,
+  "matched_storage_and_logical_flops": true,
+  "measurement_source_hashes_verified": true
+}

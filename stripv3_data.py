@@ -10,7 +10,8 @@ import torch
 def read_json(path):
     path = Path(path)
     if path.suffix == '.jsonl':
-        return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+        with path.open(encoding='utf-8') as stream:
+            return [json.loads(line) for line in stream if line.strip()]
     rows = json.loads(path.read_text())
     if not isinstance(rows, list):
         raise ValueError('STRIPv3 JSON must contain a list; alternatively use JSONL')

@@ -1,0 +1,39 @@
+{
+  "python": "3.10.14 (main, May  6 2024, 19:42:50) [GCC 11.2.0]",
+  "torch": "2.7.0+cu118",
+  "transformers": "4.56.1",
+  "triton": "3.3.0",
+  "cuda": "11.8",
+  "platform": "Linux-6.8.0-110-generic-x86_64-with-glibc2.35",
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "capability": [
+    8,
+    0
+  ],
+  "cuda_visible_devices": "1",
+  "device_properties": "_CudaDeviceProperties(name='NVIDIA A100 80GB PCIe', major=8, minor=0, total_memory=81151MB, multi_processor_count=108, uuid=e9c44344-a6b8-2d6a-0b1a-6cbf88331918, L2_cache_size=40MB)",
+  "seed": 25252,
+  "model": "meta-llama/Meta-Llama-3-8B",
+  "cache": "/dataspace/P78123011/cache",
+  "shapes": [
+    [
+      1,
+      128
+    ],
+    [
+      1,
+      512
+    ],
+    [
+      4,
+      128
+    ],
+    [
+      1,
+      2048
+    ]
+  ],
+  "timestamp": "2026-12-02 15:58:56 +0800",
+  "nvidia_smi": "Wed Dec  2 15:58:56 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA A100 80GB PCIe          Off |   00000000:17:00.0 Off |                    0 |\n| N/A   75C    P0            159W /  300W |   29821MiB /  81920MiB |      0%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n|   1  NVIDIA A100 80GB PCIe          Off |   00000000:31:00.0 Off |                    0 |\n| N/A   41C    P0            138W /  300W |      17MiB /  81920MiB |      0%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n|   2  NVIDIA A100 80GB PCIe          Off |   00000000:B1:00.0 Off |                    0 |\n| N/A   73C    P0            192W /  300W |   30047MiB /  81920MiB |      0%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n|   3  NVIDIA A100 80GB PCIe          Off |   00000000:CA:00.0 Off |                    0 |\n| N/A   74C    P0            190W /  300W |   34411MiB /  81920MiB |      0%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|    0   N/A  N/A            6769      G   /usr/lib/xorg/Xorg                        4MiB |\n|    0   N/A  N/A         2632764      C   ...onda3/envs/py31014/bin/python      29798MiB |\n|    1   N/A  N/A            6769      G   /usr/lib/xorg/Xorg                        4MiB |\n|    2   N/A  N/A            6769      G   /usr/lib/xorg/Xorg                        4MiB |\n|    2   N/A  N/A         2617479      C   ...onda3/envs/py31014/bin/python      30024MiB |\n|    3   N/A  N/A            6769      G   /usr/lib/xorg/Xorg                        4MiB |\n|    3   N/A  N/A         2609971      C   ...onda3/envs/py31014/bin/python      34388MiB |\n+-----------------------------------------------------------------------------------------+\n",
+  "git_head": "3f2438a61509e2a5a10899cd722ccf911f0a60bd"
+}

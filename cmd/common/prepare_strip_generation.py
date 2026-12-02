@@ -33,6 +33,15 @@ def read_split(cache, task, split):
         if not prompt.strip() or not response.strip():
             continue
         key = canonical(prompt)
+        if task == 'mbpp':
+            tests = '\n'.join(raw['test_list'])
+            setup = raw.get('test_setup_code', '').strip()
+            if setup:
+                tests = setup + '\n' + tests
+            prompt = (f'Write Python code for the following task. Return only the code.\n\n'
+                      f'{prompt.strip()}\n\nTests:\n{tests}\n\nPython code:\n')
+            response = response.replace('\r\n', '\n').replace('\r', '\n')
+            aliases = [response]
         if key in rows:
             rows[key]['aliases'] = list(dict.fromkeys(rows[key]['aliases'] + aliases))
         else:

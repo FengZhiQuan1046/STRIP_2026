@@ -6,7 +6,7 @@
 
 ## 1. 方法與精度
 
-先以 BF16 在 Q、K、V、O、Up、Down 訓練標準 rank-32 LoRA，再沿用 Ver6 的 Attention DEU pruning。固定選出的 Attention mask，以該模型的 FFN 作為量化比較基準。
+先以 BF16 在 Q、K、V、O、Up、Down 訓練標準 rank-32 LoRA，再對 FFN 的 Up／Down 做 FP8 量化與 LoRA recovery。Attention 保留完整 BF16 projections，作為 FFN 量化前後的共同輸入路徑。
 
 FFN 保留完整 intermediate width，將 Up、Down 的 backbone 權重量化為帶 scale 的 FP8 E4M3FN。每個 16-bit word 儲存兩個 FP8 的原始 byte 編碼。Gate、RMSNorm、residual、task head、LoRA 與可選 recovery adapter 保持既有 BF16 權重精度。
 
@@ -123,7 +123,7 @@ Up LoRA 可先算完整 \(L_Ux\) 再分路。Down LoRA 接收重建的完整 \(\
 
 ## 4. 對原 BF16 FFN 的近似誤差
 
-以下比較使用相同輸入、Gate、LoRA、bias 與 Attention mask。令
+以下比較使用相同輸入、Gate、LoRA、bias 與 Attention 設定。令
 
 $$
 E_U=\widehat U-U,\qquad E_D=\widehat D-D,
@@ -169,7 +169,7 @@ $$
 
 ### 5.1 固定 FP8 backbone 時的反向傳播
 
-校準後固定 packed words、scales、Attention mask。Recovery 預設只更新 Up / Down 原有 LoRA，也可固定原有 LoRA、額外訓練 BF16 recovery adapter。Gate、Attention、其他權重保持 frozen。
+校準後固定 packed words 與 scales。Recovery 預設只更新 Up / Down 原有 LoRA，也可固定原有 LoRA、額外訓練 BF16 recovery adapter。Gate、Attention、其他權重保持 frozen。
 
 令 \(\delta_y=\partial\mathcal L/\partial\widehat y\)，並定義
 
@@ -227,14 +227,16 @@ Batch / tokens 上對上述 outer products 加總。Up 使用 \(v=x,\delta_z=\de
 
 ## 6. 校準、訓練與評估流程
 
+以下壓縮與 recovery 流程適用於 reasoning。NLG（Natural Questions、GSM8K、MBPP）採 rank-16 BF16 LoRA，使用去重並排除 evaluation overlap 後的全部 training rows，不再預留 pruning guide/search，訓練期間及最後一次更新後評估 official split，之後直接結束。NLG 不執行後續 Attention pruning、FFN FP8 replacement、recovery 或 compression benchmark。
+
 保留現有 fit、guide、search、official 的資料隔離、seed、batch sizes 與 decoding 設定。
 
 1. 在 fit split 以 BF16 訓練 rank-32 LoRA，保存 intact BF16 baseline 的 official score。
-2. 使用 Ver6 cohort 與 retention search，只對 Q/K/V/O 做 Attention DEU。以 search split 選擇 mask，固定 mask 後評估 Attention-only、BF16 FFN。
+2. Attention 維持原始完整 BF16 projection，以完整 BF16 FFN 輸出作為校準基準。
 3. 用 guide split 收集每個 block 在 input RMSNorm 之後、residual addition 之前的完整 FFN 輸入輸出，排除 padding。每個 block 以相同 seed 均勻抽樣最多 2,048 tokens。
 4. 對 Up、Down 各搜尋 clipping grid `[1.0, 0.995, 0.99, 0.98, 0.95]`。使用和最終部署相同的 FP8 解碼、BF16 operand、Gate 與 LoRA 計算。以 FP32 計算完整 FFN reconstruction error，誤差相同時優先較大的 Up ratio，再優先較大的 Down ratio。
-5. 僅打包最佳候選，逐 block 釋放校準記憶體。保持相同 FP8 權重，分別評估 intact Attention + FP8 FFN、DEU Attention + FP8 FFN。
-6. 固定量化 backbone 和 mask，預設 continuation recovery 更新 Up / Down 既有 LoRA。使用 AdamW、learning rate `2e-5`、weight decay 0，最多 100 updates，每 25 updates 評估 search split，保留含 step 0 在內的最佳候選，平手選較早 update。
+5. 僅打包最佳候選，逐 block 釋放校準記憶體。使用完整 Attention 與 FP8 FFN，評估 `ffn_before_recovery`。
+6. 固定量化 backbone 與 scales，預設 continuation recovery 更新 Up / Down 既有 LoRA。使用 AdamW、learning rate `2e-5`、weight decay 0，最多 100 updates，每 25 updates 評估 search split，保留含 step 0 在內的最佳候選，平手選較早 update。
 7. 可選額外 BF16 rank-4 recovery adapter，A 以小 Gaussian 初始化，B 初始化為零。可選 FFN reconstruction loss，係數預設 0。Teacher 使用目前 student 的 FFN 輸入，teacher output 停止梯度。
 8. 恢復 search-selected adapter 後評估 official split。部署量測前釋放 teacher、原始 backbone shadows 和校準 tensors。
 
@@ -250,11 +252,11 @@ Up / Down packed payload 合計為 \(4DP\) bytes，scale payload 為 \(4(F+D)\) 
 
 - 所有有限 FP8 byte patterns 的 pack、swap、decode round-trip，負值、正負零、subnormal、零 row、奇數 F 與 padding。NaN 編碼應被輸入驗證拒絕。
 - 在相同解碼權重下，比較完整寬度 reference 與兩路 reference。另以 FP32 算術檢查分解等式，再量測 BF16 與 kernel 的數值差。
-- 比較 FP8 FFN 與原 BF16 FFN，報告每個 block 與整體 reconstruction error，並使用相同 Attention mask 隔離量化影響。
+- 比較 FP8 FFN 與原 BF16 FFN，報告每個 block 與整體 reconstruction error，並使用相同 Attention 設定 隔離量化影響。
 - 以非零 LoRA 與 bias 檢查 Up 在 Gate 前加入、Down adapter 和 bias 各加入一次。
 - 固定解碼權重，以光滑 FP32 reference 驗證解析梯度。BF16 reference 與自訂 backward 比較 activation 和 LoRA gradients，數值容許差需考量 BF16 捨入，避免對 BF16 cast 直接用極小有限差分。
 - 檢查 Down backbone 對 Up LoRA 的梯度存在，兩路輸入梯度相加，packed bytes 與 scales 在 recovery 後不變。
-- 報告 BF16 baseline、Attention-only、FP8 FFN-only、combined before / after recovery 的完整 official scores，以及 recovery mode、rank、selected step、FP8 格式、clipping、bytes 和 latency。
+- 報告 `bf16_baseline`、`ffn_before_recovery`、`ffn_after_recovery` 的完整 official scores，以及 recovery mode、rank、selected step、FP8 格式、clipping、bytes 和 latency。
 
 ## 8. 實作位置
 
@@ -263,6 +265,14 @@ Up / Down packed payload 合計為 \(4DP\) bytes，scale payload 為 \(4(F+D)\) 
 | `stripv8_packed.py` | INT8 quantizer 改為 scaled E4M3FN，依原始 FP8 bytes 打包，加入兩路 BF16 reference，保留正確 LoRA 和 bias 位置 |
 | `stripv8_triton.py` | 將 INT8 解碼改為 E4M3FN 解碼，實作對應 lane 計算與 FP32 合併，明確控制 output cast |
 | `stripv8_runtime.py` | 校準改用 FP8 兩路 reference，recovery 保留輸入梯度，precision metadata 改為 FP8 E4M3FN，保留 BF16 baseline |
-| `stripv8_generation.py` | 透過共用 runtime 使用本方法 |
+| `stripv8_generation.py` | 共用 BF16 LoRA 訓練與評估，設定 `post_fit_pruning=False`，評估後直接結束 |
 
 既有 `--torch_dtype bfloat16` 表示模型的浮點權重與 activation 設定。部署時 packed backbone 的 FP8 儲存格式由 STRIPv8 replacement 決定。舊 run 的既有結果屬於 INT8 版本。新版沿用既有輸出檔案種類與 scores-only 設定，以新的 version 名稱區分實驗。
+
+### MBPP 輸入修正
+
+MBPP prompt 包含題目、資料集提供的公開 `test_list` 與必要的 `test_setup_code`，以 `Python code:\n` 作為 response 邊界。Target 程式碼統一為 LF 換行。原先將題目和程式直接串接，會使 base model 延續題目文字。評估仍沿用既有 Python AST exact match，新舊 prompt 的結果需以各自 run 名稱區分。
+
+### Overhead 資料對應
+
+`logs/stripv8/overhead/v8_*` 對應本版 v8 的完整 Attention + FP8 Up/Down 執行路徑，原始量測名稱為 `mlp_fp8_*`，更正名稱時保留量測值。FP8 Gate/Up/Down 為另一個量化範圍的對照。先前誤加的 Attention factorization 50%／95% 實驗已移至 `overhead/legacy_attention_factorization`，排除於本版 v8 主比較。

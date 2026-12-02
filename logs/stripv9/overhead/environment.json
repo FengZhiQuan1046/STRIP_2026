@@ -1,0 +1,51 @@
+{
+  "python": "3.10.14 (main, May  6 2024, 19:42:50) [GCC 11.2.0]",
+  "torch": "2.7.0+cu118",
+  "transformers": "4.56.1",
+  "triton": "3.3.0",
+  "cuda": "11.8",
+  "platform": "Linux-6.8.0-110-generic-x86_64-with-glibc2.35",
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "capability": [
+    8,
+    0
+  ],
+  "device_properties": "_CudaDeviceProperties(name='NVIDIA A100 80GB PCIe', major=8, minor=0, total_memory=81151MB, multi_processor_count=108, uuid=e9c44344-a6b8-2d6a-0b1a-6cbf88331918, L2_cache_size=40MB)",
+  "cuda_visible_devices": "1",
+  "model": "meta-llama/Meta-Llama-3-8B",
+  "cache": "/dataspace/P78123011/cache",
+  "seed": 25252,
+  "shapes": [
+    [
+      1,
+      128
+    ],
+    [
+      1,
+      512
+    ],
+    [
+      4,
+      128
+    ],
+    [
+      1,
+      2048
+    ]
+  ],
+  "timestamp": "2026-12-02 17:38:22 +0800",
+  "variants": [
+    "bf16_plain",
+    "bf16_lora",
+    "bf16_matched_adapter",
+    "mlp_fp8_all",
+    "v9_quantized"
+  ],
+  "nvidia_smi": "Wed Dec  2 17:38:22 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA A100 80GB PCIe          Off |   00000000:17:00.0 Off |                    0 |\n| N/A   45C    P0            157W /  300W |      14MiB /  81920MiB |      0%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n|   1  NVIDIA A100 80GB PCIe          Off |   00000000:31:00.0 Off |                    0 |\n| N/A   44C    P0            136W /  300W |      17MiB /  81920MiB |      0%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n|   2  NVIDIA A100 80GB PCIe          Off |   00000000:B1:00.0 Off |                    0 |\n| N/A   76C    P0            169W /  300W |   35547MiB /  81920MiB |      0%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n|   3  NVIDIA A100 80GB PCIe          Off |   00000000:CA:00.0 Off |                    0 |\n| N/A   44C    P0            179W /  300W |      14MiB /  81920MiB |      0%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|    0   N/A  N/A            6769      G   /usr/lib/xorg/Xorg                        4MiB |\n|    1   N/A  N/A            6769      G   /usr/lib/xorg/Xorg                        4MiB |\n|    2   N/A  N/A            6769      G   /usr/lib/xorg/Xorg                        4MiB |\n|    2   N/A  N/A         2830350      C   ...onda3/envs/py31014/bin/python      35524MiB |\n|    3   N/A  N/A            6769      G   /usr/lib/xorg/Xorg                        4MiB |\n+-----------------------------------------------------------------------------------------+\n",
+  "git_head": "3f2438a61509e2a5a10899cd722ccf911f0a60bd",
+  "interpretation": {
+    "standard_ver9": "bf16_lora: fit-only; no automatic compression",
+    "quantized_ver9": "v9_quantized: direct shared-exponent FFN runtime",
+    "attention": "original full projections in every variant"
+  }
+}
