@@ -1,0 +1,68 @@
+2026-12-03 16:49:48,885 - root - INFO - Distributed environment: NO
+Num processes: 1
+Process index: 0
+Local process index: 0
+Device: cuda
+
+Mixed precision type: no
+
+2026-12-03 16:49:54,605 - root - INFO - Hyperparameters: {"version": "lora_qwen3_8b_reasoning_bf16_r32", "task_name": "boolq", "baseline": null, "eval_steps": 100, "mode": "lora", "train_file": "/tmp/tmp.bepTKKPCP0/boolq-train.jsonl", "validation_file": "/tmp/tmp.bepTKKPCP0/boolq-eval.jsonl", "log_dir": "/workspace/P78123011/MediaTek_2026_LoRA/logs/lora/Qwen--Qwen3-8B/boolq/lora_qwen3_8b_reasoning_bf16_r32_20261203_155835_1045131", "output_dir": "/workspace/P78123011/MediaTek_2026_LoRA/outputs/lora/Qwen--Qwen3-8B/backbone/boolq/r32/seed_25252/lora_qwen3_8b_reasoning_bf16_r32_20261203_155835_1045131", "scores_dir": null, "statistics_dir": "/workspace/P78123011/MediaTek_2026_LoRA/outputs/lora/Qwen--Qwen3-8B/backbone/boolq/r32/seed_25252/lora_qwen3_8b_reasoning_bf16_r32_20261203_155835_1045131", "cache_dir": "/workspace/P78123011/cache", "max_length": 900, "pad_to_max_length": false, "model_name_or_path": "Qwen/Qwen3-8B", "use_slow_tokenizer": false, "per_device_train_batch_size": 8, "per_device_eval_batch_size": 8, "data_rank": 16, "data_num": 320, "lora_rank": 32, "lora_alpha": 64, "learning_rate": 8e-05, "learning_rate_router": 5e-08, "weight_decay": 0.1, "num_train_epochs": 4, "num_experts": 8, "topk": 2, "max_train_steps": null, "gradient_accumulation_steps": 1, "lr_scheduler_type": "linear", "num_warmup_steps": 800, "experiment_group": null, "expert_scaling": 1.0, "seed": 25252, "time": 0, "max_source_length": null, "max_target_length": 32, "tokenizer_name": null, "num_beams": 1, "max_train_samples": null, "max_eval_samples": null, "torch_dtype": "bfloat16", "action": "train", "adapter_path": null, "strip_revision": null, "stripv3_predictions_only": false, "stripv3_stage": "kv_cache", "stripv3_objective": null, "stripv3_layers": null, "stripv3_scale_rank": null, "stripv3_cache_length": 2048, "stripv3_rank_multiple": 64, "stripv3_kv_rank_multiple": 16, "stripv3_recovery_steps": 20, "stripv3_recovery_lr": 2e-05, "stripv3_rounds": 8, "stripv3_candidates": 4, "stripv3_guide_samples": 128, "stripv3_max_positions": 16, "stripv3_local_tolerance": 0.01, "stripv3_task_tolerance": 0.02, "stripv3_retention_tolerance": 0.02, "stripv3_retention_file": null, "stripv3_selector": "trajectory", "stripv3_gain_selection": "activation", "stripv3_screening": "exhaustive", "stripv3_benchmark_repeats": 5, "stripv3_benchmark_decode_tokens": 8, "max_new_tokens": 64, "skip_plot": true, "load_model_on_gpu": false, "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj", "up_proj", "down_proj"], "stripv4_align_rank": 32, "stripv4_block_size": 64, "stripv4_guide_samples": 16, "stripv4_search_samples": 64, "stripv4_max_accuracy_drop": 0.02, "stripv4_keep_ratios": [0.25, 0.4], "stripv4_probe_count": 4, "stripv4_bases": ["native", "random", "lora"], "stripv5_guide_samples": 16, "stripv5_search_samples": 512, "stripv5_verify_samples": 128, "stripv5_max_accuracy_drop": 0.02, "stripv5_basis_trials": 8, "stripv5_search_steps": 32, "stripv5_block_size": 64, "stripv5_activation_only": false, "stripv6_guide_samples": 16, "stripv6_search_samples": 512, "stripv6_verify_samples": 128, "stripv6_bases": ["native"], "stripv6_block_size": 64, "stripv6_align_rank": 32, "stripv7_guide_samples": 16, "stripv7_search_samples": 512, "stripv7_skip_initial_prune": false, "stripv8_guide_samples": 16, "stripv8_search_samples": 512, "stripv8_calibration_tokens": 2048, "stripv8_backend": "auto", "stripv8_recovery_steps": 100, "stripv8_recovery_rank": 0, "stripv8_recovery_lr": 2e-05, "stripv8_reconstruction_weight": 0.0, "stripv8_no_joint_clipping": false, "stripv8_scores_only": false, "stripv9_guide_samples": 16, "stripv9_search_samples": 512, "stripv9_calibration_tokens": 2048, "stripv9_backend": "auto", "stripv9_recovery_steps": 100, "stripv9_recovery_rank": 0, "stripv9_recovery_lr": 2e-05, "stripv9_reconstruction_weight": 0.0, "stripv9_no_joint_clipping": false, "stripv9_scores_only": false, "stripv10_guide_samples": 16, "stripv10_search_samples": 512, "stripv10_calibration_tokens": 2048, "stripv10_backend": "auto", "stripv10_scores_only": false}
+2026-12-03 16:49:54,610 - root - INFO - Number of Trainable Parameters: 68427776
+2026-12-03 16:49:54,672 - root - INFO - Initialization time: 4.540654182434082 seconds.
+2026-12-03 16:49:54,673 - root - INFO - Run 0 hours.
+2026-12-03 16:49:54,673 - root - INFO - ***** Running training *****
+2026-12-03 16:49:54,673 - root - INFO -   Num examples = 9427
+2026-12-03 16:49:54,673 - root - INFO -   Num Epochs = 4
+2026-12-03 16:49:54,673 - root - INFO -   Instantaneous batch size per device = 8
+2026-12-03 16:49:54,673 - root - INFO -   Total train batch size (w. parallel, distributed & accumulation) = 8
+2026-12-03 16:49:54,673 - root - INFO -   Gradient Accumulation steps = 1
+2026-12-03 16:49:54,673 - root - INFO -   Total optimization steps = 4716
+2026-12-03 16:50:42,914 - root - INFO - epoch 0: {'accuracy': 0.5149847094801223}
+2026-12-03 16:51:30,846 - root - INFO - epoch 0: {'accuracy': 0.671559633027523}
+2026-12-03 16:52:18,589 - root - INFO - epoch 0: {'accuracy': 0.6596330275229357}
+2026-12-03 16:53:06,363 - root - INFO - epoch 0: {'accuracy': 0.6792048929663609}
+2026-12-03 16:53:54,368 - root - INFO - epoch 0: {'accuracy': 0.718348623853211}
+2026-12-03 16:54:42,122 - root - INFO - epoch 0: {'accuracy': 0.7143730886850153}
+2026-12-03 16:55:29,894 - root - INFO - epoch 0: {'accuracy': 0.7155963302752294}
+2026-12-03 16:56:17,859 - root - INFO - epoch 0: {'accuracy': 0.7220183486238532}
+2026-12-03 16:57:05,666 - root - INFO - epoch 0: {'accuracy': 0.7201834862385321}
+2026-12-03 16:57:53,452 - root - INFO - epoch 0: {'accuracy': 0.7149847094801223}
+2026-12-03 16:58:41,259 - root - INFO - epoch 0: {'accuracy': 0.7330275229357798}
+2026-12-03 16:59:29,143 - root - INFO - epoch 1: {'accuracy': 0.7311926605504587}
+2026-12-03 17:00:16,920 - root - INFO - epoch 1: {'accuracy': 0.7363914373088685}
+2026-12-03 17:01:04,761 - root - INFO - epoch 1: {'accuracy': 0.7259938837920489}
+2026-12-03 17:01:52,696 - root - INFO - epoch 1: {'accuracy': 0.7235474006116208}
+2026-12-03 17:02:40,465 - root - INFO - epoch 1: {'accuracy': 0.7256880733944954}
+2026-12-03 17:03:28,295 - root - INFO - epoch 1: {'accuracy': 0.7501529051987768}
+2026-12-03 17:04:16,106 - root - INFO - epoch 1: {'accuracy': 0.7397553516819572}
+2026-12-03 17:05:04,021 - root - INFO - epoch 1: {'accuracy': 0.7394495412844037}
+2026-12-03 17:05:51,773 - root - INFO - epoch 1: {'accuracy': 0.7403669724770642}
+2026-12-03 17:06:39,695 - root - INFO - epoch 1: {'accuracy': 0.7501529051987768}
+2026-12-03 17:07:27,522 - root - INFO - epoch 1: {'accuracy': 0.7397553516819572}
+2026-12-03 17:08:15,518 - root - INFO - epoch 1: {'accuracy': 0.7556574923547401}
+2026-12-03 17:09:03,372 - root - INFO - epoch 2: {'accuracy': 0.7510703363914373}
+2026-12-03 17:09:51,229 - root - INFO - epoch 2: {'accuracy': 0.7477064220183486}
+2026-12-03 17:10:39,077 - root - INFO - epoch 2: {'accuracy': 0.7541284403669725}
+2026-12-03 17:11:27,060 - root - INFO - epoch 2: {'accuracy': 0.7504587155963303}
+2026-12-03 17:12:14,899 - root - INFO - epoch 2: {'accuracy': 0.7474006116207951}
+2026-12-03 17:13:02,723 - root - INFO - epoch 2: {'accuracy': 0.7483180428134557}
+2026-12-03 17:13:50,567 - root - INFO - epoch 2: {'accuracy': 0.7584097859327217}
+2026-12-03 17:14:38,523 - root - INFO - epoch 2: {'accuracy': 0.753822629969419}
+2026-12-03 17:15:26,376 - root - INFO - epoch 2: {'accuracy': 0.7501529051987768}
+2026-12-03 17:16:14,172 - root - INFO - epoch 2: {'accuracy': 0.7553516819571865}
+2026-12-03 17:17:02,007 - root - INFO - epoch 2: {'accuracy': 0.755045871559633}
+2026-12-03 17:17:49,914 - root - INFO - epoch 2: {'accuracy': 0.7577981651376147}
+2026-12-03 17:18:37,684 - root - INFO - epoch 3: {'accuracy': 0.7519877675840979}
+2026-12-03 17:19:25,485 - root - INFO - epoch 3: {'accuracy': 0.7535168195718654}
+2026-12-03 17:20:13,329 - root - INFO - epoch 3: {'accuracy': 0.7510703363914373}
+2026-12-03 17:21:01,090 - root - INFO - epoch 3: {'accuracy': 0.7501529051987768}
+2026-12-03 17:21:48,976 - root - INFO - epoch 3: {'accuracy': 0.7522935779816514}
+2026-12-03 17:22:36,683 - root - INFO - epoch 3: {'accuracy': 0.7516819571865443}
+2026-12-03 17:23:24,374 - root - INFO - epoch 3: {'accuracy': 0.7507645259938838}
+2026-12-03 17:24:12,072 - root - INFO - epoch 3: {'accuracy': 0.7504587155963303}
+2026-12-03 17:24:59,811 - root - INFO - epoch 3: {'accuracy': 0.7516819571865443}
+2026-12-03 17:25:47,674 - root - INFO - epoch 3: {'accuracy': 0.7522935779816514}
+2026-12-03 17:26:35,400 - root - INFO - epoch 3: {'accuracy': 0.7507645259938838}
+2026-12-03 17:27:23,127 - root - INFO - epoch 3: {'accuracy': 0.7504587155963303}
+2026-12-03 17:27:55,103 - root - INFO - epoch 3: {'accuracy': 0.7501529051987768}
+2026-12-03 17:27:55,110 - root - INFO - Max accuracy: 0.7584097859327217
