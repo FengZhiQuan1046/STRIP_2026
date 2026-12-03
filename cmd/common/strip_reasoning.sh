@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 pruning_mode="${STRIP_PRUNING_MODE:-stripv4}"
+source cmd/common/result_paths.sh
 export CUDA_VISIBLE_DEVICES="${GPU_ID:-1}"
 export HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
 export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/tmp/mediatek-stripv4-datasets-$UID}"
@@ -52,8 +53,8 @@ if [[ "${STRIP_SCORES_ONLY:-0}" == 1 ]]; then
     run_task=command
 fi
 for task in "${tasks[@]}"; do
-    out="$PWD/outputs/$pruning_mode/backbone/$task/r32/seed_25252/$run_id"
-    logs="$PWD/logs/$pruning_mode/$task/$run_id"
+    out="$PWD/outputs/$result_subdir/backbone/$task/r32/seed_25252/$run_id"
+    logs="$PWD/logs/$result_subdir/$task/$run_id"
     printf 'Dataset %s\nLogs %s\nOutputs %s\n' "$task" "$logs" "$out"
     PYTHONUNBUFFERED=1 "$run_task" "$python_bin" run_reasoning.py --mode "$pruning_mode" --task_name "$task" \
         --model_name_or_path "${MODEL_NAME_OR_PATH:-meta-llama/Meta-Llama-3-8B}" \

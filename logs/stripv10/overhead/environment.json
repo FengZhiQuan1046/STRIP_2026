@@ -1,0 +1,46 @@
+{
+  "python": "3.10.14 (main, May  6 2024, 19:42:50) [GCC 11.2.0]",
+  "torch": "2.7.0+cu118",
+  "transformers": "4.56.1",
+  "triton": "3.3.0",
+  "cuda": "11.8",
+  "platform": "Linux-6.8.0-110-generic-x86_64-with-glibc2.35",
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "capability": [
+    8,
+    0
+  ],
+  "cuda_visible_devices": "GPU-e9c44344-a6b8-2d6a-0b1a-6cbf88331918",
+  "model": "meta-llama/Meta-Llama-3-8B",
+  "seed": 25252,
+  "shapes": [
+    [
+      1,
+      128
+    ],
+    [
+      1,
+      512
+    ],
+    [
+      4,
+      128
+    ],
+    [
+      1,
+      2048
+    ]
+  ],
+  "variants": [
+    "bf16_plain",
+    "bf16_lora",
+    "mlp_int8_only",
+    "v10_int8plus"
+  ],
+  "rank": 16,
+  "alpha": 64,
+  "gpu_index": 1,
+  "timestamp": "2026-12-02 19:50:32 +0800",
+  "nvidia_smi": "Wed Dec  2 19:50:32 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  NVIDIA A100 80GB PCIe          Off |   00000000:17:00.0 Off |                    0 |\n| N/A   76C    P0            165W /  300W |   29539MiB /  81920MiB |      0%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n|   1  NVIDIA A100 80GB PCIe          Off |   00000000:31:00.0 Off |                    0 |\n| N/A   44C    P0            121W /  300W |      17MiB /  81920MiB |      0%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n|   2  NVIDIA A100 80GB PCIe          Off |   00000000:B1:00.0 Off |                    0 |\n| N/A   76C    P0            108W /  300W |   30703MiB /  81920MiB |      0%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n|   3  NVIDIA A100 80GB PCIe          Off |   00000000:CA:00.0 Off |                    0 |\n| N/A   76C    P0            167W /  300W |   28361MiB /  81920MiB |      0%      Default |\n|                                         |                        |             Disabled |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|    0   N/A  N/A            6769      G   /usr/lib/xorg/Xorg                        4MiB |\n|    0   N/A  N/A         3002747      C   ...onda3/envs/py31014/bin/python      29516MiB |\n|    1   N/A  N/A            6769      G   /usr/lib/xorg/Xorg                        4MiB |\n|    2   N/A  N/A            6769      G   /usr/lib/xorg/Xorg                        4MiB |\n|    2   N/A  N/A         3092885      C   ...onda3/envs/py31014/bin/python      30680MiB |\n|    3   N/A  N/A            6769      G   /usr/lib/xorg/Xorg                        4MiB |\n|    3   N/A  N/A         3002769      C   ...onda3/envs/py31014/bin/python      28338MiB |\n+-----------------------------------------------------------------------------------------+\n",
+  "note": "Synthetic prompts, pretrained weights, fresh zero-B LoRA; overhead only, no accuracy claim"
+}

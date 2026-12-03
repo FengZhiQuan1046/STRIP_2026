@@ -2,8 +2,9 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 pruning_mode="${STRIP_PRUNING_MODE:-stripv4}"
+source cmd/common/result_paths.sh
 lora_rank=32
-if [[ "$pruning_mode" == stripv8 || "$pruning_mode" == stripv9 ]]; then lora_rank=16; fi
+if [[ "$pruning_mode" == stripv8 || "$pruning_mode" == stripv9 || "$pruning_mode" == stripv10 ]]; then lora_rank=16; fi
 project_dir="$PWD"
 cache="${STRIPV5_CACHE:-${STRIPV4_CACHE:-/dataspace/P78123011/cache}}"
 python_bin="${PYTHON_BIN:-/dataspace/P78123011/miniconda3/envs/py31014/bin/python}"
@@ -13,7 +14,7 @@ export MPLCONFIGDIR="${MPLCONFIGDIR:-/tmp/mediatek-stripv4-mpl-$UID}"
 data_dir="$(mktemp -d)"
 trap 'rm -r -- "$data_dir"' EXIT
 run_id="${VERSION:-stripv4_generation}_$(date +%Y%m%d_%H%M%S)_$$"
-if [[ ( "$pruning_mode" == stripv8 || "$pruning_mode" == stripv9 ) && "${STRIP_SCORES_ONLY:-0}" == 1 ]]; then
+if [[ ( "$pruning_mode" == stripv8 || "$pruning_mode" == stripv9 || "$pruning_mode" == stripv10 ) && "${STRIP_SCORES_ONLY:-0}" == 1 ]]; then
     run_task=command
 else
     source cmd/common/summary.sh
@@ -32,6 +33,6 @@ for task in "${tasks[@]}"; do
         --per_device_train_batch_size 1 --per_device_eval_batch_size 8 --gradient_accumulation_steps 8 \
         --max_train_steps 2000 --num_warmup_steps 100 --eval_steps 500 --learning_rate 2e-4 \
         --max_source_length 512 --max_target_length "$tokens" --max_new_tokens "$tokens" \
-        --cache_dir "$cache" --skip_plot --log_dir "$PWD/logs/$pruning_mode/generation/$task/$run_id" \
-        --output_dir "$PWD/outputs/$pruning_mode/generation/$task/r$lora_rank/seed_25252/$run_id" "$@"
+        --cache_dir "$cache" --skip_plot --log_dir "$PWD/logs/$result_subdir/generation/$task/$run_id" \
+        --output_dir "$PWD/outputs/$result_subdir/generation/$task/r$lora_rank/seed_25252/$run_id" "$@"
 done
