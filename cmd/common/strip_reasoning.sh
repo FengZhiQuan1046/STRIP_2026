@@ -47,6 +47,9 @@ for task in sys.argv[3:]:
         dataset.to_json(str(directory / f'{task}-{filename}.jsonl'))
 PY
 project_dir="$PWD"
+if [[ "$pruning_mode" == stripv10 || "$pruning_mode" == lora ]]; then
+    export SUMMARY_SUBDIR="$result_subdir/"
+fi
 source cmd/common/summary.sh
 run_task=run_with_summary
 if [[ "${STRIP_SCORES_ONLY:-0}" == 1 ]]; then

@@ -12,7 +12,7 @@ import sys
 import time
 
 OUT = Path(__file__).resolve().parent
-ROOT = OUT.parents[2]
+ROOT = OUT.parents[3]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(OUT))
 import torch

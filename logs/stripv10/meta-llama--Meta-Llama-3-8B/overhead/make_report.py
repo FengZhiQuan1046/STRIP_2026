@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[2]
+ROOT = HERE.parents[3]
 VARIANTS = ['bf16_plain', 'bf16_lora', 'mlp_int8_only', 'v10_int8plus']
 LABELS = {'bf16_plain': '原始 BF16（無 adapter）', 'bf16_lora': 'BF16 LoRA r16（v10 訓練階段）',
           'mlp_int8_only': '僅 MLP INT8（folded）', 'v10_int8plus': 'v10 INT8+（folded）'}
@@ -323,7 +323,7 @@ def report(data,c,ratios,workloads):
             ['*_operators.csv、*_kernels.csv、*_trace.json.gz','原始算子／kernel／Chrome traces'],
             ['*_summary.json、*_modules.csv、*_isolated.csv、*_flops.json','逐 variant 原始 samples／模組資料'],
             ['benchmark.py、measurement_core.py、make_report.py、process_traces.py','量測與報告重現程式']]),
-        '```bash\ncd /workspace/P78123011/MediaTek_2026_LoRA\nCUDA_VISIBLE_DEVICES=1 HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 TOKENIZERS_PARALLELISM=false \\\n/dataspace/P78123011/miniconda3/envs/py31014/bin/python logs/stripv10/overhead/benchmark.py\n```\n同名輸出會被覆寫。']
+        '```bash\ncd /workspace/P78123011/MediaTek_2026_LoRA\nCUDA_VISIBLE_DEVICES=1 HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 TOKENIZERS_PARALLELISM=false \\\n/dataspace/P78123011/miniconda3/envs/py31014/bin/python logs/stripv10/meta-llama--Meta-Llama-3-8B/overhead/benchmark.py\n```\n同名輸出會被覆寫。']
     (HERE/'overhead_report.md').write_text('\n\n'.join(sections))
 
 

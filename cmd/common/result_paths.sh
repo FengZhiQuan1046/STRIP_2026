@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Keep ver10 results separate for each actual model; other versions retain their paths.
+# Group ver10 and shared-runner LoRA results by the actual model.
 result_subdir="$pruning_mode"
-if [[ "$pruning_mode" == stripv10 ]]; then
+if [[ "$pruning_mode" == stripv10 || "$pruning_mode" == lora ]]; then
     result_model="${MODEL_NAME_OR_PATH:-meta-llama/Meta-Llama-3-8B}"
     result_args=("$@")
     for ((result_i=0; result_i<${#result_args[@]}; result_i++)); do

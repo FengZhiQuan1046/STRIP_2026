@@ -6,6 +6,9 @@ source cmd/common/result_paths.sh
 lora_rank=32
 if [[ "$pruning_mode" == stripv8 || "$pruning_mode" == stripv9 || "$pruning_mode" == stripv10 ]]; then lora_rank=16; fi
 project_dir="$PWD"
+if [[ "$pruning_mode" == stripv10 ]]; then
+    export SUMMARY_SUBDIR="$result_subdir/"
+fi
 cache="${STRIPV5_CACHE:-${STRIPV4_CACHE:-/dataspace/P78123011/cache}}"
 python_bin="${PYTHON_BIN:-/dataspace/P78123011/miniconda3/envs/py31014/bin/python}"
 export CUDA_VISIBLE_DEVICES="${GPU_ID:-1}"

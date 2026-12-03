@@ -174,6 +174,6 @@ CPU/GPU profiling 會擾動時間；hook 的 inclusive latency 不能直接當�
 ```bash
 cd /workspace/P78123011/MediaTek_2026_LoRA
 CUDA_VISIBLE_DEVICES=1 HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
-/dataspace/P78123011/miniconda3/envs/py31014/bin/python logs/stripv10/overhead/benchmark.py
+/dataspace/P78123011/miniconda3/envs/py31014/bin/python logs/stripv10/meta-llama--Meta-Llama-3-8B/overhead/benchmark.py
 ```
 同名輸出會被覆寫。
