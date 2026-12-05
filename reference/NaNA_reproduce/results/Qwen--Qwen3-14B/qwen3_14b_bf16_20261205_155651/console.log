@@ -1,0 +1,91 @@
+NaNA Qwen3-14B on physical GPU0
+Output /workspace/P78123011/MediaTek_2026_LoRA/reference/NaNA_reproduce/results/Qwen--Qwen3-14B/qwen3_14b_bf16_20261205_155651
+test_case_outputs_and_plots (test_reproduction.NaNATest) ... ok
+test_hook_position_and_cleanup (test_reproduction.NaNATest) ... ok
+test_official_datasets (test_reproduction.NaNATest) ... ok
+test_positive_only (test_reproduction.NaNATest) ... ok
+test_svd_and_contributions (test_reproduction.NaNATest) ... ok
+test_swiglu_capture_and_full_rank_intervention (test_reproduction.NaNATest) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.815s
+
+OK
+Fetching 15 files:   0%|          | 0/15 [00:00<?, ?it/s]Fetching 15 files:  40%|████      | 6/15 [00:54<01:21,  9.00s/it]Fetching 15 files: 100%|██████████| 15/15 [00:54<00:00,  3.60s/it]
+Model snapshot ready /workspace/P78123011/cache/models--Qwen--Qwen3-14B/snapshots/40c069824f4251a91eefaf281ebe4c544efd3e18
+2026-12-05 15:57:55,419 Loading Qwen/Qwen3-14B in BF16 on visible CUDA device 0
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:00<00:04,  1.54it/s]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:03,  1.50it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:02<00:03,  1.49it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.49it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:03<00:02,  1.49it/s]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:04<00:01,  1.49it/s]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:04<00:00,  1.49it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:05<00:00,  1.79it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:05<00:00,  1.60it/s]
+2026-12-05 15:58:14,344 SVD layer 1/40 ready, 11.2s, relative error 4.2e-06
+2026-12-05 15:58:24,984 SVD layer 2/40 ready, 10.6s, relative error 4.3e-06
+2026-12-05 15:58:35,106 SVD layer 3/40 ready, 10.1s, relative error 4.2e-06
+2026-12-05 15:58:46,124 SVD layer 4/40 ready, 11.0s, relative error 4.3e-06
+2026-12-05 15:58:57,173 SVD layer 5/40 ready, 11.0s, relative error 4.3e-06
+2026-12-05 15:59:08,272 SVD layer 6/40 ready, 11.1s, relative error 4.2e-06
+2026-12-05 15:59:19,303 SVD layer 7/40 ready, 11.0s, relative error 4.2e-06
+2026-12-05 15:59:30,242 SVD layer 8/40 ready, 10.9s, relative error 4.1e-06
+2026-12-05 15:59:41,524 SVD layer 9/40 ready, 11.3s, relative error 4.2e-06
+2026-12-05 15:59:52,519 SVD layer 10/40 ready, 11.0s, relative error 4.1e-06
+2026-12-05 16:00:03,631 SVD layer 11/40 ready, 11.1s, relative error 4.2e-06
+2026-12-05 16:00:14,690 SVD layer 12/40 ready, 10.9s, relative error 4.2e-06
+2026-12-05 16:00:25,575 SVD layer 13/40 ready, 10.9s, relative error 4.1e-06
+2026-12-05 16:00:36,751 SVD layer 14/40 ready, 11.2s, relative error 4.2e-06
+2026-12-05 16:00:48,033 SVD layer 15/40 ready, 11.3s, relative error 4.2e-06
+2026-12-05 16:00:59,096 SVD layer 16/40 ready, 11.1s, relative error 4.2e-06
+2026-12-05 16:01:10,134 SVD layer 17/40 ready, 11.0s, relative error 4.2e-06
+2026-12-05 16:01:21,252 SVD layer 18/40 ready, 11.1s, relative error 4.2e-06
+2026-12-05 16:01:32,304 SVD layer 19/40 ready, 11.0s, relative error 4.2e-06
+2026-12-05 16:01:43,240 SVD layer 20/40 ready, 10.9s, relative error 4.2e-06
+2026-12-05 16:01:54,325 SVD layer 21/40 ready, 11.1s, relative error 4.2e-06
+2026-12-05 16:02:05,446 SVD layer 22/40 ready, 11.1s, relative error 4.2e-06
+2026-12-05 16:02:16,540 SVD layer 23/40 ready, 11.1s, relative error 4.2e-06
+2026-12-05 16:02:27,636 SVD layer 24/40 ready, 11.1s, relative error 4.2e-06
+2026-12-05 16:02:38,796 SVD layer 25/40 ready, 11.2s, relative error 4.2e-06
+2026-12-05 16:02:50,334 SVD layer 26/40 ready, 11.5s, relative error 4.2e-06
+2026-12-05 16:03:01,523 SVD layer 27/40 ready, 11.2s, relative error 4.2e-06
+2026-12-05 16:03:12,875 SVD layer 28/40 ready, 11.3s, relative error 4.2e-06
+2026-12-05 16:03:24,338 SVD layer 29/40 ready, 11.5s, relative error 4.3e-06
+2026-12-05 16:03:35,766 SVD layer 30/40 ready, 11.4s, relative error 4.3e-06
+2026-12-05 16:03:47,377 SVD layer 31/40 ready, 11.6s, relative error 4.3e-06
+2026-12-05 16:03:58,721 SVD layer 32/40 ready, 11.3s, relative error 4.3e-06
+2026-12-05 16:04:10,347 SVD layer 33/40 ready, 11.6s, relative error 4.2e-06
+2026-12-05 16:04:21,732 SVD layer 34/40 ready, 11.4s, relative error 4.2e-06
+2026-12-05 16:04:33,213 SVD layer 35/40 ready, 11.5s, relative error 4.2e-06
+2026-12-05 16:04:44,425 SVD layer 36/40 ready, 11.2s, relative error 4.2e-06
+2026-12-05 16:04:55,748 SVD layer 37/40 ready, 11.3s, relative error 4.2e-06
+2026-12-05 16:05:07,144 SVD layer 38/40 ready, 11.4s, relative error 4.2e-06
+2026-12-05 16:05:18,202 SVD layer 39/40 ready, 11.1s, relative error 4.2e-06
+2026-12-05 16:05:29,469 SVD layer 40/40 ready, 11.3s, relative error 4.2e-06
+2026-12-05 16:05:50,110 Cases 10/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:06:09,571 Cases 20/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:06:29,044 Cases 30/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:06:48,628 Cases 40/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:07:08,288 Cases 50/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:07:28,007 Cases 60/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:07:47,718 Cases 70/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:08:07,676 Cases 80/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:08:27,444 Cases 90/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:08:47,276 Cases 100/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:09:07,146 Cases 110/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:09:27,342 Cases 120/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:09:47,324 Cases 130/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:10:07,391 Cases 140/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:10:27,627 Cases 150/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:10:47,798 Cases 160/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:11:08,063 Cases 170/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:11:28,574 Cases 180/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:11:48,949 Cases 190/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:12:09,477 Cases 200/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:12:30,013 Cases 210/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:12:50,742 Cases 220/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:13:11,289 Cases 230/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:13:32,195 Cases 240/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:13:52,889 Cases 250/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:14:13,822 Cases 260/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:14:34,598 Cases 270/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:14:55,715 Cases 280/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:15:16,653 Cases 290/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:15:37,878 Cases 300/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:16:01,739 Cases 310/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:16:25,433 Cases 320/320 complete, GPU allocated 44.71 GiB
+2026-12-05 16:16:32,592 COMPLETE. Results saved in /workspace/P78123011/MediaTek_2026_LoRA/reference/NaNA_reproduce/results/Qwen--Qwen3-14B/qwen3_14b_bf16_20261205_155651
