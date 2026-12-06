@@ -7,3 +7,23 @@ __pycache__/
 # NaNA generated SVD factors and per-case prediction dumps
 /reference/NaNA_reproduce/svd_cache/
 /reference/NaNA_reproduce/results/**/cases/
+
+# NaNA cross-layer pruning runs, raw tensors and generated figures
+/reference/NaNA_reproduce/results/deu_pruning/
+
+# Independent preliminary experiment outputs
+/preliminary/results/
+
+# NaNA bulk token exports and per-direction ratings
+/reference/NaNA_reproduce/results/interpretable_directions/Qwen3-*/deu_tokens/layer_*.json
+/reference/NaNA_reproduce/results/interpretable_directions/Qwen3-*/layer_*.jsonl
+/reference/NaNA_reproduce/results/interpretable_directions/Qwen3-*/layer_*.jsonl.tmp
+/reference/NaNA_reproduce/results/interpretable_directions/Qwen3-*/judgments.jsonl
+
+# Generated training logs and large HellaSwag prediction dumps
+/logs/**/*.log
+/outputs/lora/**/backbone/hellaswag/**/hellaswag___*.json
+
+# Large local dataset and reference copies
+/data/stripv3/hellaswag/train.jsonl
+/reference/5974_SVD_as_a_Fast_Interpretab.pdf

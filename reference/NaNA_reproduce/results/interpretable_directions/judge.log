@@ -1,0 +1,38 @@
+Qwen3-14B: layer 0 judged; total 10240
+Qwen3-14B: layer 1 judged; total 20480
+Qwen3-14B: layer 2 judged; total 30720
+Qwen3-14B: layer 3 judged; total 40960
+Qwen3-14B: layer 4 judged; total 51200
+Qwen3-14B: layer 5 judged; total 61440
+Qwen3-14B: layer 6 judged; total 71680
+Qwen3-14B: layer 7 judged; total 81920
+Qwen3-14B: layer 8 judged; total 92160
+Qwen3-14B: layer 9 judged; total 102400
+Qwen3-14B: layer 10 judged; total 112640
+Qwen3-14B: layer 11 judged; total 122880
+Qwen3-14B: layer 12 judged; total 133120
+Qwen3-14B: layer 13 judged; total 143360
+Qwen3-14B: layer 14 judged; total 153600
+Qwen3-14B: layer 15 judged; total 163840
+Traceback (most recent call last):
+  File "/workspace/P78123011/MediaTek_2026_LoRA/reference/NaNA_reproduce/judge_directions.py", line 197, in <module>
+    main()
+  File "/workspace/P78123011/MediaTek_2026_LoRA/reference/NaNA_reproduce/judge_directions.py", line 177, in main
+    raise errors[0]
+  File "/workspace/P78123011/MediaTek_2026_LoRA/reference/NaNA_reproduce/judge_directions.py", line 168, in main
+    result = future.result()
+             ^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.12/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/P78123011/MediaTek_2026_LoRA/reference/NaNA_reproduce/judge_directions.py", line 131, in evaluate
+    score = request_score(record, key)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/P78123011/MediaTek_2026_LoRA/reference/NaNA_reproduce/judge_directions.py", line 58, in request_score
+    raise RuntimeError(f'OpenAI HTTP {exc.code}; check API credentials/billing') from None
+RuntimeError: OpenAI HTTP 520; check API credentials/billing

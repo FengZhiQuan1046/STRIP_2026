@@ -111,3 +111,33 @@ SVD 因子保存在 `svd_cache/Qwen--Qwen3-14B/<revision>/`。40 層 FP32 因子
 論文提供的 GPT-2 SAE 與 TransCoder checkpoint 尺寸與架構不適用於 Qwen3-14B，本次結果未包含這兩項預訓練基準。自動語意評分需外部評審模型，這裡先輸出原始 token 清單。up-projection detector 的語意標記涉及 SwiGLU 乘法 gate，需要另行定義，本次實驗分析實際 down projection。
 
 局部線性分解滿足上面的加總恆等式。最終預測還經過下游正規化與非線性，因此保留少量正向分量能否重現預測，需要從實際重建曲線判斷。
+
+## 相鄰層 DEU 剪枝
+
+`deu_pruning.py` 在固定 Qwen3-4B、8B、14B checkpoint 的 SVD 基底上，對所有相鄰的
+MLP down projection 做單一 DEU 消融。每對相鄰層預設抽取 32 個前層 DEU，依奇異值排序
+區間與校準資料的 detector 能量分層抽樣。每次只消融一個前層 DEU，留存所有後層 DEU
+對固定目標 token 的原始分數和差值。兩個 prompt 各占主謂一致性對照的一側，同一組不會
+跨校準與測試集。這是 16 筆校準、8 筆測試的 pilot。
+
+逐層四格比較使用從校準集找到的正向、負向、最大絕對變化，以及同前層 DEU、
+同後層 rank 區間的隨機候選。另在固定 12 個候選中比較三種剪除 4 個 DEU 的策略，
+包含窮舉全部 495 個選擇。窮舉最優性限於這個候選池、rank 預算和校準目標。
+
+```bash
+tmux new-session -d -s nana_deu_pruning_gpu1 'bash run_deu_pruning_gpu1.sh'
+```
+
+執行器依 `nvidia-smi` 的實體 GPU 1 UUID 綁定 CUDA。可用 `NANA_RUN_ID` 指定輸出
+子目錄，`NANA_PYTHON` 和 `NANA_CACHE` 指定 Python 與模型 cache。產物位於已忽略的
+`results/deu_pruning/`，各模型的 `metadata.json` 說明原始陣列的軸與索引。
+
+| 產物 | 內容 |
+|---|---|
+| `report.md` | 三模型策略測試表及圖表入口 |
+| `layers_XX_YY.npz` | 未剪與剪後的 detector、effector、signed DEU 分數、差值和最終輸出指標 |
+| `four_cells_XX_YY.npz` | 候選與對照的四種 mask、每個 prompt 的原始量測及兩種干預範圍 |
+| `interactions.csv` | 逐層、逐候選的平均分數變化及四格交互值 |
+| `search_metrics.npz`、`search.json` | 搜尋中評估過的 mask、校準原始指標、所選方法的測試原始指標及摘要 |
+| `cases.json`、`baseline_logits.npy` | prompt、目標和干擾 token、資料分割和原模型的最終位置 logits |
+| `overview.png`、`signed_changes.png`、`strategy.png` | 逐層摘要、帶正負號的變化熱圖和策略比較 |
