@@ -1,0 +1,162 @@
+Started 2026-12-06T16:00:18+08:00; GPU UUID GPU-23328861-537a-ca8b-0f85-6c91476a9e15
+/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/site-packages/torch/cuda/__init__.py:843: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+GPU: NVIDIA RTX PRO 6000 Blackwell Workstation Edition
+free/total bytes: (101370626048, 101971460096)
+`torch_dtype` is deprecated! Use `dtype` instead!
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/site-packages/huggingface_hub/file_download.py:805: UserWarning: Not enough free disk space to download the file. The expected file size is: 3963.75 MB. The target location /workspace/P78123011/cache/models--Qwen--Qwen3-14B/blobs only has 2649.22 MB free disk space.
+  warnings.warn(
+/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/site-packages/huggingface_hub/file_download.py:805: UserWarning: Not enough free disk space to download the file. The expected file size is: 3841.79 MB. The target location /workspace/P78123011/cache/models--Qwen--Qwen3-14B/blobs only has 2649.22 MB free disk space.
+  warnings.warn(
+Fetching 8 files:  12%|█▎        | 1/8 [00:27<03:09, 27.01s/it]Fetching 8 files:  25%|██▌       | 2/8 [00:27<01:21, 13.59s/it]Fetching 8 files:  38%|███▊      | 3/8 [00:27<00:45,  9.12s/it]Fetching 8 files:  38%|███▊      | 3/8 [00:27<00:45,  9.12s/it]
+Traceback (most recent call last):
+  File "/workspace/P78123011/MediaTek_2026_LoRA/reference/NaNA_reproduce/export_all_directions.py", line 89, in <module>
+    main()
+  File "/workspace/P78123011/MediaTek_2026_LoRA/reference/NaNA_reproduce/export_all_directions.py", line 32, in main
+    model = AutoModelForCausalLM.from_pretrained(args.model, cache_dir=args.cache_dir,
+  File "/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/site-packages/transformers/models/auto/auto_factory.py", line 604, in from_pretrained
+    return model_class.from_pretrained(
+  File "/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/site-packages/transformers/modeling_utils.py", line 288, in _wrapper
+    return func(*args, **kwargs)
+  File "/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/site-packages/transformers/modeling_utils.py", line 5027, in from_pretrained
+    checkpoint_files, sharded_metadata = _get_resolved_checkpoint_files(
+  File "/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/site-packages/transformers/modeling_utils.py", line 1308, in _get_resolved_checkpoint_files
+    checkpoint_files, sharded_metadata = get_checkpoint_shard_files(
+  File "/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/site-packages/transformers/utils/hub.py", line 1119, in get_checkpoint_shard_files
+    cached_filenames = cached_files(
+  File "/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/site-packages/transformers/utils/hub.py", line 566, in cached_files
+    raise e
+  File "/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/site-packages/transformers/utils/hub.py", line 493, in cached_files
+    snapshot_download(
+  File "/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/site-packages/huggingface_hub/utils/_validators.py", line 114, in _inner_fn
+    return fn(*args, **kwargs)
+  File "/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/site-packages/huggingface_hub/_snapshot_download.py", line 332, in snapshot_download
+    thread_map(
+  File "/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/site-packages/tqdm/contrib/concurrent.py", line 191, in thread_map
+    return _executor_map(ThreadPoolExecutor, fn, *iterables, **tqdm_kwargs)
+  File "/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/site-packages/tqdm/contrib/concurrent.py", line 163, in _executor_map
+    return list(ex.map(
+  File "/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/concurrent/futures/_base.py", line 621, in result_iterator
+    yield _result_or_cancel(fs.pop())
+  File "/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/concurrent/futures/_base.py", line 319, in _result_or_cancel
+    return fut.result(timeout)
+  File "/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/concurrent/futures/_base.py", line 458, in result
+    return self.__get_result()
+  File "/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/concurrent/futures/_base.py", line 403, in __get_result
+    raise self._exception
+  File "/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/site-packages/huggingface_hub/_snapshot_download.py", line 306, in _inner_hf_hub_download
+    return hf_hub_download(
+  File "/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/site-packages/huggingface_hub/utils/_validators.py", line 114, in _inner_fn
+    return fn(*args, **kwargs)
+  File "/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/site-packages/huggingface_hub/file_download.py", line 1014, in hf_hub_download
+    return _hf_hub_download_to_cache_dir(
+  File "/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/site-packages/huggingface_hub/file_download.py", line 1175, in _hf_hub_download_to_cache_dir
+    _download_to_tmp_and_move(
+  File "/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/site-packages/huggingface_hub/file_download.py", line 1742, in _download_to_tmp_and_move
+    http_get(
+  File "/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/site-packages/huggingface_hub/file_download.py", line 503, in http_get
+    temp_file.write(chunk)
+OSError: [Errno 28] No space left on device
+Runner exit code: 1
+Started 2026-12-06T16:13:09+08:00; GPU UUID GPU-23328861-537a-ca8b-0f85-6c91476a9e15
+/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/site-packages/torch/cuda/__init__.py:843: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+GPU: NVIDIA RTX PRO 6000 Blackwell Workstation Edition
+free/total bytes: (101370626048, 101971460096)
+`torch_dtype` is deprecated! Use `dtype` instead!
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Error while downloading from https://huggingface.co/Qwen/Qwen3-14B/resolve/40c069824f4251a91eefaf281ebe4c544efd3e18/model-00006-of-00008.safetensors: [SSL] record layer failure (_ssl.c:2578)
+Trying to resume download...
+Error while downloading from https://huggingface.co/Qwen/Qwen3-14B/resolve/40c069824f4251a91eefaf281ebe4c544efd3e18/model-00001-of-00008.safetensors: [SSL] record layer failure (_ssl.c:2578)
+Trying to resume download...
+Fetching 8 files:  12%|█▎        | 1/8 [03:03<21:21, 183.14s/it]Fetching 8 files:  25%|██▌       | 2/8 [05:00<15:00, 150.01s/it]Fetching 8 files:  38%|███▊      | 3/8 [05:03<08:26, 101.31s/it]Fetching 8 files:  50%|█████     | 4/8 [05:27<05:27, 81.81s/it] Fetching 8 files:  62%|██████▎   | 5/8 [05:34<03:20, 66.90s/it]Fetching 8 files:  75%|███████▌  | 6/8 [05:39<01:53, 56.53s/it]Error while downloading from https://huggingface.co/Qwen/Qwen3-14B/resolve/40c069824f4251a91eefaf281ebe4c544efd3e18/model-00002-of-00008.safetensors: [SSL] record layer failure (_ssl.c:2578)
+Trying to resume download...
+Fetching 8 files:  88%|████████▊ | 7/8 [06:08<00:52, 52.57s/it]Fetching 8 files: 100%|██████████| 8/8 [06:55<00:00, 51.89s/it]Fetching 8 files: 100%|██████████| 8/8 [06:55<00:00, 51.89s/it]
+/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/site-packages/torch/cuda/__init__.py:843: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:00<00:02,  2.89it/s]Loading checkpoint shards:  25%|██▌       | 2/8 [00:00<00:02,  2.86it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:01<00:01,  2.84it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:01<00:01,  2.85it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:01<00:01,  2.84it/s]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:02<00:00,  2.82it/s]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:02<00:00,  2.82it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:02<00:00,  3.38it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:02<00:00,  3.03it/s]
+Qwen/Qwen3-14B layer 0: exported, 3.5s, SVD error 1.8e-05
+Qwen/Qwen3-14B layer 1: exported, 3.2s, SVD error 1.39e-05
+Qwen/Qwen3-14B layer 2: exported, 3.2s, SVD error 1.25e-05
+Qwen/Qwen3-14B layer 3: exported, 3.3s, SVD error 1.48e-05
+Qwen/Qwen3-14B layer 4: exported, 3.3s, SVD error 1.94e-05
+Qwen/Qwen3-14B layer 5: exported, 3.3s, SVD error 2.47e-05
+Qwen/Qwen3-14B layer 6: exported, 3.3s, SVD error 2.71e-05
+Qwen/Qwen3-14B layer 7: exported, 3.3s, SVD error 2.69e-05
+Qwen/Qwen3-14B layer 8: exported, 3.4s, SVD error 1.8e-05
+Qwen/Qwen3-14B layer 9: exported, 3.3s, SVD error 1.6e-05
+Qwen/Qwen3-14B layer 10: exported, 3.3s, SVD error 1.85e-05
+Qwen/Qwen3-14B layer 11: exported, 3.3s, SVD error 1.73e-05
+Qwen/Qwen3-14B layer 12: exported, 3.3s, SVD error 1.81e-05
+Qwen/Qwen3-14B layer 13: exported, 3.4s, SVD error 1.67e-05
+Qwen/Qwen3-14B layer 14: exported, 3.3s, SVD error 1.69e-05
+Qwen/Qwen3-14B layer 15: exported, 3.3s, SVD error 1.76e-05
+Qwen/Qwen3-14B layer 16: exported, 3.3s, SVD error 1.71e-05
+Qwen/Qwen3-14B layer 17: exported, 3.3s, SVD error 1.74e-05
+Qwen/Qwen3-14B layer 18: exported, 3.4s, SVD error 1.76e-05
+Qwen/Qwen3-14B layer 19: exported, 3.3s, SVD error 1.73e-05
+Qwen/Qwen3-14B layer 20: exported, 3.3s, SVD error 1.53e-05
+Qwen/Qwen3-14B layer 21: exported, 3.3s, SVD error 1.58e-05
+Qwen/Qwen3-14B layer 22: exported, 3.3s, SVD error 1.58e-05
+Qwen/Qwen3-14B layer 23: exported, 3.4s, SVD error 1.55e-05
+Qwen/Qwen3-14B layer 24: exported, 3.3s, SVD error 1.6e-05
+Qwen/Qwen3-14B layer 25: exported, 3.3s, SVD error 1.54e-05
+Qwen/Qwen3-14B layer 26: exported, 3.3s, SVD error 1.58e-05
+Qwen/Qwen3-14B layer 27: exported, 3.4s, SVD error 1.52e-05
+Qwen/Qwen3-14B layer 28: exported, 3.5s, SVD error 1.58e-05
+Qwen/Qwen3-14B layer 29: exported, 3.5s, SVD error 1.72e-05
+Qwen/Qwen3-14B layer 30: exported, 3.4s, SVD error 1.6e-05
+Qwen/Qwen3-14B layer 31: exported, 3.4s, SVD error 1.55e-05
+Qwen/Qwen3-14B layer 32: exported, 3.4s, SVD error 1.94e-05
+Qwen/Qwen3-14B layer 33: exported, 3.4s, SVD error 1.8e-05
+Qwen/Qwen3-14B layer 34: exported, 3.4s, SVD error 1.76e-05
+Qwen/Qwen3-14B layer 35: exported, 3.3s, SVD error 1.73e-05
+Qwen/Qwen3-14B layer 36: exported, 3.3s, SVD error 1.85e-05
+Qwen/Qwen3-14B layer 37: exported, 3.4s, SVD error 1.83e-05
+Qwen/Qwen3-14B layer 38: exported, 3.3s, SVD error 1.51e-05
+Qwen/Qwen3-14B layer 39: exported, 3.3s, SVD error 1.73e-05
+`torch_dtype` is deprecated! Use `dtype` instead!
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files:  20%|██        | 1/5 [02:49<11:19, 169.76s/it]Error while downloading from https://huggingface.co/Qwen/Qwen3-8B/resolve/b968826d9c46dd6066d109eabc6255188de91218/model-00003-of-00005.safetensors: [SSL] record layer failure (_ssl.c:2578)
+Trying to resume download...
+Fetching 5 files:  40%|████      | 2/5 [04:44<07:06, 142.30s/it]Fetching 5 files:  60%|██████    | 3/5 [05:17<03:31, 105.99s/it]Fetching 5 files:  80%|████████  | 4/5 [05:54<01:28, 88.74s/it] Fetching 5 files: 100%|██████████| 5/5 [06:07<00:00, 73.52s/it]Fetching 5 files: 100%|██████████| 5/5 [06:07<00:00, 73.52s/it]
+/workspace/P78123011/miniconda3/envs/py31014/lib/python3.10/site-packages/torch/cuda/__init__.py:843: UserWarning: Can't initialize NVML
+  warnings.warn("Can't initialize NVML")
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:00<00:01,  3.19it/s]Loading checkpoint shards:  40%|████      | 2/5 [00:00<00:00,  3.12it/s]Loading checkpoint shards:  60%|██████    | 3/5 [00:00<00:00,  3.11it/s]Loading checkpoint shards:  80%|████████  | 4/5 [00:01<00:00,  3.38it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:01<00:00,  3.81it/s]
+Qwen/Qwen3-8B layer 0: exported, 2.0s, SVD error 1.54e-05
+Qwen/Qwen3-8B layer 1: exported, 1.8s, SVD error 1.23e-05
+Qwen/Qwen3-8B layer 2: exported, 1.8s, SVD error 1.13e-05
+Qwen/Qwen3-8B layer 3: exported, 1.8s, SVD error 1.18e-05
+Qwen/Qwen3-8B layer 4: exported, 1.9s, SVD error 1.24e-05
+Qwen/Qwen3-8B layer 5: exported, 1.9s, SVD error 2.16e-05
+Qwen/Qwen3-8B layer 6: exported, 1.9s, SVD error 2.1e-05
+Qwen/Qwen3-8B layer 7: exported, 1.9s, SVD error 2.03e-05
+Qwen/Qwen3-8B layer 8: exported, 2.0s, SVD error 2.05e-05
+Qwen/Qwen3-8B layer 9: exported, 2.0s, SVD error 2.17e-05
+Qwen/Qwen3-8B layer 10: exported, 1.9s, SVD error 2.21e-05
+Qwen/Qwen3-8B layer 11: exported, 2.0s, SVD error 1.88e-05
+Qwen/Qwen3-8B layer 12: exported, 1.9s, SVD error 1.75e-05
+Qwen/Qwen3-8B layer 13: exported, 2.0s, SVD error 1.74e-05
+Qwen/Qwen3-8B layer 14: exported, 2.0s, SVD error 1.71e-05
+Qwen/Qwen3-8B layer 15: exported, 2.0s, SVD error 1.68e-05
+Qwen/Qwen3-8B layer 16: exported, 2.0s, SVD error 1.79e-05
+Qwen/Qwen3-8B layer 17: exported, 1.9s, SVD error 1.76e-05
+Qwen/Qwen3-8B layer 18: exported, 1.9s, SVD error 1.66e-05
+Qwen/Qwen3-8B layer 19: exported, 1.9s, SVD error 1.65e-05
+Qwen/Qwen3-8B layer 20: exported, 1.9s, SVD error 1.67e-05
+Qwen/Qwen3-8B layer 21: exported, 1.9s, SVD error 1.55e-05
+Qwen/Qwen3-8B layer 22: exported, 2.0s, SVD error 1.4e-05
+Qwen/Qwen3-8B layer 23: exported, 1.9s, SVD error 1.42e-05
+Qwen/Qwen3-8B layer 24: exported, 1.9s, SVD error 1.38e-05
+Qwen/Qwen3-8B layer 25: exported, 1.9s, SVD error 1.22e-05
+Qwen/Qwen3-8B layer 26: exported, 1.9s, SVD error 1.23e-05
+Qwen/Qwen3-8B layer 27: exported, 1.9s, SVD error 1.33e-05
+Qwen/Qwen3-8B layer 28: exported, 1.9s, SVD error 1.37e-05
+Qwen/Qwen3-8B layer 29: exported, 1.9s, SVD error 1.34e-05
+Qwen/Qwen3-8B layer 30: exported, 1.9s, SVD error 1.41e-05
+Qwen/Qwen3-8B layer 31: exported, 1.9s, SVD error 1.47e-05
+Qwen/Qwen3-8B layer 32: exported, 1.9s, SVD error 1.42e-05
+Qwen/Qwen3-8B layer 33: exported, 1.9s, SVD error 1.29e-05
+Qwen/Qwen3-8B layer 34: exported, 1.9s, SVD error 1.38e-05
+Qwen/Qwen3-8B layer 35: exported, 1.9s, SVD error 2.08e-05
+Runner exit code: 0
