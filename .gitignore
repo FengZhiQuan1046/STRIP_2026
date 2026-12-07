@@ -8,23 +8,19 @@ __pycache__/
 /reference/NaNA_reproduce/svd_cache/
 
 # Large intermediate arrays. Reports, figures, tables and result JSON remain visible.
-/reference/NaNA_reproduce/results/deu_pruning/**/layers_*.npz
 /reference/NaNA_reproduce/results/deu_pruning/**/baseline_logits.npy
-/preliminary/results/**/screen/*.npz
 /preliminary/results/**/*.tmp
 
 # NaNA temporary output files
 /reference/NaNA_reproduce/results/**/*.tmp
 
-# Generated training logs and large HellaSwag prediction dumps
+# Generated training logs
 /logs/**/*.log
-/outputs/lora/**/backbone/hellaswag/**/hellaswag___*.json
 
 # Large local dataset and reference copies
 /data/stripv3/hellaswag/train.jsonl
 /reference/5974_SVD_as_a_Fast_Interpretab.pdf
 
-# Propagation activation dumps of at least 10 MiB
-/reference/NaNA_reproduce/results/deu_pruning/followup_v1/Qwen3-14B/propagation_00.npz
-/reference/NaNA_reproduce/results/deu_pruning/followup_v1/Qwen3-8B/propagation_00.npz
-/reference/NaNA_reproduce/results/deu_pruning/followup_v1/Qwen3-8B/propagation_27.npz
+# Centralized NPZ data and compatibility symlinks
+/npz_artifacts/
+*.npz
