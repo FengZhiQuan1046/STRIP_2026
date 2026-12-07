@@ -4,15 +4,14 @@ __pycache__/
 !logs/.gitkeep
 .ipynb_checkpoints/
 
-# NaNA generated SVD factors and per-case prediction dumps
+# NaNA generated SVD factors
 /reference/NaNA_reproduce/svd_cache/
-/reference/NaNA_reproduce/results/**/cases/
 
-# NaNA cross-layer pruning runs, raw tensors and generated figures
-/reference/NaNA_reproduce/results/deu_pruning/
-
-# Independent preliminary experiment outputs
-/preliminary/results/
+# Large intermediate arrays. Reports, figures, tables and result JSON remain visible.
+/reference/NaNA_reproduce/results/deu_pruning/**/layers_*.npz
+/reference/NaNA_reproduce/results/deu_pruning/**/baseline_logits.npy
+/preliminary/results/**/screen/*.npz
+/preliminary/results/**/*.tmp
 
 # NaNA bulk token exports and per-direction ratings
 /reference/NaNA_reproduce/results/interpretable_directions/Qwen3-*/deu_tokens/layer_*.json
@@ -27,3 +26,8 @@ __pycache__/
 # Large local dataset and reference copies
 /data/stripv3/hellaswag/train.jsonl
 /reference/5974_SVD_as_a_Fast_Interpretab.pdf
+
+# Propagation activation dumps of at least 10 MiB
+/reference/NaNA_reproduce/results/deu_pruning/followup_v1/Qwen3-14B/propagation_00.npz
+/reference/NaNA_reproduce/results/deu_pruning/followup_v1/Qwen3-8B/propagation_00.npz
+/reference/NaNA_reproduce/results/deu_pruning/followup_v1/Qwen3-8B/propagation_27.npz

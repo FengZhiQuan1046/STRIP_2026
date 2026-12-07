@@ -1,0 +1,73 @@
+{
+  "model": "Qwen/Qwen3-14B",
+  "revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+  "layers": 40,
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "source_count_per_pair": 32,
+  "source_sampling": "seed 42 + layer; four singular-rank bins crossed with a median source energy split",
+  "score": "target detector (including sigma) times target effector (LM head row dot u)",
+  "layer_files": {
+    "source_detector_baseline": [
+      "prompt",
+      "all_source_DEUs"
+    ],
+    "score_baseline/target_detector_baseline/target_effector": [
+      "prompt",
+      "all_target_DEUs"
+    ],
+    "score_pruned/delta/target_detector_pruned": [
+      "sampled_source_DEU",
+      "prompt",
+      "all_target_DEUs"
+    ],
+    "output_metrics": [
+      "sampled_source_DEU",
+      "prompt",
+      "metric"
+    ]
+  },
+  "baseline_logits_axes": [
+    "prompt",
+    "vocabulary"
+  ],
+  "kl_reference": "unpruned forward with identical batch shape within each experiment and split",
+  "four_cells_axes": [
+    "candidate",
+    "position_scope",
+    "mask",
+    "prompt",
+    "metric"
+  ],
+  "position_scope_order": [
+    "last",
+    "all"
+  ],
+  "four_cells_mask_order": [
+    "full",
+    "source",
+    "target",
+    "both"
+  ],
+  "search_axes": {
+    "calibration_masks": [
+      "mask",
+      "pool_unit"
+    ],
+    "calibration_metrics": [
+      "mask",
+      "calibration_prompt",
+      "metric"
+    ],
+    "test_metrics": [
+      "method",
+      "test_prompt",
+      "metric"
+    ]
+  },
+  "metrics": [
+    "target_logit",
+    "foil_logit",
+    "target_nll",
+    "kl_full_to_pruned"
+  ]
+}

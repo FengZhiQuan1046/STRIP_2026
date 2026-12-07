@@ -1,0 +1,1913 @@
+{
+  "Qwen3-4B": {
+    "layers": 36,
+    "ranks": {
+      "up_proj": 92160,
+      "down_proj": 92160
+    },
+    "total_deus": 184320,
+    "grouped": 162,
+    "baseline_accuracy": 0.7708333333333334,
+    "retain_only_kl": 15.097441703081131,
+    "retain_only_accuracy": 0.28125,
+    "matched_unassigned": {
+      "kl_by_seed": [
+        0.019907783353952862,
+        0.016732459858644688,
+        0.06625242679804917,
+        0.034228627708747204,
+        0.013111992084797445
+      ],
+      "accuracy_by_seed": [
+        0.7916666666666666,
+        0.78125,
+        0.8229166666666666,
+        0.7916666666666666,
+        0.78125
+      ]
+    },
+    "groups": {
+      "arcc": {
+        "target_margin_drop": 3.154805143674215,
+        "off_task_margin_drop": 3.879081209500631,
+        "matched_group_margin_drop": 0.04701508416069881,
+        "excess_ci": [
+          0.19234281149175447,
+          5.544240202175246
+        ],
+        "strongest_single": 2.76927117506663,
+        "single_abs_mean_p90": 0.9607473611831665,
+        "group_accuracy": 0.5,
+        "baseline_accuracy": 0.6666666666666666,
+        "kl": 5.389050861199697,
+        "edge_count": 35,
+        "above_control_edges": 22,
+        "longest_contiguous": 5,
+        "edge_excess_median": 0.0554907357251052,
+        "group_over_best_single": 0.38553396860758493,
+        "site_counts": {
+          "q_proj": 0,
+          "k_proj": 0,
+          "v_proj": 0,
+          "o_proj": 0,
+          "up_proj": 19,
+          "down_proj": 17
+        },
+        "refit": {
+          "margin_drop": 2.9771345059076944,
+          "control_margin_drop": 1.313850422700246,
+          "other_margin_drop": 3.7234945538498105,
+          "excess_ci": [
+            -0.575855095187823,
+            3.300579980015755
+          ],
+          "above_control_edges": 24,
+          "edge_count": 35,
+          "longest_contiguous": 8,
+          "path_switches": 17,
+          "strongest_single": 2.76927117506663,
+          "group_over_best_single": 0.20786333084106445,
+          "additive_residual": -2.3648510674635568,
+          "additive_residual_ci": [
+            -7.4710819763441885,
+            1.5403449987371776
+          ],
+          "low_single_effect_count": 25
+        },
+        "group_rating": [
+          "Medium",
+          "Low"
+        ],
+        "control_rating": [
+          "Low",
+          "Medium"
+        ],
+        "group_themes": [
+          null,
+          null
+        ],
+        "contextual_single_high": 5,
+        "contextual_single_low": 17,
+        "native_single_high": 0,
+        "native_n": 17,
+        "strict_lexical_emergence": false,
+        "example_positive": [
+          " \\",
+          " \n\n",
+          " **",
+          " D",
+          "Correct",
+          " A",
+          " \n",
+          " C"
+        ]
+      },
+      "arce": {
+        "target_margin_drop": 6.302457690238953,
+        "off_task_margin_drop": 3.1379093612943376,
+        "matched_group_margin_drop": -0.7925245761871338,
+        "excess_ci": [
+          3.5811951849195696,
+          10.049703129463726
+        ],
+        "strongest_single": 4.0260089635849,
+        "single_abs_mean_p90": 1.075106918811798,
+        "group_accuracy": 0.25,
+        "baseline_accuracy": 0.9166666666666666,
+        "kl": 3.933298021554947,
+        "edge_count": 35,
+        "above_control_edges": 24,
+        "longest_contiguous": 7,
+        "edge_excess_median": 0.03709884127414344,
+        "group_over_best_single": 2.2764487266540527,
+        "site_counts": {
+          "q_proj": 0,
+          "k_proj": 0,
+          "v_proj": 0,
+          "o_proj": 0,
+          "up_proj": 19,
+          "down_proj": 17
+        },
+        "refit": {
+          "margin_drop": 6.5567565858364105,
+          "control_margin_drop": 0.973847230275472,
+          "other_margin_drop": 3.1836900611718497,
+          "excess_ci": [
+            4.29390787233909,
+            6.790151792019606
+          ],
+          "above_control_edges": 23,
+          "edge_count": 35,
+          "longest_contiguous": 7,
+          "path_switches": 13,
+          "strongest_single": 4.0260089635849,
+          "group_over_best_single": 2.5307476222515106,
+          "additive_residual": 1.349755972623825,
+          "additive_residual_ci": [
+            -0.7102533563971519,
+            3.4207583618660773
+          ],
+          "low_single_effect_count": 18
+        },
+        "group_rating": [
+          "High",
+          "Low"
+        ],
+        "control_rating": [
+          "Low",
+          "Low"
+        ],
+        "group_themes": [
+          "The shared semantic theme of these tokens is: **Multiple Choice",
+          null
+        ],
+        "contextual_single_high": 3,
+        "contextual_single_low": 19,
+        "native_single_high": 0,
+        "native_n": 17,
+        "strict_lexical_emergence": false,
+        "example_positive": [
+          " Option",
+          " \\",
+          "Correct",
+          "选项",
+          " **",
+          "Option",
+          " \n\n",
+          " __"
+        ]
+      },
+      "boolq": {
+        "target_margin_drop": 5.889322916666667,
+        "off_task_margin_drop": 3.4276782870292664,
+        "matched_group_margin_drop": 0.46623399522569436,
+        "excess_ci": [
+          3.128241644965278,
+          7.863935004340278
+        ],
+        "strongest_single": 2.3981119791666665,
+        "single_abs_mean_p90": 2.318359375,
+        "group_accuracy": 0.5833333333333334,
+        "baseline_accuracy": 0.8333333333333334,
+        "kl": 8.055388788382212,
+        "edge_count": 35,
+        "above_control_edges": 27,
+        "longest_contiguous": 13,
+        "edge_excess_median": 0.06729237000669426,
+        "group_over_best_single": 3.4912109375000004,
+        "site_counts": {
+          "q_proj": 0,
+          "k_proj": 0,
+          "v_proj": 0,
+          "o_proj": 0,
+          "up_proj": 25,
+          "down_proj": 11
+        },
+        "refit": {
+          "margin_drop": 5.4541015625,
+          "control_margin_drop": 2.2114664713541665,
+          "other_margin_drop": 3.5044687943799153,
+          "excess_ci": [
+            0.8400828043619792,
+            5.616671752929688
+          ],
+          "above_control_edges": 27,
+          "edge_count": 35,
+          "longest_contiguous": 8,
+          "path_switches": 10,
+          "strongest_single": 2.3981119791666665,
+          "group_over_best_single": 3.0559895833333335,
+          "additive_residual": 2.055913289388021,
+          "additive_residual_ci": [
+            -2.5802921295166015,
+            6.759855016072591
+          ],
+          "low_single_effect_count": 14
+        },
+        "group_rating": [
+          "Medium",
+          "Medium"
+        ],
+        "control_rating": [
+          "High",
+          "Low"
+        ],
+        "group_themes": [
+          null,
+          null
+        ],
+        "contextual_single_high": 3,
+        "contextual_single_low": 21,
+        "native_single_high": 0,
+        "native_n": 11,
+        "strict_lexical_emergence": false,
+        "example_positive": [
+          " No",
+          " Yes",
+          "No",
+          " NO",
+          " Stretch",
+          " Based",
+          " Step",
+          " yes"
+        ]
+      },
+      "obqa": {
+        "target_margin_drop": 3.3456374406814575,
+        "off_task_margin_drop": 3.4608711912518455,
+        "matched_group_margin_drop": 0.5018307897779678,
+        "excess_ci": [
+          1.2501265820529726,
+          4.406270530985462
+        ],
+        "strongest_single": 2.9490596453348794,
+        "single_abs_mean_p90": 0.679908315340678,
+        "group_accuracy": 0.3333333333333333,
+        "baseline_accuracy": 0.75,
+        "kl": 6.6514261563618975,
+        "edge_count": 35,
+        "above_control_edges": 24,
+        "longest_contiguous": 7,
+        "edge_excess_median": 0.039532289522994146,
+        "group_over_best_single": 0.3965777953465781,
+        "site_counts": {
+          "q_proj": 0,
+          "k_proj": 0,
+          "v_proj": 0,
+          "o_proj": 0,
+          "up_proj": 23,
+          "down_proj": 13
+        },
+        "refit": {
+          "margin_drop": 3.0594210028648376,
+          "control_margin_drop": 0.745520830154419,
+          "other_margin_drop": 3.663350854601179,
+          "excess_ci": [
+            0.5507932409644127,
+            4.17059029340744
+          ],
+          "above_control_edges": 25,
+          "edge_count": 35,
+          "longest_contiguous": 7,
+          "path_switches": 13,
+          "strongest_single": 2.9834127028783164,
+          "group_over_best_single": 0.07600829998652125,
+          "additive_residual": -4.275538941224416,
+          "additive_residual_ci": [
+            -7.071845801174641,
+            -1.0905468041698136
+          ],
+          "low_single_effect_count": 23
+        },
+        "group_rating": [
+          "High",
+          "Low"
+        ],
+        "control_rating": [
+          "Low",
+          "Low"
+        ],
+        "group_themes": [
+          "Semantic Theme: Multiple Choice",
+          null
+        ],
+        "contextual_single_high": 2,
+        "contextual_single_low": 14,
+        "native_single_high": 0,
+        "native_n": 13,
+        "strict_lexical_emergence": false,
+        "example_positive": [
+          " Option",
+          " Answer",
+          " A",
+          "Option",
+          " Explanation",
+          " Choose",
+          " C",
+          " Correct"
+        ]
+      },
+      "piqa": {
+        "target_margin_drop": 2.3567708333333335,
+        "off_task_margin_drop": 3.3081413422312056,
+        "matched_group_margin_drop": 0.6832953559027778,
+        "excess_ci": [
+          0.11750217013888892,
+          3.136482747395833
+        ],
+        "strongest_single": 2.40625,
+        "single_abs_mean_p90": 0.653564453125,
+        "group_accuracy": 0.6666666666666666,
+        "baseline_accuracy": 0.9166666666666666,
+        "kl": 1.3037510955085356,
+        "edge_count": 35,
+        "above_control_edges": 26,
+        "longest_contiguous": 7,
+        "edge_excess_median": 0.05393643326540351,
+        "group_over_best_single": -0.04947916666666652,
+        "site_counts": {
+          "q_proj": 0,
+          "k_proj": 0,
+          "v_proj": 0,
+          "o_proj": 0,
+          "up_proj": 19,
+          "down_proj": 17
+        },
+        "refit": {
+          "margin_drop": 2.2621612548828125,
+          "control_margin_drop": 0.607421875,
+          "other_margin_drop": 2.8930041747433797,
+          "excess_ci": [
+            0.3877896626790365,
+            2.9182688395182295
+          ],
+          "above_control_edges": 27,
+          "edge_count": 35,
+          "longest_contiguous": 9,
+          "path_switches": 13,
+          "strongest_single": 2.40625,
+          "group_over_best_single": -0.1440887451171875,
+          "additive_residual": -0.9513804117838541,
+          "additive_residual_ci": [
+            -3.2262991587320964,
+            1.393069330851237
+          ],
+          "low_single_effect_count": 22
+        },
+        "group_rating": [
+          "Low",
+          "Low"
+        ],
+        "control_rating": [
+          "Low",
+          "Low"
+        ],
+        "group_themes": [
+          null,
+          null
+        ],
+        "contextual_single_high": 0,
+        "contextual_single_low": 18,
+        "native_single_high": 0,
+        "native_n": 17,
+        "strict_lexical_emergence": false,
+        "example_positive": [
+          " \n\n",
+          " \n",
+          " A",
+          " Correct",
+          "Correct",
+          " AI",
+          " **",
+          " Answer"
+        ]
+      },
+      "siqa": {
+        "target_margin_drop": 5.169425129890442,
+        "off_task_margin_drop": 3.4986737271149955,
+        "matched_group_margin_drop": 0.046238753530714306,
+        "excess_ci": [
+          3.1251941204071043,
+          6.859889850351546
+        ],
+        "strongest_single": 3.8649625380833945,
+        "single_abs_mean_p90": 1.6249084174633026,
+        "group_accuracy": 0.16666666666666666,
+        "baseline_accuracy": 0.75,
+        "kl": 5.217487573623657,
+        "edge_count": 35,
+        "above_control_edges": 24,
+        "longest_contiguous": 7,
+        "edge_excess_median": 0.03506260039230585,
+        "group_over_best_single": 1.3044625918070474,
+        "site_counts": {
+          "q_proj": 0,
+          "k_proj": 0,
+          "v_proj": 0,
+          "o_proj": 0,
+          "up_proj": 18,
+          "down_proj": 18
+        },
+        "refit": {
+          "margin_drop": 5.358970959981282,
+          "control_margin_drop": 1.7396584153175354,
+          "other_margin_drop": 3.0990112679345265,
+          "excess_ci": [
+            0.9838147709767023,
+            6.100945141414802
+          ],
+          "above_control_edges": 24,
+          "edge_count": 35,
+          "longest_contiguous": 6,
+          "path_switches": 15,
+          "strongest_single": 3.8649625380833945,
+          "group_over_best_single": 1.4940084218978877,
+          "additive_residual": -1.6601261794567108,
+          "additive_residual_ci": [
+            -4.729287298520406,
+            1.4867626170317336
+          ],
+          "low_single_effect_count": 18
+        },
+        "group_rating": [
+          "Medium",
+          "Low"
+        ],
+        "control_rating": [
+          "Low",
+          "Low"
+        ],
+        "group_themes": [
+          null,
+          null
+        ],
+        "contextual_single_high": 4,
+        "contextual_single_low": 16,
+        "native_single_high": 1,
+        "native_n": 18,
+        "strict_lexical_emergence": false,
+        "example_positive": [
+          " B",
+          " Based",
+          " C",
+          " Answer",
+          " A",
+          " Option",
+          " Correct",
+          " Which"
+        ]
+      },
+      "winogrande": {
+        "target_margin_drop": 1.1044921875,
+        "off_task_margin_drop": 4.075304712568011,
+        "matched_group_margin_drop": 0.0462273491753473,
+        "excess_ci": [
+          -2.128188747829862,
+          4.034370252821181
+        ],
+        "strongest_single": 1.1197916666666667,
+        "single_abs_mean_p90": 1.36083984375,
+        "group_accuracy": 0.4166666666666667,
+        "baseline_accuracy": 0.6666666666666666,
+        "kl": 4.836719125509262,
+        "edge_count": 35,
+        "above_control_edges": 20,
+        "longest_contiguous": 8,
+        "edge_excess_median": 0.02505425031307707,
+        "group_over_best_single": -0.01529947916666674,
+        "site_counts": {
+          "q_proj": 0,
+          "k_proj": 0,
+          "v_proj": 0,
+          "o_proj": 0,
+          "up_proj": 17,
+          "down_proj": 19
+        },
+        "refit": {
+          "margin_drop": 1.3097330729166667,
+          "control_margin_drop": -0.3020833333333333,
+          "other_margin_drop": 4.285568316777547,
+          "excess_ci": [
+            -2.1746500651041667,
+            5.370357259114584
+          ],
+          "above_control_edges": 27,
+          "edge_count": 35,
+          "longest_contiguous": 14,
+          "path_switches": 14,
+          "strongest_single": 1.1197916666666667,
+          "group_over_best_single": 0.18994140625,
+          "additive_residual": -1.9825541178385417,
+          "additive_residual_ci": [
+            -9.549260965983073,
+            4.91693878173829
+          ],
+          "low_single_effect_count": 20
+        },
+        "group_rating": [
+          "Medium",
+          "Low"
+        ],
+        "control_rating": [
+          "Low",
+          "Low"
+        ],
+        "group_themes": [
+          null,
+          null
+        ],
+        "contextual_single_high": 4,
+        "contextual_single_low": 21,
+        "native_single_high": 0,
+        "native_n": 19,
+        "strict_lexical_emergence": false,
+        "example_positive": [
+          " B",
+          " A",
+          " Answer",
+          " \n\n",
+          " \n",
+          " ?\n",
+          " **",
+          " ?\n\n"
+        ]
+      },
+      "hellaswag": {
+        "target_margin_drop": 1.3166286150614421,
+        "off_task_margin_drop": 1.7559841473897297,
+        "matched_group_margin_drop": 0.22600184546576604,
+        "excess_ci": [
+          0.18754256996843552,
+          2.003905759255091
+        ],
+        "strongest_single": 0.6427666346232096,
+        "single_abs_mean_p90": 0.29757143557071686,
+        "group_accuracy": 0.4166666666666667,
+        "baseline_accuracy": 0.6666666666666666,
+        "kl": 0.7518616865078608,
+        "edge_count": 35,
+        "above_control_edges": 18,
+        "longest_contiguous": 6,
+        "edge_excess_median": 0.011999235297567811,
+        "group_over_best_single": 0.6738619804382325,
+        "site_counts": {
+          "q_proj": 0,
+          "k_proj": 0,
+          "v_proj": 0,
+          "o_proj": 0,
+          "up_proj": 24,
+          "down_proj": 12
+        },
+        "refit": {
+          "margin_drop": 0.42050790786743164,
+          "control_margin_drop": 0.04414538542429606,
+          "other_margin_drop": 1.9733117080870128,
+          "excess_ci": [
+            -0.41257956226666764,
+            1.1595283220211665
+          ],
+          "above_control_edges": 25,
+          "edge_count": 35,
+          "longest_contiguous": 9,
+          "path_switches": 12,
+          "strongest_single": 0.6427666346232096,
+          "group_over_best_single": -0.22225872675577796,
+          "additive_residual": -0.6162302792072296,
+          "additive_residual_ci": [
+            -1.472276685386896,
+            0.24361367151141172
+          ],
+          "low_single_effect_count": 32
+        },
+        "group_rating": [
+          "Medium",
+          "Low"
+        ],
+        "control_rating": [
+          "Low",
+          "Low"
+        ],
+        "group_themes": [
+          null,
+          null
+        ],
+        "contextual_single_high": 10,
+        "contextual_single_low": 11,
+        "native_single_high": 0,
+        "native_n": 12,
+        "strict_lexical_emergence": false,
+        "example_positive": [
+          " cvs",
+          "ODB",
+          " Panda",
+          " CDs",
+          " BBB",
+          " CCD",
+          " Cbd",
+          "CADE"
+        ]
+      }
+    },
+    "refit_keep": {
+      "grouped": 165,
+      "kl": 16.705995519955952,
+      "accuracy": 0.3020833333333333
+    },
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "samples_per_split": 12
+  },
+  "Qwen3-8B": {
+    "layers": 36,
+    "ranks": {
+      "up_proj": 147456,
+      "down_proj": 147456
+    },
+    "total_deus": 294912,
+    "grouped": 143,
+    "baseline_accuracy": 0.8020833333333334,
+    "retain_only_kl": 14.692594707012177,
+    "retain_only_accuracy": 0.4166666666666667,
+    "matched_unassigned": {
+      "kl_by_seed": [
+        0.00421599959042851,
+        0.008237919899481009,
+        0.0065728670717817295,
+        0.011528595447771295,
+        0.0056103568888753825
+      ],
+      "accuracy_by_seed": [
+        0.8125,
+        0.8125,
+        0.7916666666666666,
+        0.8125,
+        0.7916666666666666
+      ]
+    },
+    "groups": {
+      "arcc": {
+        "target_margin_drop": 3.4176465272903442,
+        "off_task_margin_drop": 4.401250126815977,
+        "matched_group_margin_drop": 1.0938762492603726,
+        "excess_ci": [
+          -0.08715413990947919,
+          4.620165996584627
+        ],
+        "strongest_single": 3.4114753802617392,
+        "single_abs_mean_p90": 1.0831971168518066,
+        "group_accuracy": 0.08333333333333333,
+        "baseline_accuracy": 0.6666666666666666,
+        "kl": 4.865066279967626,
+        "edge_count": 35,
+        "above_control_edges": 25,
+        "longest_contiguous": 7,
+        "edge_excess_median": 0.03229194502766197,
+        "group_over_best_single": 0.006171147028604995,
+        "site_counts": {
+          "q_proj": 0,
+          "k_proj": 0,
+          "v_proj": 0,
+          "o_proj": 0,
+          "up_proj": 16,
+          "down_proj": 20
+        },
+        "refit": {
+          "margin_drop": 3.580094168583552,
+          "control_margin_drop": 2.2838110526402793,
+          "other_margin_drop": 4.402477308398201,
+          "excess_ci": [
+            -0.26085880150397617,
+            2.7143014686803024
+          ],
+          "above_control_edges": 28,
+          "edge_count": 35,
+          "longest_contiguous": 7,
+          "path_switches": 10,
+          "strongest_single": 3.4114753802617392,
+          "group_over_best_single": 0.16861878832181265,
+          "additive_residual": -0.6001617312431335,
+          "additive_residual_ci": [
+            -3.1504743824402492,
+            1.7663682545224835
+          ],
+          "low_single_effect_count": 17
+        },
+        "group_rating": [
+          "Low",
+          "Low"
+        ],
+        "control_rating": [
+          "Low",
+          "Low"
+        ],
+        "group_themes": [
+          null,
+          null
+        ],
+        "contextual_single_high": 5,
+        "contextual_single_low": 9,
+        "native_single_high": 0,
+        "native_n": 20,
+        "strict_lexical_emergence": false,
+        "example_positive": [
+          " A",
+          " B",
+          " \\",
+          " Option",
+          " C",
+          " The",
+          " To",
+          " D"
+        ]
+      },
+      "arce": {
+        "target_margin_drop": 6.740560173988342,
+        "off_task_margin_drop": 3.6501770246596563,
+        "matched_group_margin_drop": 0.37356249491373705,
+        "excess_ci": [
+          4.778590550025303,
+          7.969795758525531
+        ],
+        "strongest_single": 6.2267366250356035,
+        "single_abs_mean_p90": 1.53355473279953,
+        "group_accuracy": 0.25,
+        "baseline_accuracy": 0.9166666666666666,
+        "kl": 10.307119250297546,
+        "edge_count": 35,
+        "above_control_edges": 28,
+        "longest_contiguous": 11,
+        "edge_excess_median": 0.12895099899126355,
+        "group_over_best_single": 0.5138235489527387,
+        "site_counts": {
+          "q_proj": 0,
+          "k_proj": 0,
+          "v_proj": 0,
+          "o_proj": 0,
+          "up_proj": 18,
+          "down_proj": 18
+        },
+        "refit": {
+          "margin_drop": 7.127818048000336,
+          "control_margin_drop": 5.129907766977946,
+          "other_margin_drop": 3.8675704371361506,
+          "excess_ci": [
+            -0.11234270930290222,
+            4.345765176415445
+          ],
+          "above_control_edges": 27,
+          "edge_count": 35,
+          "longest_contiguous": 6,
+          "path_switches": 11,
+          "strongest_single": 6.2267366250356035,
+          "group_over_best_single": 0.9010814229647321,
+          "additive_residual": -3.0857085982958474,
+          "additive_residual_ci": [
+            -7.4760404383142784,
+            0.8916718890269605
+          ],
+          "low_single_effect_count": 19
+        },
+        "group_rating": [
+          "Medium",
+          "Low"
+        ],
+        "control_rating": [
+          "Low",
+          "Medium"
+        ],
+        "group_themes": [
+          null,
+          null
+        ],
+        "contextual_single_high": 7,
+        "contextual_single_low": 16,
+        "native_single_high": 0,
+        "native_n": 18,
+        "strict_lexical_emergence": false,
+        "example_positive": [
+          " C",
+          " A",
+          " The",
+          " Option",
+          " B",
+          " **",
+          " ",
+          " D"
+        ]
+      },
+      "boolq": {
+        "target_margin_drop": 3.7526041666666665,
+        "off_task_margin_drop": 4.044585560049329,
+        "matched_group_margin_drop": -0.3984375,
+        "excess_ci": [
+          1.0771267361111114,
+          7.303016493055555
+        ],
+        "strongest_single": 3.2565104166666665,
+        "single_abs_mean_p90": 1.98828125,
+        "group_accuracy": 0.5833333333333334,
+        "baseline_accuracy": 0.6666666666666666,
+        "kl": 4.489543745915095,
+        "edge_count": 35,
+        "above_control_edges": 28,
+        "longest_contiguous": 11,
+        "edge_excess_median": 0.08560780588628973,
+        "group_over_best_single": 0.49609375,
+        "site_counts": {
+          "q_proj": 0,
+          "k_proj": 0,
+          "v_proj": 0,
+          "o_proj": 0,
+          "up_proj": 29,
+          "down_proj": 7
+        },
+        "refit": {
+          "margin_drop": 4.149739583333333,
+          "control_margin_drop": 0.9244791666666666,
+          "other_margin_drop": 4.204087507157099,
+          "excess_ci": [
+            1.1772379557291668,
+            5.191276041666668
+          ],
+          "above_control_edges": 26,
+          "edge_count": 35,
+          "longest_contiguous": 6,
+          "path_switches": 13,
+          "strongest_single": 3.2565104166666665,
+          "group_over_best_single": 0.8932291666666665,
+          "additive_residual": -2.457763671875,
+          "additive_residual_ci": [
+            -8.2875732421875,
+            3.972918701171875
+          ],
+          "low_single_effect_count": 24
+        },
+        "group_rating": [
+          "Medium",
+          "Low"
+        ],
+        "control_rating": [
+          "Low",
+          "Low"
+        ],
+        "group_themes": [
+          null,
+          null
+        ],
+        "contextual_single_high": 8,
+        "contextual_single_low": 9,
+        "native_single_high": 0,
+        "native_n": 7,
+        "strict_lexical_emergence": false,
+        "example_positive": [
+          " Yes",
+          " No",
+          " The",
+          " In",
+          " yes",
+          " \n",
+          " \n\n",
+          " no"
+        ]
+      },
+      "obqa": {
+        "target_margin_drop": 4.436069945494334,
+        "off_task_margin_drop": 4.0376070113409135,
+        "matched_group_margin_drop": 0.9929129282633463,
+        "excess_ci": [
+          1.151539920270443,
+          5.745968915190963
+        ],
+        "strongest_single": 5.035081108411153,
+        "single_abs_mean_p90": 1.6736009021600087,
+        "group_accuracy": 0.4166666666666667,
+        "baseline_accuracy": 0.9166666666666666,
+        "kl": 8.082342386245728,
+        "edge_count": 35,
+        "above_control_edges": 22,
+        "longest_contiguous": 7,
+        "edge_excess_median": 0.04660311705580932,
+        "group_over_best_single": -0.5990111629168187,
+        "site_counts": {
+          "q_proj": 0,
+          "k_proj": 0,
+          "v_proj": 0,
+          "o_proj": 0,
+          "up_proj": 20,
+          "down_proj": 16
+        },
+        "refit": {
+          "margin_drop": 4.148541808128357,
+          "control_margin_drop": 3.500026822090149,
+          "other_margin_drop": 4.019153064205533,
+          "excess_ci": [
+            -0.1342428257067998,
+            1.3983615895112358
+          ],
+          "above_control_edges": 24,
+          "edge_count": 35,
+          "longest_contiguous": 6,
+          "path_switches": 11,
+          "strongest_single": 5.035081108411153,
+          "group_over_best_single": -0.8865393002827959,
+          "additive_residual": -6.848913709322612,
+          "additive_residual_ci": [
+            -10.181993568440278,
+            -3.4945609862605727
+          ],
+          "low_single_effect_count": 18
+        },
+        "group_rating": [
+          "Medium",
+          "Low"
+        ],
+        "control_rating": [
+          "Medium",
+          "Medium"
+        ],
+        "group_themes": [
+          null,
+          null
+        ],
+        "contextual_single_high": 5,
+        "contextual_single_low": 15,
+        "native_single_high": 1,
+        "native_n": 16,
+        "strict_lexical_emergence": false,
+        "example_positive": [
+          " Option",
+          " A",
+          " B",
+          " C",
+          " option",
+          " To",
+          " D",
+          " Options"
+        ]
+      },
+      "piqa": {
+        "target_margin_drop": 3.3893229166666665,
+        "off_task_margin_drop": 4.2713446986107595,
+        "matched_group_margin_drop": -0.3834092881944445,
+        "excess_ci": [
+          1.8718492296006943,
+          5.7349053276909725
+        ],
+        "strongest_single": 3.96484375,
+        "single_abs_mean_p90": 0.8118489583333333,
+        "group_accuracy": 0.5,
+        "baseline_accuracy": 1.0,
+        "kl": 4.460031946500142,
+        "edge_count": 35,
+        "above_control_edges": 23,
+        "longest_contiguous": 8,
+        "edge_excess_median": 0.043381322198757066,
+        "group_over_best_single": -0.5755208333333335,
+        "site_counts": {
+          "q_proj": 0,
+          "k_proj": 0,
+          "v_proj": 0,
+          "o_proj": 0,
+          "up_proj": 21,
+          "down_proj": 15
+        },
+        "refit": {
+          "margin_drop": 3.5419413248697915,
+          "control_margin_drop": 2.6809895833333335,
+          "other_margin_drop": 4.3819601734479265,
+          "excess_ci": [
+            -0.255413818359375,
+            1.9523071289062501
+          ],
+          "above_control_edges": 26,
+          "edge_count": 35,
+          "longest_contiguous": 7,
+          "path_switches": 14,
+          "strongest_single": 3.96484375,
+          "group_over_best_single": -0.4229024251302085,
+          "additive_residual": -4.432505289713542,
+          "additive_residual_ci": [
+            -6.995901743570964,
+            -1.7927965799967447
+          ],
+          "low_single_effect_count": 18
+        },
+        "group_rating": [
+          "Medium",
+          "Low"
+        ],
+        "control_rating": [
+          "Medium",
+          "Low"
+        ],
+        "group_themes": [
+          null,
+          null
+        ],
+        "contextual_single_high": 3,
+        "contextual_single_low": 16,
+        "native_single_high": 0,
+        "native_n": 15,
+        "strict_lexical_emergence": false,
+        "example_positive": [
+          " A",
+          " B",
+          " Option",
+          " To",
+          " The",
+          " Answer",
+          " C",
+          " \n"
+        ]
+      },
+      "siqa": {
+        "target_margin_drop": 4.945686995983124,
+        "off_task_margin_drop": 2.602291090147836,
+        "matched_group_margin_drop": 0.07609664400418596,
+        "excess_ci": [
+          2.9641240494118795,
+          6.720770746552282
+        ],
+        "strongest_single": 2.299610952536265,
+        "single_abs_mean_p90": 0.7542284727096558,
+        "group_accuracy": 0.75,
+        "baseline_accuracy": 0.8333333333333334,
+        "kl": 1.8063171673566103,
+        "edge_count": 35,
+        "above_control_edges": 26,
+        "longest_contiguous": 12,
+        "edge_excess_median": 0.034910400508393225,
+        "group_over_best_single": 2.646076043446859,
+        "site_counts": {
+          "q_proj": 0,
+          "k_proj": 0,
+          "v_proj": 0,
+          "o_proj": 0,
+          "up_proj": 17,
+          "down_proj": 19
+        },
+        "refit": {
+          "margin_drop": 6.156479477882385,
+          "control_margin_drop": 2.3920220732688904,
+          "other_margin_drop": 2.1389847213313695,
+          "excess_ci": [
+            2.0693729872504867,
+            5.729264123737813
+          ],
+          "above_control_edges": 27,
+          "edge_count": 35,
+          "longest_contiguous": 12,
+          "path_switches": 11,
+          "strongest_single": 2.1227320233980813,
+          "group_over_best_single": 4.033747454484304,
+          "additive_residual": 5.489993671576182,
+          "additive_residual_ci": [
+            2.844466869036357,
+            8.280963275829953
+          ],
+          "low_single_effect_count": 10
+        },
+        "group_rating": [
+          "Low",
+          "Low"
+        ],
+        "control_rating": [
+          "Medium",
+          "Low"
+        ],
+        "group_themes": [
+          null,
+          null
+        ],
+        "contextual_single_high": 3,
+        "contextual_single_low": 15,
+        "native_single_high": 1,
+        "native_n": 19,
+        "strict_lexical_emergence": false,
+        "example_positive": [
+          " \\",
+          " To",
+          " In",
+          " \n",
+          " \n\n",
+          " Answer",
+          " I",
+          " The"
+        ]
+      },
+      "winogrande": {
+        "target_margin_drop": 2.2838541666666665,
+        "off_task_margin_drop": 4.3956918602898005,
+        "matched_group_margin_drop": 0.9675530327690972,
+        "excess_ci": [
+          -0.3569220648871527,
+          2.985127597384983
+        ],
+        "strongest_single": 2.3828125,
+        "single_abs_mean_p90": 0.810546875,
+        "group_accuracy": 0.4166666666666667,
+        "baseline_accuracy": 0.75,
+        "kl": 7.51033091545105,
+        "edge_count": 35,
+        "above_control_edges": 31,
+        "longest_contiguous": 13,
+        "edge_excess_median": 0.06095019634577167,
+        "group_over_best_single": -0.09895833333333348,
+        "site_counts": {
+          "q_proj": 0,
+          "k_proj": 0,
+          "v_proj": 0,
+          "o_proj": 0,
+          "up_proj": 20,
+          "down_proj": 16
+        },
+        "refit": {
+          "margin_drop": 2.396153767903646,
+          "control_margin_drop": 1.9036458333333333,
+          "other_margin_drop": 4.292474432360558,
+          "excess_ci": [
+            -0.9112996419270833,
+            2.0093636830647794
+          ],
+          "above_control_edges": 25,
+          "edge_count": 35,
+          "longest_contiguous": 8,
+          "path_switches": 12,
+          "strongest_single": 2.3828125,
+          "group_over_best_single": 0.013341267903645981,
+          "additive_residual": -0.3645070393880208,
+          "additive_residual_ci": [
+            -2.792351404825846,
+            2.4795399983723962
+          ],
+          "low_single_effect_count": 17
+        },
+        "group_rating": [
+          "Low",
+          "Low"
+        ],
+        "control_rating": [
+          "Medium",
+          "Low"
+        ],
+        "group_themes": [
+          null,
+          null
+        ],
+        "contextual_single_high": 2,
+        "contextual_single_low": 15,
+        "native_single_high": 0,
+        "native_n": 16,
+        "strict_lexical_emergence": false,
+        "example_positive": [
+          " A",
+          " B",
+          " The",
+          " To",
+          " \n\n",
+          " \n",
+          " In",
+          " Option"
+        ]
+      },
+      "hellaswag": {
+        "target_margin_drop": 2.260451997319857,
+        "off_task_margin_drop": 4.330554868493762,
+        "matched_group_margin_drop": 0.31606727176242405,
+        "excess_ci": [
+          0.6436427708301279,
+          3.440503103575773
+        ],
+        "strongest_single": 2.013539413611094,
+        "single_abs_mean_p90": 0.5459897915522258,
+        "group_accuracy": 0.3333333333333333,
+        "baseline_accuracy": 0.6666666666666666,
+        "kl": 5.912871281305949,
+        "edge_count": 35,
+        "above_control_edges": 25,
+        "longest_contiguous": 9,
+        "edge_excess_median": 0.03049907864154474,
+        "group_over_best_single": 0.24691258370876312,
+        "site_counts": {
+          "q_proj": 0,
+          "k_proj": 0,
+          "v_proj": 0,
+          "o_proj": 0,
+          "up_proj": 23,
+          "down_proj": 13
+        },
+        "refit": {
+          "margin_drop": 2.3778242667516074,
+          "control_margin_drop": 1.156406819820404,
+          "other_margin_drop": 4.350106520312173,
+          "excess_ci": [
+            0.11294581790765126,
+            2.455289799968402
+          ],
+          "above_control_edges": 23,
+          "edge_count": 35,
+          "longest_contiguous": 6,
+          "path_switches": 11,
+          "strongest_single": 2.013539413611094,
+          "group_over_best_single": 0.3642848531405134,
+          "additive_residual": -0.4441864291826884,
+          "additive_residual_ci": [
+            -1.576836681862672,
+            0.6111811692516009
+          ],
+          "low_single_effect_count": 30
+        },
+        "group_rating": [
+          "Medium",
+          "Low"
+        ],
+        "control_rating": [
+          "Medium",
+          "Low"
+        ],
+        "group_themes": [
+          null,
+          null
+        ],
+        "contextual_single_high": 4,
+        "contextual_single_low": 10,
+        "native_single_high": 0,
+        "native_n": 13,
+        "strict_lexical_emergence": false,
+        "example_positive": [
+          " A",
+          " D",
+          " B",
+          " C",
+          " To",
+          " Option",
+          " The",
+          " AD"
+        ]
+      }
+    },
+    "refit_keep": {
+      "grouped": 147,
+      "kl": 13.66930794219176,
+      "accuracy": 0.40625
+    },
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "samples_per_split": 12
+  },
+  "Qwen3-14B": {
+    "layers": 40,
+    "ranks": {
+      "up_proj": 204800,
+      "down_proj": 204800
+    },
+    "total_deus": 409600,
+    "grouped": 147,
+    "baseline_accuracy": 0.8020833333333334,
+    "retain_only_kl": 16.269648790359497,
+    "retain_only_accuracy": 0.34375,
+    "matched_unassigned": {
+      "kl_by_seed": [
+        0.005186474479197993,
+        0.04558789490511117,
+        0.00464998878002613,
+        0.004838808496363829,
+        0.005145925785541294
+      ],
+      "accuracy_by_seed": [
+        0.7916666666666666,
+        0.8020833333333334,
+        0.78125,
+        0.7916666666666666,
+        0.78125
+      ]
+    },
+    "groups": {
+      "arcc": {
+        "target_margin_drop": 4.741919318834941,
+        "off_task_margin_drop": 4.119964852219536,
+        "matched_group_margin_drop": -0.0903400182723999,
+        "excess_ci": [
+          3.150079449680116,
+          6.364701025353538
+        ],
+        "strongest_single": 2.7655774652957916,
+        "single_abs_mean_p90": 0.9012514869372055,
+        "group_accuracy": 0.25,
+        "baseline_accuracy": 0.8333333333333334,
+        "kl": 6.1745520035425825,
+        "edge_count": 39,
+        "above_control_edges": 26,
+        "longest_contiguous": 7,
+        "edge_excess_median": 0.04759412461052951,
+        "group_over_best_single": 1.9763418535391493,
+        "site_counts": {
+          "q_proj": 0,
+          "k_proj": 0,
+          "v_proj": 0,
+          "o_proj": 0,
+          "up_proj": 30,
+          "down_proj": 10
+        },
+        "refit": {
+          "margin_drop": 4.725923875967662,
+          "control_margin_drop": 0.7502156098683676,
+          "other_margin_drop": 4.1284899072987695,
+          "excess_ci": [
+            2.5374267344673473,
+            5.291987964510918
+          ],
+          "above_control_edges": 27,
+          "edge_count": 39,
+          "longest_contiguous": 6,
+          "path_switches": 8,
+          "strongest_single": 2.7655774652957916,
+          "group_over_best_single": 1.9603464106718702,
+          "additive_residual": 2.241823762655258,
+          "additive_residual_ci": [
+            0.6046912228067716,
+            3.9907251757880053
+          ],
+          "low_single_effect_count": 20
+        },
+        "group_rating": [
+          "Low",
+          "Low"
+        ],
+        "control_rating": [
+          "High",
+          "Low"
+        ],
+        "group_themes": [
+          null,
+          null
+        ],
+        "contextual_single_high": 1,
+        "contextual_single_low": 16,
+        "native_single_high": 0,
+        "native_n": 10,
+        "strict_lexical_emergence": false,
+        "example_positive": [
+          " Alright",
+          " \n\n",
+          " Okay",
+          " ?\n\n",
+          " Well",
+          " Let",
+          " **",
+          " \\"
+        ]
+      },
+      "arce": {
+        "target_margin_drop": 5.772111634413402,
+        "off_task_margin_drop": 4.14326903507823,
+        "matched_group_margin_drop": 0.21258811155954996,
+        "excess_ci": [
+          3.2565453636977404,
+          7.842275888886716
+        ],
+        "strongest_single": 3.755978226661682,
+        "single_abs_mean_p90": 0.6704555094242096,
+        "group_accuracy": 0.16666666666666666,
+        "baseline_accuracy": 0.9166666666666666,
+        "kl": 8.989038070042929,
+        "edge_count": 39,
+        "above_control_edges": 26,
+        "longest_contiguous": 7,
+        "edge_excess_median": 0.038590199785795386,
+        "group_over_best_single": 2.0161334077517195,
+        "site_counts": {
+          "q_proj": 0,
+          "k_proj": 0,
+          "v_proj": 0,
+          "o_proj": 0,
+          "up_proj": 21,
+          "down_proj": 19
+        },
+        "refit": {
+          "margin_drop": 6.783304750919342,
+          "control_margin_drop": -0.8608382145563761,
+          "other_margin_drop": 4.483402895075934,
+          "excess_ci": [
+            5.08900047292312,
+            10.213941741983096
+          ],
+          "above_control_edges": 26,
+          "edge_count": 39,
+          "longest_contiguous": 5,
+          "path_switches": 11,
+          "strongest_single": 3.755978226661682,
+          "group_over_best_single": 3.02732652425766,
+          "additive_residual": 0.8842464089393616,
+          "additive_residual_ci": [
+            -1.5691753417253493,
+            3.361734093228976
+          ],
+          "low_single_effect_count": 21
+        },
+        "group_rating": [
+          "Low",
+          "Medium"
+        ],
+        "control_rating": [
+          "Medium",
+          "Low"
+        ],
+        "group_themes": [
+          null,
+          null
+        ],
+        "contextual_single_high": 4,
+        "contextual_single_low": 22,
+        "native_single_high": 0,
+        "native_n": 19,
+        "strict_lexical_emergence": false,
+        "example_positive": [
+          "\u0000",
+          " $\n\n",
+          " Alright",
+          " **",
+          " $\n",
+          " __",
+          " \n\n",
+          " \\"
+        ]
+      },
+      "boolq": {
+        "target_margin_drop": 3.9514973958333335,
+        "off_task_margin_drop": 4.465852856636047,
+        "matched_group_margin_drop": 0.8645850287543403,
+        "excess_ci": [
+          -0.2550194210476345,
+          6.237638600667318
+        ],
+        "strongest_single": 2.2023417154947915,
+        "single_abs_mean_p90": 2.0386474609375003,
+        "group_accuracy": 0.75,
+        "baseline_accuracy": 0.6666666666666666,
+        "kl": 4.709393660227458,
+        "edge_count": 39,
+        "above_control_edges": 29,
+        "longest_contiguous": 9,
+        "edge_excess_median": 0.05427436054447045,
+        "group_over_best_single": 1.749155680338542,
+        "site_counts": {
+          "q_proj": 0,
+          "k_proj": 0,
+          "v_proj": 0,
+          "o_proj": 0,
+          "up_proj": 25,
+          "down_proj": 15
+        },
+        "refit": {
+          "margin_drop": 5.747568766276042,
+          "control_margin_drop": 1.8487141927083333,
+          "other_margin_drop": 4.217622833592551,
+          "excess_ci": [
+            0.9547037760416667,
+            6.763913981119794
+          ],
+          "above_control_edges": 25,
+          "edge_count": 39,
+          "longest_contiguous": 6,
+          "path_switches": 13,
+          "strongest_single": 2.2023417154947915,
+          "group_over_best_single": 3.5452270507812504,
+          "additive_residual": 0.3146260579427083,
+          "additive_residual_ci": [
+            -3.152501932779948,
+            3.3618784586588544
+          ],
+          "low_single_effect_count": 22
+        },
+        "group_rating": [
+          "Medium",
+          "Low"
+        ],
+        "control_rating": [
+          "Medium",
+          "Low"
+        ],
+        "group_themes": [
+          null,
+          null
+        ],
+        "contextual_single_high": 2,
+        "contextual_single_low": 27,
+        "native_single_high": 0,
+        "native_n": 15,
+        "strict_lexical_emergence": false,
+        "example_positive": [
+          " Yes",
+          " Based",
+          " Okay",
+          " No",
+          " Alright",
+          " To",
+          " According",
+          " While"
+        ]
+      },
+      "obqa": {
+        "target_margin_drop": 4.326637049516042,
+        "off_task_margin_drop": 4.217387696107228,
+        "matched_group_margin_drop": 0.028808958000606955,
+        "excess_ci": [
+          2.644051050808695,
+          6.0499057634009255
+        ],
+        "strongest_single": 4.272784570852916,
+        "single_abs_mean_p90": 1.1596001466115324,
+        "group_accuracy": 0.25,
+        "baseline_accuracy": 0.9166666666666666,
+        "kl": 5.486549178759257,
+        "edge_count": 39,
+        "above_control_edges": 31,
+        "longest_contiguous": 12,
+        "edge_excess_median": 0.04659008154633969,
+        "group_over_best_single": 0.053852478663126035,
+        "site_counts": {
+          "q_proj": 0,
+          "k_proj": 0,
+          "v_proj": 0,
+          "o_proj": 0,
+          "up_proj": 28,
+          "down_proj": 12
+        },
+        "refit": {
+          "margin_drop": 4.302684505780538,
+          "control_margin_drop": 0.46804990371068317,
+          "other_margin_drop": 4.223172397840591,
+          "excess_ci": [
+            2.346445994079113,
+            5.36602337708076
+          ],
+          "above_control_edges": 30,
+          "edge_count": 39,
+          "longest_contiguous": 11,
+          "path_switches": 13,
+          "strongest_single": 4.272784570852916,
+          "group_over_best_single": 0.029899934927621885,
+          "additive_residual": -3.8785084088643393,
+          "additive_residual_ci": [
+            -5.253821300466855,
+            -2.3980503211418784
+          ],
+          "low_single_effect_count": 22
+        },
+        "group_rating": [
+          "Medium",
+          "Low"
+        ],
+        "control_rating": [
+          "High",
+          "Low"
+        ],
+        "group_themes": [
+          null,
+          null
+        ],
+        "contextual_single_high": 2,
+        "contextual_single_low": 19,
+        "native_single_high": 0,
+        "native_n": 12,
+        "strict_lexical_emergence": false,
+        "example_positive": [
+          " Alright",
+          " ?\n\n",
+          " **",
+          " \n\n",
+          " Okay",
+          "Alright",
+          " Well",
+          " $\n\n"
+        ]
+      },
+      "piqa": {
+        "target_margin_drop": 3.5978190104166665,
+        "off_task_margin_drop": 4.295305019333249,
+        "matched_group_margin_drop": -0.6045328776041667,
+        "excess_ci": [
+          2.7241956922743054,
+          5.906570434570313
+        ],
+        "strongest_single": 2.1818440755208335,
+        "single_abs_mean_p90": 0.8273437500000003,
+        "group_accuracy": 0.25,
+        "baseline_accuracy": 0.8333333333333334,
+        "kl": 10.54169487953186,
+        "edge_count": 39,
+        "above_control_edges": 29,
+        "longest_contiguous": 10,
+        "edge_excess_median": 0.04137337025714404,
+        "group_over_best_single": 1.415974934895833,
+        "site_counts": {
+          "q_proj": 0,
+          "k_proj": 0,
+          "v_proj": 0,
+          "o_proj": 0,
+          "up_proj": 22,
+          "down_proj": 18
+        },
+        "refit": {
+          "margin_drop": 3.3980305989583335,
+          "control_margin_drop": 0.20247395833333334,
+          "other_margin_drop": 4.2217435623918265,
+          "excess_ci": [
+            1.9154398600260418,
+            4.431901041666666
+          ],
+          "above_control_edges": 28,
+          "edge_count": 39,
+          "longest_contiguous": 6,
+          "path_switches": 11,
+          "strongest_single": 2.1818440755208335,
+          "group_over_best_single": 1.2161865234375,
+          "additive_residual": -1.2522379557291667,
+          "additive_residual_ci": [
+            -5.1412312825520825,
+            2.3375091552734384
+          ],
+          "low_single_effect_count": 25
+        },
+        "group_rating": [
+          "Low",
+          "Low"
+        ],
+        "control_rating": [
+          "Medium",
+          "Low"
+        ],
+        "group_themes": [
+          null,
+          null
+        ],
+        "contextual_single_high": 4,
+        "contextual_single_low": 20,
+        "native_single_high": 0,
+        "native_n": 18,
+        "strict_lexical_emergence": false,
+        "example_positive": [
+          " Alright",
+          " Okay",
+          " A",
+          " Either",
+          " \n\n",
+          " Well",
+          " Based",
+          " ?\n\n"
+        ]
+      },
+      "siqa": {
+        "target_margin_drop": 4.979781687259674,
+        "off_task_margin_drop": 4.254599900472732,
+        "matched_group_margin_drop": 0.05512776639726428,
+        "excess_ci": [
+          2.817699300414986,
+          6.720995715591643
+        ],
+        "strongest_single": 3.4424285689989724,
+        "single_abs_mean_p90": 0.88875717719396,
+        "group_accuracy": 0.3333333333333333,
+        "baseline_accuracy": 0.8333333333333334,
+        "kl": 9.290571610132853,
+        "edge_count": 39,
+        "above_control_edges": 29,
+        "longest_contiguous": 11,
+        "edge_excess_median": 0.06031035938512899,
+        "group_over_best_single": 1.5373531182607016,
+        "site_counts": {
+          "q_proj": 0,
+          "k_proj": 0,
+          "v_proj": 0,
+          "o_proj": 0,
+          "up_proj": 14,
+          "down_proj": 26
+        },
+        "refit": {
+          "margin_drop": 4.724254171053569,
+          "control_margin_drop": 1.0266790588696797,
+          "other_margin_drop": 4.618789736713682,
+          "excess_ci": [
+            1.6257122978568077,
+            5.820284829537074
+          ],
+          "above_control_edges": 30,
+          "edge_count": 39,
+          "longest_contiguous": 9,
+          "path_switches": 13,
+          "strongest_single": 3.4424285689989724,
+          "group_over_best_single": 1.2818256020545964,
+          "additive_residual": -1.37059352795283,
+          "additive_residual_ci": [
+            -4.612844791511694,
+            1.5688861414790154
+          ],
+          "low_single_effect_count": 27
+        },
+        "group_rating": [
+          "Low",
+          "Low"
+        ],
+        "control_rating": [
+          "Medium",
+          "Low"
+        ],
+        "group_themes": [
+          null,
+          null
+        ],
+        "contextual_single_high": 2,
+        "contextual_single_low": 18,
+        "native_single_high": 0,
+        "native_n": 26,
+        "strict_lexical_emergence": false,
+        "example_positive": [
+          " Alright",
+          " Okay",
+          " __",
+          " Based",
+          "Alright",
+          "游戏副本",
+          " okay",
+          " Well"
+        ]
+      },
+      "winogrande": {
+        "target_margin_drop": 3.5406901041666665,
+        "off_task_margin_drop": 4.565358001561392,
+        "matched_group_margin_drop": -0.16699218750000003,
+        "excess_ci": [
+          1.4069851345486108,
+          5.816300455729167
+        ],
+        "strongest_single": 3.7137654622395835,
+        "single_abs_mean_p90": 1.2346028645833333,
+        "group_accuracy": 0.5833333333333334,
+        "baseline_accuracy": 0.8333333333333334,
+        "kl": 9.293424367904663,
+        "edge_count": 39,
+        "above_control_edges": 30,
+        "longest_contiguous": 11,
+        "edge_excess_median": 0.06907460186495779,
+        "group_over_best_single": -0.17307535807291696,
+        "site_counts": {
+          "q_proj": 0,
+          "k_proj": 0,
+          "v_proj": 0,
+          "o_proj": 0,
+          "up_proj": 21,
+          "down_proj": 19
+        },
+        "refit": {
+          "margin_drop": 3.6380208333333335,
+          "control_margin_drop": 0.6223958333333334,
+          "other_margin_drop": 4.320403145892279,
+          "excess_ci": [
+            1.4765299479166667,
+            4.397200520833334
+          ],
+          "above_control_edges": 29,
+          "edge_count": 39,
+          "longest_contiguous": 7,
+          "path_switches": 7,
+          "strongest_single": 3.7137654622395835,
+          "group_over_best_single": -0.07574462890625,
+          "additive_residual": -0.7032267252604166,
+          "additive_residual_ci": [
+            -4.873549397786459,
+            2.9961008707682297
+          ],
+          "low_single_effect_count": 20
+        },
+        "group_rating": [
+          "Low",
+          "Medium"
+        ],
+        "control_rating": [
+          "Medium",
+          "Low"
+        ],
+        "group_themes": [
+          null,
+          null
+        ],
+        "contextual_single_high": 2,
+        "contextual_single_low": 25,
+        "native_single_high": 1,
+        "native_n": 19,
+        "strict_lexical_emergence": false,
+        "example_positive": [
+          " Alright",
+          " __",
+          " Based",
+          " B",
+          " Okay",
+          " \n\n",
+          " Well",
+          " Answer"
+        ]
+      },
+      "hellaswag": {
+        "target_margin_drop": 1.1332353949546814,
+        "off_task_margin_drop": 4.58360031956718,
+        "matched_group_margin_drop": 0.1557571788628896,
+        "excess_ci": [
+          -1.1604699152211349,
+          3.3828480207257807
+        ],
+        "strongest_single": 0.5625950296719869,
+        "single_abs_mean_p90": 0.6437521000703177,
+        "group_accuracy": 0.4166666666666667,
+        "baseline_accuracy": 0.5833333333333334,
+        "kl": 7.965588410695394,
+        "edge_count": 39,
+        "above_control_edges": 30,
+        "longest_contiguous": 9,
+        "edge_excess_median": 0.05267203601303429,
+        "group_over_best_single": 0.5706403652826945,
+        "site_counts": {
+          "q_proj": 0,
+          "k_proj": 0,
+          "v_proj": 0,
+          "o_proj": 0,
+          "up_proj": 26,
+          "down_proj": 14
+        },
+        "refit": {
+          "margin_drop": 1.222652663787206,
+          "control_margin_drop": -0.12124461929003398,
+          "other_margin_drop": 4.599220698788052,
+          "excess_ci": [
+            -0.2662582822144032,
+            3.2558413433531923
+          ],
+          "above_control_edges": 30,
+          "edge_count": 39,
+          "longest_contiguous": 9,
+          "path_switches": 12,
+          "strongest_single": 0.5625950296719869,
+          "group_over_best_single": 0.660057634115219,
+          "additive_residual": 0.698759545882543,
+          "additive_residual_ci": [
+            -1.246939628571272,
+            2.6486304901540287
+          ],
+          "low_single_effect_count": 26
+        },
+        "group_rating": [
+          "Medium",
+          "Low"
+        ],
+        "control_rating": [
+          "Medium",
+          "Low"
+        ],
+        "group_themes": [
+          null,
+          null
+        ],
+        "contextual_single_high": 2,
+        "contextual_single_low": 24,
+        "native_single_high": 0,
+        "native_n": 14,
+        "strict_lexical_emergence": false,
+        "example_positive": [
+          " Alright",
+          " Okay",
+          " Let",
+          " Based",
+          " \n\n",
+          " To",
+          " The",
+          " Step"
+        ]
+      }
+    },
+    "refit_keep": {
+      "grouped": 167,
+      "kl": 17.444821362694103,
+      "accuracy": 0.3854166666666667
+    },
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "samples_per_split": 12
+  }
+}

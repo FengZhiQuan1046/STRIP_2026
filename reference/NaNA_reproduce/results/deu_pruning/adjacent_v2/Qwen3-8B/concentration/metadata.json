@@ -1,0 +1,24 @@
+{
+  "metric": "normalized HHI of absolute scores, (n * sum(shares**2) - 1) / (n - 1)",
+  "delta": "after minus before; positive means more concentrated",
+  "prompts": "held-out rows from cases.json identified by prompt_indices",
+  "across_deus": {
+    "before": [
+      "prompt"
+    ],
+    "after/delta": [
+      "ablated_source_deu",
+      "prompt"
+    ]
+  },
+  "across_prompts": {
+    "before": [
+      "downstream_deu"
+    ],
+    "after/delta": [
+      "ablated_source_deu",
+      "downstream_deu"
+    ]
+  },
+  "effector": "unchanged because downstream SVD and the LM head are fixed"
+}
