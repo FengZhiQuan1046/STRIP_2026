@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Measure deployed down-projection rank pruning with two real dense matmuls."""
+
+import sys as _npz_sys
+from pathlib import Path as _NpzPath
+_npz_repo = next(parent for parent in _NpzPath(__file__).resolve().parents
+                 if (parent / "npz_storage.py").is_file())
+_npz_sys.path.insert(0, str(_npz_repo))
+from npz_storage import npz_path, npz_glob
+
 import argparse
 import json
 from pathlib import Path

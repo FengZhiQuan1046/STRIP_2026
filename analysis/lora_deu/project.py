@@ -1,4 +1,12 @@
 """Signed Frobenius projections of a trained LoRA update onto native weight DEUs."""
+
+import sys as _npz_sys
+from pathlib import Path as _NpzPath
+_npz_repo = next(parent for parent in _NpzPath(__file__).resolve().parents
+                 if (parent / "npz_storage.py").is_file())
+_npz_sys.path.insert(0, str(_npz_repo))
+from npz_storage import npz_path, npz_glob
+
 import argparse
 import csv
 import json
@@ -58,7 +66,7 @@ def project_state(cfg, state, output_dir, adapter_source='in-memory LoRA'):
             delta_norm=float(norm2.sqrt()),deu_energy_fraction=fraction,off_deu_energy_fraction=max(0.,1-fraction)))
         layer=int(re.search(r'layers\.(\d+)',module).group(1));kind=module.rsplit('.',1)[-1]
         heat.setdefault(kind,{})[layer]=signed
-        np.savez_compressed(output_dir/'deu_coefficients.npz',**coefficients)
+        np.savez_compressed(npz_path(output_dir/'deu_coefficients.npz'),**coefficients)
         del weight,sigma,c,norm2,captured
     with (output_dir/'module_summary.csv').open('w') as f:
         writer=csv.DictWriter(f,fieldnames=list(summaries[0]));writer.writeheader();writer.writerows(summaries)

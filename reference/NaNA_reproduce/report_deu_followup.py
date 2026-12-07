@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Summarize the eight DEU-pruning checks without further model inference."""
+
+import sys as _npz_sys
+from pathlib import Path as _NpzPath
+_npz_repo = next(parent for parent in _NpzPath(__file__).resolve().parents
+                 if (parent / "npz_storage.py").is_file())
+_npz_sys.path.insert(0, str(_npz_repo))
+from npz_storage import npz_path, npz_glob
+
 import argparse
 import json
 from pathlib import Path
@@ -33,7 +41,7 @@ def analyze(folder):
     groups=[np.array([c['task']==domain for c in cases]) for domain in domains]
     model_data=read(folder/'strategy.json')
     n=len(model_data['pool'])
-    with np.load(folder/'single_pairs.npz') as archive:
+    with np.load(npz_path(folder/'single_pairs.npz')) as archive:
         metrics=archive['metrics']
     kl=metrics[...,3]
     single=kl[1:n+1]
@@ -57,15 +65,15 @@ def analyze(folder):
     top_overlap=[sum(i in set(np.argsort(np.max(np.delete(by_task,j,axis=0),axis=0))[-n_tail:])
                      for i in np.argsort(row)[-n_tail:]) for j,row in enumerate(by_task)]
     prop=[]; conc_det=[]; conc_joint=[]; delta=[]; output=[]
-    for path in sorted(folder.glob('propagation_*.npz')):
-        with np.load(path) as a:
+    for path in sorted(npz_glob(folder, 'propagation_*.npz')):
+        with np.load(npz_path(path)) as a:
             prop.append(np.median(a['relative_output_delta'],axis=(1,2)))
             j=np.abs(a['joint_after']-a['joint_before'][:,None])
             conc_det.extend(np.abs(a['detector_hhi_delta'][0]).mean(-1).tolist())
             conc_joint.extend(np.abs(a['joint_hhi_delta'][0]).mean(-1).tolist())
             delta.extend(j[0].mean((1,2)).tolist())
             output.extend(a['output_metrics'][1:,:,3].mean(-1).tolist())
-    with np.load(folder/'causal_positions.npz') as a:
+    with np.load(npz_path(folder/'causal_positions.npz')) as a:
         margins=absolute_margin(a['metrics'])
         interaction=margins[:,:,1]-margins[:,:,3]-margins[:,:,0]+margins[:,:,2]
         ablation=absolute_margin(a['patch_back'])
@@ -85,7 +93,7 @@ def analyze(folder):
         changed=np.array(item['rotated'])
         single_rotation.append(np.max(np.abs(base[1:3,:,3]-changed[1:3,:,3])))
         whole_rotation.append(np.max(np.abs(base[3,:,3]-changed[3,:,3])))
-    with np.load(folder/'precision.npz') as data:
+    with np.load(npz_path(folder/'precision.npz')) as data:
         bf=data['bf16'][...,3]; fp=data['fp32'][...,3]
         slot=np.max(np.abs(bf[0]-bf[1]))
         repeat=np.max(np.abs(bf[0]-bf[2]))
@@ -132,10 +140,10 @@ def analyze(folder):
                 strategy=strategy)
     if deployed.exists():
         result['physical']=read(deployed)
-    veto_data=folder/'risk_protection.npz'
+    veto_data=npz_path(folder/'risk_protection.npz')
     if veto_data.exists():
         trial_specs=read(folder/'risk_protection.json')['trials']
-        with np.load(veto_data) as archive:
+        with np.load(npz_path(veto_data)) as archive:
             raw=archive['metrics'][...,3].mean(-1)
         result['risk_protection']={}
         for budget in (4,8):

@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Collect native and causal token lists, and score them with a fixed local judge."""
+
+import sys as _npz_sys
+from pathlib import Path as _NpzPath
+_npz_repo = next(parent for parent in _NpzPath(__file__).resolve().parents
+                 if (parent / "npz_storage.py").is_file())
+_npz_sys.path.insert(0, str(_npz_repo))
+from npz_storage import npz_path, npz_glob
+
 import argparse
 from collections import defaultdict
 import json
@@ -113,7 +121,7 @@ def collect(model,tokenizer,folder):
         select=np.array([case['task']==task for case in fit])
         frontier=[]
         for layer,site,component in path:
-            with np.load(folder/'screen'/f'{layer:02d}_{site}.npz') as raw:
+            with np.load(npz_path(folder/'screen'/f'{layer:02d}_{site}.npz')) as raw:
                 salience=np.abs(raw['margin_proxy'][select].mean(axis=0))
             salience[component]=-1
             other=(layer,site,int(salience.argmax()))

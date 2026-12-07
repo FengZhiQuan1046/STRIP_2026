@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Verify and summarize the three-model reasoning circuit experiment."""
+
+import sys as _npz_sys
+from pathlib import Path as _NpzPath
+_npz_repo = next(parent for parent in _NpzPath(__file__).resolve().parents
+                 if (parent / "npz_storage.py").is_file())
+_npz_sys.path.insert(0, str(_npz_repo))
+from npz_storage import npz_path, npz_glob
+
 import argparse
 import json
 from pathlib import Path
@@ -64,7 +72,7 @@ def summarize(folder):
     assert {(row['layer'],row['module']) for row in inventory} == {
         (layer,site) for layer in range(layers) for site in sites
     } and len(inventory)==layers*len(sites)
-    assert len(list((folder/'screen').glob('*.npz')))==len(inventory)
+    assert len(list(npz_glob(folder/'screen', '*.npz')))==len(inventory)
     ranks={module:sum(item['rank'] for item in inventory if item['module']==module) for module in sites}
     assert sum(ranks.values())==unassigned['total_deus']
     rng=np.random.default_rng(273)

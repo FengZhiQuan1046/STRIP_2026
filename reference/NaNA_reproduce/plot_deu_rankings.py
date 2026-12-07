@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Reorder existing adjacent-layer DEU heatmaps using calibration scores."""
+
+import sys as _npz_sys
+from pathlib import Path as _NpzPath
+_npz_repo = next(parent for parent in _NpzPath(__file__).resolve().parents
+                 if (parent / "npz_storage.py").is_file())
+_npz_sys.path.insert(0, str(_npz_repo))
+from npz_storage import npz_path, npz_glob
+
 import argparse
 import csv
 import json
@@ -46,7 +54,7 @@ def render(model_dir):
     reference_ranges = []
     for layer in indices:
         tag = f'{layer:02d}_{layer+1:02d}'
-        with np.load(model_dir / f'layers_{tag}.npz') as archive:
+        with np.load(npz_path(model_dir / f'layers_{tag}.npz')) as archive:
             detector = np.abs(archive['target_detector_baseline'][calibration].astype(np.float64))
             effector = np.abs(archive['target_effector'][calibration].astype(np.float64))
             delta = archive['delta'][:, ~calibration].mean(axis=1)

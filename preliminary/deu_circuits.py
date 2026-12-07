@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Screen Qwen3 DEUs, propose full-depth paths and test them on reasoning data."""
+
+import sys as _npz_sys
+from pathlib import Path as _NpzPath
+_npz_repo = next(parent for parent in _NpzPath(__file__).resolve().parents
+                 if (parent / "npz_storage.py").is_file())
+_npz_sys.path.insert(0, str(_npz_repo))
+from npz_storage import npz_path, npz_glob
+
 import argparse
 from collections import defaultdict
 from contextlib import ExitStack
@@ -183,7 +191,7 @@ def screen(model,modules,cases,output,batch_size):
         components=sorted(stored)
         for i in components:
             factors[layer,name,i]=(u[:,i].contiguous().clone(),right[i].clone())
-        np.savez_compressed(folder/f'{layer:02d}_{name}.npz',singular_values=s.cpu().numpy(),
+        np.savez_compressed(npz_path(folder/f'{layer:02d}_{name}.npz'),singular_values=s.cpu().numpy(),
                             coefficients=d_cpu,margin_proxy=score_cpu,shortlist=components)
         metadata.append(dict(layer=layer,module=name,rank=len(s),reconstruction_error=error))
         if name==SITES[-1]:

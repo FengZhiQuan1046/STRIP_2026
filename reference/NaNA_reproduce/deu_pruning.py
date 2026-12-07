@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Adjacent Qwen3 Wdown DEU interventions and fixed-cardinality mask search."""
+
+import sys as _npz_sys
+from pathlib import Path as _NpzPath
+_npz_repo = next(parent for parent in _NpzPath(__file__).resolve().parents
+                 if (parent / "npz_storage.py").is_file())
+_npz_sys.path.insert(0, str(_npz_repo))
+from npz_storage import npz_path, npz_glob
+
 import argparse
 from contextlib import ExitStack
 import csv
@@ -43,8 +51,9 @@ def save_json(path, data):
 
 
 def save_npz(path, **arrays):
+    path = npz_path(path)
     temporary = path.with_suffix('.tmp.npz')
-    np.savez_compressed(temporary, **arrays)
+    np.savez_compressed(npz_path(temporary), **arrays)
     temporary.replace(path)
 
 
@@ -340,7 +349,7 @@ def plot_model(output, layers, candidates, methods, overview):
     fig.suptitle(f'{output.name} | Downstream score changes after single-DEU pruning')
     matrices = []
     for layer in chosen:
-        with np.load(output / f'layers_{layer:02d}_{layer+1:02d}.npz') as data:
+        with np.load(npz_path(output / f'layers_{layer:02d}_{layer+1:02d}.npz')) as data:
             delta = data['delta'][:, -8:].mean(axis=1)
         # Coarsen the downstream axis for display, preserving the largest signed change in each bin.
         binned = []
@@ -521,7 +530,7 @@ def main():
         _, absolute, sources, candidates = layer_pair(
             sweep, layer, calibration, args.sources, rng, output, args.batch_masks)
         archive_path = output / f'layers_{layer:02d}_{layer+1:02d}.npz'
-        with np.load(archive_path) as archive:
+        with np.load(npz_path(archive_path)) as archive:
             delta = archive['delta']
         overview.append({'layer': layer, 'calibration': float(np.abs(delta[:, calibration]).mean()),
                          'test': float(np.abs(delta[:, ~calibration]).mean())})

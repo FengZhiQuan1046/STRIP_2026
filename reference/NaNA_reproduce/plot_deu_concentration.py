@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Compare downstream concentration before and after pruning one upstream DEU."""
+
+import sys as _npz_sys
+from pathlib import Path as _NpzPath
+_npz_repo = next(parent for parent in _NpzPath(__file__).resolve().parents
+                 if (parent / "npz_storage.py").is_file())
+_npz_sys.path.insert(0, str(_npz_repo))
+from npz_storage import npz_path, npz_glob
+
 import argparse
 import json
 from pathlib import Path
@@ -23,7 +31,7 @@ def hhi(scores, axis):
 
 
 def layer_concentration(path, heldout):
-    with np.load(path) as data:
+    with np.load(npz_path(path)) as data:
         source = data['source_components']
         clean_detector = data['target_detector_baseline'][heldout]
         pruned_detector = data['target_detector_pruned'][:, heldout]
@@ -95,7 +103,7 @@ def render(model_dir):
     for layer in range(pairs):
         tag = f'{layer:02d}_{layer+1:02d}'
         arrays = layer_concentration(model_dir / f'layers_{tag}.npz', heldout)
-        np.savez_compressed(out / f'layers_{tag}.npz', **arrays)
+        np.savez_compressed(npz_path(out / f'layers_{tag}.npz'), **arrays)
         if layer in selected:
             panels.append((layer, layer + 1, arrays))
     plot(model_dir, panels, 'across_deus', 'concentration_across_deus.png', True)

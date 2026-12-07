@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Many-to-many Up/Down DEU dependency groups with joint-parent interventions."""
+
+import sys as _npz_sys
+from pathlib import Path as _NpzPath
+_npz_repo = next(parent for parent in _NpzPath(__file__).resolve().parents
+                 if (parent / "npz_storage.py").is_file())
+_npz_sys.path.insert(0, str(_npz_repo))
+from npz_storage import npz_path, npz_glob
+
 import argparse
 from collections import defaultdict
 from contextlib import ExitStack
@@ -179,7 +187,7 @@ def run(args):
     fit=[case for case in cases if case['split']=='fit']
     for key,module in modules.items():
         layer,site=key
-        with np.load(source/'screen'/f'{layer:02d}_{site}.npz') as a:
+        with np.load(npz_path(source/'screen'/f'{layer:02d}_{site}.npz')) as a:
             proxy=a['margin_proxy']
         selected=set()
         for task in TASKS:
@@ -223,7 +231,7 @@ def run(args):
                     if drops.mean()>.1 and (drops>0).mean()>=.75:
                         anchors.append(node)
             delta=changed-baseline
-            np.savez_compressed(rawdir/f'{layer:02d}.npz',baseline=baseline,ablated=changed,
+            np.savez_compressed(npz_path(rawdir/f'{layer:02d}.npz'),baseline=baseline,ablated=changed,
                                 source_components=np.array([n[2] for n in sources]),
                                 target_components=np.array([n[2] for n in targets]))
             accepted=[]
