@@ -2,6 +2,8 @@
 
 **Status: analysis and semantic ratings are complete for all three models.**
 
+Reference alignment: static Up-detector and Down-effector token coherence in NaNA Section 2.2 and Appendix E.2 is the primary semantic definition. The local-judge contextual ratings below are an exploratory extension. The strict lexical-emergence filter is a project-defined group hypothesis. [Reference-aligned protocol](../../nana_interpretability_protocol.md)
+
 The experiment uses the STRIPv3 data pipeline from run_reasoning.py and calls get_rows, check_disjoint, and tokenize directly. The eight tasks are ARC-Challenge, ARC-Easy, BoolQ, OpenBookQA, PIQA, SIQA, WinoGrande, and HellaSwag. The experiment uses a fixed sample of 12 examples from each original train and evaluation split per task. Answer margin is the correct-option logit minus the log-sum-exp of the other options.
 
 Screening and ablation cover MLP up and down projections across all layers. Q/K/V/O and the MLP gate retain their original weights, including in retain-only tests. The calibration proxy combines detector activations and the projected answer-margin gradient. For each task, the calibration proxy and the co-variation of adjacent-layer detectors select a candidate path spanning the first through last layers. Paths may share members. Pairwise interventions are limited to shortlisted directions.
