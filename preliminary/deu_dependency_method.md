@@ -134,7 +134,7 @@ The initial-path plot compares $\operatorname{Drop}(G)$ with the mean across thr
 - [Calibration shortlist and initial path](deu_circuits.py)
 - [Causal refitting](deu_circuit_semantics.py)
 - [Held-out edge and group summary](report_deu_circuits.py)
-- [Full-projection experiment report](results/reasoning_deu_circuits/report.md)
-- [Up/Down experiment report](results/reasoning_deu_circuits_up_down/report.md)
+- [Full-projection experiment report](results/20261207_013906_reasoning_deu_circuits/report.md)
+- [Up/Down experiment report](results/20261207_033628_reasoning_deu_circuits_up_down/report.md)
 
 The per-model `screen/` files store detector coefficients and margin proxies. `paths.json` stores initial paths, `causal.json` stores initial-path interventions, and `causal_refit.json` stores the calibration edge measurements, refitted paths, and held-out edge measurements.

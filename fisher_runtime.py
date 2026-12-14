@@ -18,6 +18,10 @@ def add_arguments(parser):
     parser.add_argument('--action', choices=['train', 'predict'], default='train')
     parser.add_argument('--adapter_path')
     parser.add_argument('--strip_revision', default=None, help='HF commit SHA recommended')
+    from stripv11_runtime import add_arguments as add_stripv11_arguments
+    add_stripv11_arguments(parser)
+    from stripv6_prompt_runtime import add_arguments as add_prompt_arguments
+    add_prompt_arguments(parser)
     from stripv3_runtime import add_arguments as add_stripv3_arguments
     add_stripv3_arguments(parser)
     parser.add_argument('--max_new_tokens', type=int, default=64)
@@ -37,23 +41,29 @@ def add_arguments(parser):
 
 def prepare(args, *, allow_stripv4=False):
     requested_mode = args.mode.lower()
-    joint_pruning = requested_mode in ("stripv4", "stripv5", "stripv6", "stripv7", "stripv8", "stripv9", "stripv10")
+    joint_pruning = requested_mode in ("stripv4", "stripv5", "stripv6", "stripv6_layer", "stripv11", "stripv7", "stripv8", "stripv9", "stripv10", "stripv6_prompt")
     if joint_pruning and not allow_stripv4:
         raise ValueError(f'{requested_mode} is unsupported by this task runner')
     if args.adapter_path and args.mode.lower() != 'stripv3':
         saved = json.loads((Path(args.adapter_path)/'run_config.json').read_text())
+        if requested_mode == 'stripv6_prompt':
+            if saved.get('mode') != requested_mode:
+                raise ValueError('stripv6_prompt requires a soft-prompt checkpoint')
+            args.prompt_num_virtual_tokens = saved['prompt_num_virtual_tokens']
         for name in ('mode', 'model_name_or_path', 'lora_rank', 'lora_alpha', 'num_experts', 'topk', 'target_modules'):
             setattr(args, name, saved[name])
         if joint_pruning:
-            if args.mode.lower() != 'lora':
+            if args.mode.lower() != ('stripv6_prompt' if requested_mode == 'stripv6_prompt' else 'lora'):
                 raise ValueError(f'{requested_mode} requires an ordinary LoRA adapter checkpoint')
             args.mode = requested_mode
     args.mode = args.mode.lower()
-    args.torch_dtype = args.torch_dtype or ('bfloat16' if args.mode in ('stripv3', 'stripv4', 'stripv5', 'stripv6', 'stripv7', 'stripv8', 'stripv9', 'stripv10') else 'float32')
-    if args.mode not in ('lora', 'molora', 'lora_moe', 'stripv3', 'stripv4', 'stripv5', 'stripv6', 'stripv7', 'stripv8', 'stripv9', 'stripv10'):
-        raise ValueError('Supported modes: lora, molora (alias lora_moe), stripv3, stripv4, stripv5, stripv6, stripv7, stripv8, stripv9, stripv10')
+    args.torch_dtype = args.torch_dtype or ('bfloat16' if args.mode in ('stripv3', 'stripv4', 'stripv5', 'stripv6', 'stripv6_layer', 'stripv11', 'stripv7', 'stripv8', 'stripv9', 'stripv10', 'stripv6_prompt') else 'float32')
+    if args.mode not in ('lora', 'molora', 'lora_moe', 'stripv3', 'stripv4', 'stripv5', 'stripv6', 'stripv6_layer', 'stripv11', 'stripv7', 'stripv8', 'stripv9', 'stripv10', 'stripv6_prompt'):
+        raise ValueError('Supported modes: lora, molora (alias lora_moe), stripv3, stripv4, stripv5, stripv6, stripv6_layer, stripv7, stripv8, stripv9, stripv10, stripv6_prompt')
     if args.mode == 'lora_moe':
         args.mode = 'molora'
+    from result_paths import normalize
+    normalize(args)
     for name in ('log_dir', 'output_dir', 'statistics_dir'):
         path = getattr(args, name, None)
         if path:
@@ -70,9 +80,14 @@ def prepare(args, *, allow_stripv4=False):
 
 
 def install(model, args):
+    if args.mode == 'stripv11':
+        raise ValueError('STRIPv11 must use the frozen pure-prompt runner, with no adapter installation')
+    if args.mode == 'stripv6_prompt':
+        from stripv6_prompt_runtime import install
+        return install(model, args)
     from models.lora_config import LoraConfig
     from models.peft import PeftAdapterMixin
-    config = LoraConfig(peft_type='LORA' if args.mode in ('stripv4', 'stripv5', 'stripv6', 'stripv7', 'stripv8', 'stripv9', 'stripv10') else args.mode.upper(), r=args.lora_rank,
+    config = LoraConfig(peft_type='LORA' if args.mode in ('stripv4', 'stripv5', 'stripv6', 'stripv6_layer', 'stripv11', 'stripv7', 'stripv8', 'stripv9', 'stripv10') else args.mode.upper(), r=args.lora_rank,
         lora_alpha=args.lora_alpha, num_experts=args.num_experts, topk=args.topk,
         init_lora_weights='gaussian',
         target_modules=args.target_modules or ['q_proj', 'k_proj', 'v_proj', 'up_proj', 'down_proj'])

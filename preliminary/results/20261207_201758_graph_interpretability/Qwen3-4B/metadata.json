@@ -1,0 +1,20 @@
+{
+  "model": "Qwen/Qwen3-4B",
+  "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "samples_per_task_split": 32,
+  "source": "/workspace/P78123011/MediaTek_2026_LoRA/preliminary/results/20261207_151925_reasoning_deu_graph_adaptive/Qwen3-4B",
+  "concept_rules": {
+    "negation": "\\b(not|never|except|least|false|incorrect|cannot|without)\\b",
+    "quantity": "\\b(more|less|most|fewest|many|amount|number|increase|decrease)\\b|\\d",
+    "time": "\\b(before|after|first|last|next|then|during|later|earlier)\\b",
+    "physical": "\\b(heat|cold|water|force|energy|metal|light|weight|temperature|gravity|motion)\\b",
+    "social": "\\b(feel|felt|want|wanted|friend|help|happy|sad|angry|person|people|relationship)\\b"
+  },
+  "controls_seeds": [
+    318,
+    319,
+    320
+  ],
+  "patch": "Restore clean final-position detector coefficients while removing graph contributions at every position",
+  "semantic_judge": "Local Qwen3-4B with fixed rubric. Four-B self-evaluation is exploratory."
+}

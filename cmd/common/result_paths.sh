@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Group ver10 and shared-runner LoRA results by the actual model.
+# All STRIP versions: version/model/dataset logs and version/model outputs.
 result_subdir="$pruning_mode"
-if [[ "$pruning_mode" == stripv10 || "$pruning_mode" == lora ]]; then
+if [[ "$pruning_mode" == stripv* || "$pruning_mode" == lora ]]; then
     result_model="${MODEL_NAME_OR_PATH:-meta-llama/Meta-Llama-3-8B}"
     result_args=("$@")
     for ((result_i=0; result_i<${#result_args[@]}; result_i++)); do
@@ -13,7 +13,7 @@ if [[ "$pruning_mode" == stripv10 || "$pruning_mode" == lora ]]; then
         esac
     done
     result_model="${result_model%/}"
-    if [[ "$result_model" == /* || "$result_model" == ./* || "$result_model" == ../* ]]; then
+    if [[ "$pruning_mode" == stripv* || "$result_model" == /* || "$result_model" == ./* || "$result_model" == ../* ]]; then
         result_model="${result_model##*/}"
     fi
     result_model="${result_model//\//--}"

@@ -314,8 +314,8 @@ def run(args):
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--model',choices=MODELS)
-    parser.add_argument('--source',type=Path,default=Path('preliminary/results/reasoning_deu_circuits_up_down'))
-    parser.add_argument('--out',type=Path,default=Path('preliminary/results/reasoning_deu_graph_up_down'))
+    parser.add_argument('--source',type=Path,default=Path('preliminary/results/20261207_033628_reasoning_deu_circuits_up_down'))
+    parser.add_argument('--out',type=Path,default=Path('preliminary/results/20261207_150455_reasoning_deu_graph_up_down'))
     parser.add_argument('--cache',type=Path,default=Path('/workspace/P78123011/cache'))
     parser.add_argument('--report-only',action='store_true')
     parser.add_argument('--adaptive',action='store_true')

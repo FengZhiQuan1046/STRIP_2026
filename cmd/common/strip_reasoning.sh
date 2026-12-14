@@ -25,6 +25,13 @@ epochs=(["arcc"]=14 ["arce"]=5 ["boolq"]=4 ["hellaswag"]=3 ["obqa"]=12 ["piqa"]=
 read -r -a tasks <<< "${TASKS:-arcc arce boolq hellaswag obqa piqa siqa winogrande}"
 run_id="${VERSION:-stripv4_lora_rotation}_$(date +%Y%m%d_%H%M%S)_$$"
 cache="${STRIPV5_CACHE:-${STRIPV4_CACHE:-/dataspace/P78123011/cache}}"
+if [[ -n "${STRIP_RAW_DATA_DIR:-}" ]]; then
+    data_dir="$STRIP_RAW_DATA_DIR"
+    for task in "${tasks[@]}"; do
+        test -s "$data_dir/$task-train.jsonl"
+        test -s "$data_dir/$task-eval.jsonl"
+    done
+else
 data_dir="$(mktemp -d)"
 trap 'rm -r -- "$data_dir"' EXIT
 "$python_bin" - "$cache" "$data_dir" "${tasks[@]}" <<'PY'
@@ -46,17 +53,17 @@ for task in sys.argv[3:]:
         print(f'{task}/{split}: {repository} ({len(dataset)} rows)', flush=True)
         dataset.to_json(str(directory / f'{task}-{filename}.jsonl'))
 PY
-project_dir="$PWD"
-if [[ "$pruning_mode" == stripv10 || "$pruning_mode" == lora ]]; then
-    export SUMMARY_SUBDIR="$result_subdir/"
 fi
+project_dir="$PWD"
+export SUMMARY_SUBDIR="$result_subdir/"
 source cmd/common/summary.sh
 run_task=run_with_summary
 if [[ "${STRIP_SCORES_ONLY:-0}" == 1 ]]; then
     run_task=command
 fi
+adaptation_dir=r32
 for task in "${tasks[@]}"; do
-    out="$PWD/outputs/$result_subdir/backbone/$task/r32/seed_25252/$run_id"
+    out="$PWD/outputs/$result_subdir/backbone/$task/$adaptation_dir/seed_25252/$run_id"
     logs="$PWD/logs/$result_subdir/$task/$run_id"
     printf 'Dataset %s\nLogs %s\nOutputs %s\n' "$task" "$logs" "$out"
     PYTHONUNBUFFERED=1 "$run_task" "$python_bin" run_reasoning.py --mode "$pruning_mode" --task_name "$task" \

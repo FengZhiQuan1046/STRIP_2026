@@ -1,6 +1,10 @@
 """Cumulative backbone DEU pruning in cohorts of sixteen matrices."""
 import json
 import math
+import csv
+import io
+import textwrap
+import hashlib
 from collections import Counter
 from pathlib import Path
 
@@ -58,89 +62,181 @@ def energy(detectors, norms, inputs):
     return activity * norms.square() / count
 
 
+def reading_guide(figure, lines):
+    """Reserve a separate footer so explanations never overlap the plot or legend."""
+    width, height = figure.get_size_inches()
+    bullets = [line for note in lines for line in textwrap.wrap(note, width=int(width * 11))]
+    footer = 0.38 + 0.26 * len(bullets)
+    total = height + footer
+    figure.set_size_inches(width, total)
+    figure.set_layout_engine('constrained', rect=(0, footer / total, 1, 1 - footer / total))
+    for index, line in enumerate(bullets):
+        figure.text(0.035, (footer - 0.18 - 0.26 * index) / total,
+                    f'•  {line}', fontsize=10, va='top', ha='left')
+
+
+def save_progress(points, rounds, args):
+    root = Path(args.output_dir)
+    root.mkdir(parents=True, exist_ok=True)
+    mix = []
+    for row in rounds:
+        counts = row['projection_counts']
+        total = sum(counts.values())
+        item = dict(round=row['round'], newly_selected_matrices=total)
+        for kind in TARGETS:
+            item[f'{kind}_count'] = counts.get(kind, 0)
+            item[f'{kind}_share'] = counts.get(kind, 0) / total
+        mix.append(item)
+    contents = {'curve_points.json': json.dumps(points, indent=2),
+                'round_details.json': json.dumps(rounds, indent=2)}
+    for filename, rows in (('curve_points.csv', points), ('projection_mix.csv', mix)):
+        if rows:
+            stream = io.StringIO()
+            writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+            writer.writeheader()
+            writer.writerows(rows)
+            contents[filename] = stream.getvalue()
+    for filename, content in contents.items():
+        path = root / filename
+        temporary = path.with_name('.' + filename + '.tmp')
+        temporary.write_text(content + '\n')
+        temporary.replace(path)
+    report = [f'# Native {args.mode} pruning', '',
+              f'Model: `{args.model_name_or_path}`. Dataset: `{args.task_name}`.', '',
+              f'Adaptation: {points[0].get("adaptation", "lora")}. No adaptation is refitted during pruning.', '',
+              f'Evaluation metric: {points[0].get("evaluation_metric", "Evaluation accuracy")}.', '',
+              f'Input format: `{getattr(args, "reasoning_input_format", "native")}`. '
+              f'Every curve point evaluates all {points[0]["samples"]:,} rows of the supplied labeled evaluation split. '
+              'Validation splits retain their original names; they are not renamed test. '
+              f'Search ({points[0].get("search_samples", args.stripv6_search_samples)}) and verification '
+              f'({points[0].get("verify_samples", args.stripv6_verify_samples)}) '
+              'examples come from training and are not curve points.', '',
+              f'Completed pruning rounds: {len(rounds)}. Latest accuracy: {points[-1]["accuracy"]:.6f}.', '',
+              f'![Full evaluation accuracy]({(Path(args.log_dir) / "cumulative_pruning_accuracy.png").resolve()})', '',
+              f'![Newly selected projection shares]({(Path(args.log_dir) / "pruning_projection_mix.png").resolve()})', '',
+              'The accuracy x-axis counts cumulative selected matrices. Retention annotations describe only '
+              'the new cohort in that round. The stacked bars count newly selected matrices by projection type, '
+              'not parameter bytes or DEU counts. Each bar sums to 100%.', '',
+              'Raw data: `curve_points.csv`, `projection_mix.csv`, and `round_details.json`. '
+              'Retention search uses the original STRIPv6 rule. Matrix order: ' +
+              ('increasing layer, Q > K > V > O > Up > Down, one matrix per round.'
+               if points[0].get('pruning_order') == 'layer_forward' else 'energy-ranked cohorts of sixteen.')]
+    (root / 'report.md').write_text('\n'.join(report) + '\n')
+
+
 def plot_rounds(points, task, log_dir, accuracy_label):
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     from matplotlib.figure import Figure
 
     matrices = [row['pruned_matrices'] for row in points]
     accuracies = [row['accuracy'] * 100 for row in points]
-    figure = Figure(figsize=(11, 5), layout='constrained')
+    figure = Figure(figsize=(12, 5))
     FigureCanvasAgg(figure)
     axis = figure.subplots()
-    axis.plot(matrices, accuracies, 'o-', color='#176c8c')
-    for row, accuracy in zip(points, accuracies):
+    axis.plot(matrices, accuracies, 'o-', color='tab:blue',
+              label=f'Full labeled evaluation split: N={points[0]["samples"]:,}')
+    tick_stride = max(1, math.ceil(len(points) / 16))
+    ticks = list(dict.fromkeys(matrices[::tick_stride] + matrices[-1:]))
+    for index, (row, accuracy) in enumerate(zip(points, accuracies)):
+        if index % tick_stride and index != len(points) - 1:
+            continue
         axis.annotate(f"{row['retention_percent']}%", (row['pruned_matrices'], accuracy),
-                      xytext=(0, 8), textcoords='offset points', ha='center', fontsize=8)
-    task_label = {'arcc': 'ARC-C', 'arce': 'ARC-E', 'boolq': 'BoolQ', 'hellaswag': 'HellaSwag'}.get(task, task)
-    axis.set(xlabel='Cumulative projection matrices pruned',
-             ylabel=f"{accuracy_label} (%) · {points[0]['samples']:,} examples",
-             title=f'{task_label} · Selected retention ratios', xticks=matrices)
-    axis.margins(x=0.045, y=0.24)
+                      xytext=(0, 8), textcoords='offset points', ha='center', fontsize=7)
+    source_split = points[0].get('source_split', 'evaluation')
+    model_label = points[0].get('model', '').split('/')[-1]
+    is_generation = points[0].get('evaluation_kind') == 'generation'
+    axis.set(xlabel='Cumulative projection matrices processed by STRIPv6',
+             ylabel=f'{accuracy_label} (%)' if is_generation else 'Full-split classification accuracy (%)',
+             title=f'{model_label} | {task.upper()} | complete {source_split} split', xticks=ticks)
+    axis.set_ylim(max(0, min(accuracies) - 5), min(100, max(accuracies) + 5))
     axis.grid(alpha=0.25)
+    axis.legend(fontsize=8)
+    reading_guide(figure, [
+        'Each blue point is a NEW evaluation of every labeled example in the same complete split. No search/verification subset accuracy is plotted.',
+        ('X counts processed matrices: one per round, layer 0 to the last, Q > K > V > O > Up > Down. X=0 is the unpruned ' if points[0].get('pruning_order') == 'layer_forward' else 'X counts processed Q/K/V/O/Up/Down backbone matrices: sixteen per round, except the final smaller cohort. X=0 is the trained, unpruned ') + ('frozen LM with pure prompt' if points[0].get('adaptation') == 'pure_prompt' else 'soft-prompt' if points[0].get('adaptation') == 'soft_prompt' else 'LoRA') + ' baseline.',
+        f'Y is {accuracy_label.lower()} in percent. All points use the same complete ordered evaluation dataset.',
+        'Text above selected points is the retained DEU-rank percentage for the cohort added in that round, not cumulative model retention or parameter-byte compression.',
+        f'Source split is {source_split}; tasks without public labeled test answers use their complete labeled validation split. This dataset has {points[0]["samples"]:,} examples.',
+        ('All original LM weights are frozen. Answers are scored with the pretrained LM head; no LoRA, learned prompt, classifier training, or recovery is used.' if points[0].get('adaptation') == 'pure_prompt' else
+        ('The learned soft prompt stays active; backbone weights remain frozen. The reasoning classifier head is trained; the NLG LM head is frozen.' if points[0].get('adaptation') == 'soft_prompt' else
+        ('The LM head and rank-32 LoRA remain active. Decoding is greedy; MBPP uses Python AST exact match, not execution pass@1.'
+         if is_generation else 'The classifier head and rank-32 LoRA remain active.'))) +
+        ' The original STRIPv6 search algorithm is unchanged; processed factors can occupy more bytes than dense weights.'])
     destination = Path(log_dir) / 'cumulative_pruning_accuracy.png'
     temporary = destination.with_name('.cumulative_pruning_accuracy.tmp.png')
-    figure.savefig(temporary, dpi=180)
+    figure.savefig(temporary, dpi=170)
     temporary.replace(destination)
 
 
 def plot_projection_mix(rounds, task, log_dir):
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     from matplotlib.figure import Figure
-    from matplotlib.ticker import PercentFormatter
-
-    labels = {'q_proj': 'Q', 'k_proj': 'K', 'v_proj': 'V', 'o_proj': 'O',
-              'up_proj': 'Up', 'down_proj': 'Down'}
-    colors = ('#22688d', '#397567', '#654b99', '#a74423', '#9c6419', '#5b6574')
+    labels = {'q_proj': 'Query (Q)', 'k_proj': 'Key (K)', 'v_proj': 'Value (V)',
+              'o_proj': 'Attention output (O)', 'up_proj': 'MLP Up', 'down_proj': 'MLP Down'}
     numbers = [row['round'] for row in rounds]
     totals = [sum(row['projection_counts'].values()) for row in rounds]
     bottoms = [0.0] * len(rounds)
-    figure = Figure(figsize=(11, 5), layout='constrained')
+    figure = Figure(figsize=(12, 5))
     FigureCanvasAgg(figure)
     axis = figure.subplots()
-    for (kind, label), color in zip(labels.items(), colors):
+    for kind, label in labels.items():
         shares = [row['projection_counts'].get(kind, 0) / total for row, total in zip(rounds, totals)]
-        axis.bar(numbers, shares, bottom=bottoms, color=color, label=label)
-        for number, share, bottom in zip(numbers, shares, bottoms):
-            if share:
-                axis.text(number, bottom + share / 2, f'{share:.1%}', color='white',
-                          ha='center', va='center', fontsize=8)
+        axis.bar(numbers, shares, bottom=bottoms, label=label)
         bottoms = [bottom + share for bottom, share in zip(bottoms, shares)]
-    axis.set(title=f'{task.upper()} · Projection types pruned per round',
-             xlabel='Pruning round', ylabel='Share of newly pruned projections',
-             xticks=numbers, ylim=(0, 1))
-    axis.yaxis.set_major_formatter(PercentFormatter(1))
-    axis.legend(ncols=len(labels), loc='lower center', bbox_to_anchor=(0.5, -0.25), frameon=False)
+    model_label = rounds[0].get('model', '').split('/')[-1] if rounds else ''
+    tick_stride = max(1, math.ceil(len(numbers) / 16))
+    ticks = list(dict.fromkeys(numbers[::tick_stride] + numbers[-1:]))
+    axis.set(title=f'{model_label} | {task.upper()} | processed projections per round',
+             xlabel='Pruning round (1 = first cohort)', ylabel='Fraction of newly processed matrices',
+             xticks=ticks, ylim=(0, 1))
+    axis.legend(ncols=3, fontsize=8)
+    reading_guide(figure, [
+        'Each bar describes only the newly processed cohort in that round. X is pruning round; Y is the matrix-count fraction (0 to 1).',
+        'Colored segments are matrix counts divided by cohort size; each bar sums to 1 (100%).',
+        'Query (Q), Key (K), Value (V), Attention output (O) are attention projections; MLP Up/Down are expansion/contraction projections.',
+        ('This variant processes ONE matrix per round: layers in increasing order, then Q > K > V > O > Up > Down. Each bar has one color.'
+         if rounds and rounds[0].get('pruning_order') == 'layer_forward' else
+         'The gate is not pruned. This plot describes scope, not accuracy or parameter savings.')])
     destination = Path(log_dir) / 'pruning_projection_mix.png'
     temporary = destination.with_name('.pruning_projection_mix.tmp.png')
-    figure.savefig(temporary, dpi=180)
+    figure.savefig(temporary, dpi=170)
     temporary.replace(destination)
 
 
 @torch.no_grad()
 def run(model, guide_loader, eval_loader, args, logger, *, search_loader, verify_loader,
-        evaluator=evaluate, generation=False, accuracy_label='Evaluation accuracy'):
+        evaluator=evaluate, generation=False, accuracy_label='Evaluation accuracy', layer_order=False):
     model.eval().requires_grad_(False)
     device = next(model.parameters()).device
-    modules = {name: module for name, module in model.named_modules()
-               if hasattr(module, 'lora_A') and len(module.lora_A)}
-    expected = {name for name, _ in model.named_modules() if name.rsplit('.', 1)[-1] in TARGETS}
-    if (not modules or set(modules) != expected or
-            {name.rsplit('.', 1)[-1] for name in modules} != set(TARGETS) or
-            any(set(m.lora_A) != {'LORA'} or m.lora_A['LORA'].weight.shape[0] != 32
-                or m.fan_in_fan_out or m.merged or m.disable_adapters
-                or m.active_adapters != ['LORA'] or m.lora_B['LORA'].bias is not None
-                for m in modules.values())):
-        raise ValueError('STRIPv6 requires only rank-32 LoRA on every target projection')
+    if args.mode == 'stripv6_prompt' or getattr(args, 'stripv6_layer_prompt_only', False):
+        from stripv6_prompt_runtime import projection_modules
+        modules = projection_modules(model)
+    else:
+        modules = {name: module for name, module in model.named_modules()
+                   if hasattr(module, 'lora_A') and len(module.lora_A)}
+        expected = {name for name, _ in model.named_modules() if name.rsplit('.', 1)[-1] in TARGETS}
+        if (not modules or set(modules) != expected or
+                {name.rsplit('.', 1)[-1] for name in modules} != set(TARGETS) or
+                any(set(m.lora_A) != {'LORA'} or m.lora_A['LORA'].weight.shape[0] != 32
+                    or m.fan_in_fan_out or m.merged or m.disable_adapters
+                    or m.active_adapters != ['LORA'] or m.lora_B['LORA'].bias is not None
+                    for m in modules.values())):
+            raise ValueError('STRIPv6 requires only rank-32 LoRA on every target projection')
     originals = {name: module.base_layer for name, module in modules.items()}
     if any(min(layer.weight.shape) < 2 for layer in originals.values()):
         raise ValueError('STRIPv6 requires at least two directions per target matrix')
+    cohort_size = 1 if layer_order else COHORT_SIZE
+    if layer_order:
+        from stripv6_layer_runtime import forward_key
+        for name in modules:
+            forward_key(name)  # Validate all names before evaluating or changing any weights.
     remaining = modules.copy()
     dense = {name: layer.weight.numel() * layer.weight.element_size()
              for name, layer in originals.items()}
     bytes_per_rank = {name: sum(layer.weight.shape) * layer.weight.element_size()
                       for name, layer in originals.items()}
     storage = sum(dense.values())
-    log_record(logger, 'hyperparameters', verified_target_count=len(modules), cohort_size=COHORT_SIZE,
+    log_record(logger, 'hyperparameters', verified_target_count=len(modules), cohort_size=cohort_size,
                actual_guide_samples=len(guide_loader.dataset), actual_search_samples=len(search_loader.dataset),
                actual_verify_samples=len(verify_loader.dataset), svd_dtype='float32', decomposition='backbone_only')
 
@@ -149,14 +245,29 @@ def run(model, guide_loader, eval_loader, args, logger, *, search_loader, verify
         if not generation:
             logits, targets = predictions
             score['loss'] = F.cross_entropy(logits, targets).item()
+        if loader is eval_loader and score['samples'] != len(eval_loader.dataset):
+            raise ValueError(f'Incomplete full evaluation: {score["samples"]} / {len(eval_loader.dataset)}')
         log_record(logger, 'evaluation', phase=phase, **metadata, **score)
         return score, predictions
 
     intact, _ = measure(eval_loader, 'baseline', pruned_matrices=0, factor_bytes=storage)
     search, _ = measure(search_loader, 'search_baseline', pruned_matrices=0)
     verify, _ = measure(verify_loader, 'verification_baseline', pruned_matrices=0)
-    points = [dict(round=0, pruned_matrices=0, retention_percent=100, factor_bytes=storage, **intact)]
+    provenance = dict(model=args.model_name_or_path,
+                      pruning_order='layer_forward' if layer_order else 'energy_cohorts',
+                      cohort_size=cohort_size, mode=args.mode,
+                      adaptation=('pure_prompt' if getattr(args, 'stripv6_layer_prompt_only', False) else
+                                  'soft_prompt' if args.mode == 'stripv6_prompt' else 'lora'),
+                      source_split='test' if args.task_name in ('arcc', 'arce', 'obqa', 'gsm8k', 'mbpp') else 'validation',
+                      evaluation_kind='generation' if generation else 'classification',
+                      evaluation_metric=accuracy_label,
+                      search_samples=len(search_loader.dataset), verify_samples=len(verify_loader.dataset))
+    if getattr(args, 'validation_file', None):
+        provenance['evaluation_file_sha256'] = hashlib.sha256(Path(args.validation_file).read_bytes()).hexdigest()
+    points = [dict(round=0, pruned_matrices=0, retention_percent=100, factor_bytes=storage, **provenance, **intact)]
     rounds = []
+    plot_rounds(points, args.task_name, args.log_dir, accuracy_label)
+    save_progress(points, rounds, args)
     native = {}
     # Cache the FP32 right basis on the host, then reuse it as guide activations change.
     for name in tqdm(modules, desc='STRIPv6 FP32 SVD', unit='matrix'):
@@ -178,18 +289,24 @@ def run(model, guide_loader, eval_loader, args, logger, *, search_loader, verify
             modules[name].base_layer = originals[name]
 
     try:
-        for round_number in range(1, math.ceil(len(modules) / COHORT_SIZE) + 1):
-            guide = collect_guide(model, remaining, guide_loader, device)
+        for round_number in range(1, math.ceil(len(modules) / cohort_size) + 1):
+            if layer_order:
+                cohort = [min(remaining, key=forward_key)]
+                candidates = {name: remaining[name] for name in cohort}
+            else:
+                candidates = remaining
+            guide = collect_guide(model, candidates, guide_loader, device)
             ranking = {}
             native_order = {}
-            for name in tqdm(remaining, desc=f'STRIPv6 round {round_number} guide ranking', unit='matrix'):
+            for name in tqdm(candidates, desc=f'STRIPv6 round {round_number} guide ranking', unit='matrix'):
                 detectors, singular = native[name]
                 scores = energy(detectors.to(device), singular.to(device), guide[name])
                 order = scores.argsort(descending=True, stable=True)
                 width = retained_rank(len(order), 50)
                 ranking[name] = (scores[order[width:]].sum() / scores.sum().clamp_min(1e-30)).item()
                 native_order[name] = order
-            cohort = sorted(remaining, key=lambda name: (ranking[name], name))[:COHORT_SIZE]
+            if not layer_order:
+                cohort = sorted(remaining, key=lambda name: (ranking[name], name))[:cohort_size]
             cumulative = len(modules) - len(remaining) + len(cohort)
             trials = []
             best_key = None
@@ -261,12 +378,15 @@ def run(model, guide_loader, eval_loader, args, logger, *, search_loader, verify
                 round=round_number, pruned_matrices=cumulative, factor_bytes=storage,
                 retention_percent=winner['retention_percent'], selected=is_final)
             points.append(dict(round=round_number, pruned_matrices=cumulative, factor_bytes=storage,
-                               retention_percent=winner['retention_percent'], **final))
+                               retention_percent=winner['retention_percent'], **provenance, **final))
             projection_counts = Counter(name.rsplit('.', 1)[-1] for name in cohort)
             rounds.append(dict(round=round_number, selected=winner, verification=verify,
-                               evaluation=final, trials=trials, projection_counts=dict(projection_counts)))
+                               evaluation=final, trials=trials, selected_modules=list(cohort),
+                               projection_counts=dict(projection_counts), model=args.model_name_or_path,
+                               pruning_order=provenance['pruning_order']))
             plot_projection_mix(rounds, args.task_name, args.log_dir)
             plot_rounds(points, args.task_name, args.log_dir, accuracy_label)
+            save_progress(points, rounds, args)
 
         if not generation:
             logits, targets = predictions
@@ -279,7 +399,7 @@ def run(model, guide_loader, eval_loader, args, logger, *, search_loader, verify
         selected = dict(**final, pruned_matrices=len(modules), factor_bytes=storage)
         for filename, content in (
             ('predictions.json', dict(**selected, predictions=predictions)),
-            ('stripv6_metrics.json', dict(baseline=intact, selected=selected, rounds=rounds,
+            ('stripv6_metrics.json', dict(mode=args.mode, adaptation=provenance['adaptation'], baseline=intact, selected=selected, rounds=rounds,
                                          cumulative_pruning=points)),
         ):
             path = root / filename

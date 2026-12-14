@@ -129,9 +129,9 @@ def run(args, *, pruning_runtime, needs_fit_loader=False, verify_pruning=False, 
     if not training or not evaluation:
         raise ValueError('Need nonempty training and evaluation splits')
     if post_fit_pruning:
-        guide_size = getattr(args, f'{args.mode}_guide_samples')
-        search_size = getattr(args, f'{args.mode}_search_samples')
-        verify_size = getattr(args, f'{args.mode}_verify_samples') if verify_pruning else 0
+        guide_size = getattr(args, f'{"stripv6" if args.mode in ("stripv6_prompt", "stripv6_layer") else args.mode}_guide_samples')
+        search_size = getattr(args, f'{"stripv6" if args.mode in ("stripv6_prompt", "stripv6_layer") else args.mode}_search_samples')
+        verify_size = getattr(args, f'{"stripv6" if args.mode in ("stripv6_prompt", "stripv6_layer") else args.mode}_verify_samples') if verify_pruning else 0
         if verify_pruning or needs_fit_loader:
             # Small training splits (such as MBPP) still need enough examples for LoRA.
             holdout = len(training) // 2 - guide_size
@@ -183,11 +183,15 @@ def run(args, *, pruning_runtime, needs_fit_loader=False, verify_pruning=False, 
         model, optimizer, fit, scheduler = accelerator.prepare(model, optimizer, fit, scheduler)
         step = 0
         model.train()
-        with tqdm(total=steps, desc=f'{args.mode.upper()} generation LoRA', unit='step') as progress:
+        with tqdm(total=steps, desc=f'{args.mode.upper()} generation {"soft prompt" if args.mode == "stripv6_prompt" else "LoRA"}', unit='step') as progress:
             for _ in range(math.ceil(steps / updates_per_epoch)):
                 for batch in fit:
                     with accelerator.accumulate(model):
                         accelerator.backward(model(**batch, use_cache=False).loss)
+                        if args.mode == 'stripv6_prompt' and accelerator.sync_gradients:
+                            norm = accelerator.clip_grad_norm_((p for p in model.parameters() if p.requires_grad), args.prompt_max_grad_norm)
+                            if not torch.isfinite(norm):
+                                raise ValueError('Non-finite soft-prompt gradient norm')
                         optimizer.step()
                         scheduler.step()
                         optimizer.zero_grad()
@@ -204,6 +208,8 @@ def run(args, *, pruning_runtime, needs_fit_loader=False, verify_pruning=False, 
                 if step == steps:
                     break
 
+    if args.mode == 'stripv6_prompt':
+        pruning_runtime.save_run_metadata(args)
     if not post_fit_pruning:
         return
 

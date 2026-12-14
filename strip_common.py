@@ -72,6 +72,8 @@ def collect_guide(model, modules, loader, device):
         for batch in loader:
             batch = {key: value.to(device) for key, value in batch.items() if isinstance(value, torch.Tensor)}
             mask = batch['attention_mask'].bool()
+            if hasattr(model, 'guide_attention_mask'):
+                mask = model.guide_attention_mask(mask)
             model(**batch)
     finally:
         for handle in handles:

@@ -16,9 +16,9 @@ from deu_plot_layout import add_reading_guide
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-PREVIOUS=ROOT/'preliminary/results/deu_dependency_mechanisms_v1'
-GRAPHS=ROOT/'preliminary/results/reasoning_deu_graph_adaptive'
-OUT=ROOT/'preliminary/results/deu_group_sufficiency_v2'
+PREVIOUS=ROOT/'preliminary/results/20261208_001139_deu_dependency_mechanisms_v1'
+GRAPHS=ROOT/'preliminary/results/20261207_151925_reasoning_deu_graph_adaptive'
+OUT=ROOT/'preliminary/results/20261208_211721_deu_group_sufficiency_v2'
 TOL=.2
 MIN_SIGNAL=.01
 
@@ -27,7 +27,7 @@ def fresh_cases(tok,name,smoke=False):
     from stripv3_data import get_rows,tokenize
     import re
     excluded=set()
-    for path in [PREVIOUS/name/'cases.json',GRAPHS/name/'cases.json',ROOT/'preliminary/results/graph_interpretability'/name/'cases.json']:
+    for path in [PREVIOUS/name/'cases.json',GRAPHS/name/'cases.json',ROOT/'preliminary/results/20261207_201758_graph_interpretability'/name/'cases.json']:
         for row in read(path): excluded.add((row['task'],row['id']))
     result=[]; rng=np.random.default_rng(912671)
     for task,length in TASKS.items():
@@ -248,7 +248,9 @@ def write_explanation(path,r):
 
 def report():
     OUT.mkdir(parents=True,exist_ok=True)
-    lines=['# Equal-information tests of multi-direction group sufficiency, necessity and specificity','','## What this experiment can establish','',
+    lines=['# Equal-information tests of multi-direction group sufficiency, necessity and specificity','',
+      '[Updated: separate Up/Down and shallow/middle/deep bar charts](output_by_module_depth.md).','',
+      '## What this experiment can establish','',
       'This is a training-free replacement for the unequal-information group-versus-single predictor comparison. Every method accesses the same exhaustive calibration intervention table. Same-k controls intervene on exactly as many candidate directions. No regression or SAE is trained. The test asks whether a small group captures a specified local response, whether every smaller subgroup fails, and whether the group transmits fewer monitored side responses. It does not promise a positive result.','',
       '## Definitions','',
       'U is a local source pool: the old dependency motif\'s 3–4 parent directions plus two log-singular-value-matched directions outside the original task graph. G is a subset. Z is the original motif\'s next-layer detector vector; O contains two matched nonmember monitor directions per target. All-position source ablations use the original model. Attention, gates and directions outside U remain active.','',
@@ -337,6 +339,9 @@ def report():
             'Right: clean_accuracy is the original model; ablate_group_accuracy removes the group; restore_group_accuracy removes the pool except the group.',
             'All right-panel values use the same held-out prompts. Preserving an incorrect answer is functional fidelity, not evidence of task competence.'])
         fig.savefig(out/'output_sufficiency_necessity.png',dpi=160); plt.close(fig)
+        from plot_group_output_by_module_depth import plot_model, write_index
+        plot_model(name, rows, out)
+        write_index(OUT)
         flat=[]
         for r in rows:
             for a in r['methods']:

@@ -5,7 +5,7 @@ export PYTHONPATH="$PWD" TOKENIZERS_PARALLELISM=false CUDA_DEVICE_ORDER=PCI_BUS_
 export CUDA_VISIBLE_DEVICES
 CUDA_VISIBLE_DEVICES=$(nvidia-smi --id=1 --query-gpu=uuid --format=csv,noheader)
 python_bin=${NANA_PYTHON:-/dataspace/P78123011/miniconda3/envs/py31014/bin/python}
-out=preliminary/results/reasoning_deu_graph_up_down
+out=preliminary/results/20261207_150455_reasoning_deu_graph_up_down
 mkdir -p "$out"
 exec >> "$out/console.log" 2>&1
 trap 'code=$?; if ((code)); then printf "%s\n" "$code" > "$out/run_failed"; fi' EXIT

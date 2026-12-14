@@ -17,7 +17,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 PAPER='https://proceedings.iclr.cc/paper_files/paper/2025/file/d3221cdb27e49d9c1cd35ad254feccfe-Paper-Conference.pdf'
-OUT=ROOT/'preliminary/results/multidimensional_deu_v1'
+OUT=ROOT/'preliminary/results/20261207_222202_multidimensional_deu_v1'
 
 def read(p): return json.loads(p.read_text())
 def mi(x,bins=40):
@@ -67,8 +67,8 @@ def controls():
 
 def analyze(name):
     out=OUT/name; out.mkdir(parents=True,exist_ok=True)
-    source=ROOT/'preliminary/results/graph_interpretability'/name
-    graph=ROOT/'preliminary/results/reasoning_deu_graph_adaptive'/name
+    source=ROOT/'preliminary/results/20261207_201758_graph_interpretability'/name
+    graph=ROOT/'preliminary/results/20261207_151925_reasoning_deu_graph_adaptive'/name
     cases=read(source/'cases.json'); nodes=[tuple(n) for n in read(source/'activation_axes.json')['nodes']]
     index={n:i for i,n in enumerate(nodes)}; data=np.load(npz_path(source/'activation.npz'))['detectors'].astype(float)
     cal=np.array([c['split']=='calibration' for c in cases]); rows=[]; candidates=[]; arrays={}; examples=[]

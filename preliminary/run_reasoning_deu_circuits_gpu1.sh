@@ -6,8 +6,8 @@ cd "$repo"
 python_bin=${NANA_PYTHON:-/dataspace/P78123011/miniconda3/envs/py31014/bin/python}
 scope=${NANA_PROJECTION_SCOPE:-all}
 case "$scope" in
-    all) default_out=preliminary/results/reasoning_deu_circuits ;;
-    up-down) default_out=preliminary/results/reasoning_deu_circuits_up_down ;;
+    all) default_out=preliminary/results/20261207_013906_reasoning_deu_circuits ;;
+    up-down) default_out=preliminary/results/20261207_033628_reasoning_deu_circuits_up_down ;;
     *) printf 'Unknown projection scope: %s\n' "$scope" >&2; exit 2 ;;
 esac
 out=${NANA_CIRCUIT_OUT:-$default_out}

@@ -113,12 +113,16 @@ metrics = {
 
 from models import lora_layer, lora_moe_layer, stripv3_layer
 
-mode_mapping = {'lora': 'LORA', 'molora': 'MOLORA', 'stripv3': 'STRIPV3', 'stripv4': 'LORA', 'stripv5': 'LORA', 'stripv6': 'LORA', 'stripv7': 'LORA', 'stripv8': 'LORA', 'stripv9': 'LORA', 'stripv10': 'LORA'}
+mode_mapping = {'lora': 'LORA', 'molora': 'MOLORA', 'stripv3': 'STRIPV3', 'stripv4': 'LORA', 'stripv5': 'LORA', 'stripv6': 'LORA', 'stripv6_layer': 'LORA', 'stripv7': 'LORA', 'stripv8': 'LORA', 'stripv9': 'LORA', 'stripv10': 'LORA', 'stripv6_prompt': 'SOFT_PROMPT'}
 package_mapping = {'lora': lora_layer, 'molora': lora_moe_layer, 'stripv3': stripv3_layer}
 
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description="Finetune a transformers model on a text classification task")
+    parser.add_argument('--stripv6_layer_prompt_only', action='store_true',
+                        help='Frozen LM answer scoring and layer-order pruning, with zero training steps.')
+    parser.add_argument('--reasoning_input_format', choices=('native', 'prompt_response'), default='native',
+                        help='Use native task fields, or preserve local prompt/response inputs verbatim.')
     parser.add_argument(
         "--version",
         type=str,
@@ -286,11 +290,31 @@ def parse_args(argv=None):
     stripv8_runtime.add_arguments(parser)
     stripv9_runtime.add_arguments(parser)
     stripv10_runtime.add_arguments(parser)
-    args = runtime.prepare(parser.parse_args(argv), allow_stripv4=True)
-    if args.mode == 'stripv4':
+    import stripv12_runtime
+    parser.add_argument('--stripv12_samples', type=int, default=16)
+    parser.add_argument('--stripv12_lambda', type=float, default=1.0)
+    normal_length = parser.get_default('max_length')
+    parser.set_defaults(max_length=None)
+    args = parser.parse_args(argv)
+    if args.mode in stripv12_runtime.MODES:
+        stripv12_runtime.prepare(args)
+    else:
+        if args.max_length is None:
+            args.max_length = normal_length
+        args = runtime.prepare(args, allow_stripv4=True)
+    if args.mode == 'stripv11':
+        import stripv11_runtime
+        stripv11_runtime.prepare(args)
+    elif args.mode == 'stripv4':
         stripv4_runtime.prepare(args)
     elif args.mode == "stripv5":
         stripv5_runtime.prepare(args)
+    elif args.mode == "stripv6_prompt":
+        import stripv6_prompt_runtime
+        stripv6_prompt_runtime.prepare(args)
+    elif args.mode == "stripv6_layer":
+        import stripv6_layer_runtime
+        stripv6_layer_runtime.prepare(args)
     elif args.mode == "stripv6":
         stripv6_runtime.prepare(args)
     elif args.mode == "stripv7":
@@ -352,13 +376,26 @@ def get_experts_count(model, adapter_name="default") -> torch.Tensor:
 def main(argv=None, *, after_training=None):
     args = parse_args(argv)
     set_seed(args.seed)
+    import stripv12_runtime
+    if args.mode in stripv12_runtime.MODES:
+        from stripv6_layer_prompt import run
+        return run(args, pruning_runtime=stripv12_runtime, wrap_projections=False)
+    if args.mode == 'stripv11':
+        from stripv6_layer_prompt import run
+        import stripv11_runtime
+        return run(args, pruning_runtime=stripv11_runtime, wrap_projections=False)
+    if args.stripv6_layer_prompt_only:
+        if args.mode != 'stripv6_layer':
+            raise ValueError('stripv6_layer_prompt_only requires mode stripv6_layer')
+        from stripv6_layer_prompt import run
+        return run(args)
     if args.mode == "stripv3":
         from stripv3_runtime import main as strip_main
         args.dataset_name = args.task_name
         args.max_source_length = args.max_source_length or args.max_length
         return strip_main(args)
     save_file_name = f"{args.task_name}_{args.experiment_group if 'max' in args.mode else ''}_{args.expert_scaling if 'max' in args.mode else ''}_{args.model_name_or_path.split('/')[-1]}_{args.mode}_r{args.lora_rank}_alpha{args.lora_alpha}_experts{args.num_experts}_topk{args.topk}_seed{args.seed}_data{args.data_num}_{args.version}"
-    pruning = args.mode in ('stripv4', 'stripv5', 'stripv6', 'stripv7', 'stripv8', 'stripv9', 'stripv10')
+    pruning = args.mode in ('stripv6_prompt', 'stripv4', 'stripv5', 'stripv6', 'stripv6_layer', 'stripv7', 'stripv8', 'stripv9', 'stripv10')
     post_fit_processing = pruning and args.mode != 'stripv9'
     if pruning:
         if args.mode == 'stripv10':
@@ -369,6 +406,10 @@ def main(argv=None, *, after_training=None):
             import stripv8_runtime as pruning_runtime
         elif args.mode == 'stripv7':
             import stripv7_runtime as pruning_runtime
+        elif args.mode == 'stripv6_prompt':
+            import stripv6_prompt_runtime as pruning_runtime
+        elif args.mode == 'stripv6_layer':
+            import stripv6_layer_runtime as pruning_runtime
         elif args.mode == 'stripv6':
             import stripv6_runtime as pruning_runtime
         elif args.mode == 'stripv5':
@@ -401,7 +442,12 @@ def main(argv=None, *, after_training=None):
                     if args.train_file else load_dataset(task_to_info[args.task_name][0], task_to_info[args.task_name][1], cache_dir=args.cache_dir))
     
     
-    if args.task_name in ["arcc", "arce"]:
+    if args.reasoning_input_format == 'prompt_response':
+        from reasoning_prompt_data import label_spec
+        if not args.train_file:
+            raise ValueError('prompt_response requires explicit local train/evaluation files')
+        num_labels, label_to_id = label_spec(raw_datasets, args.task_name)
+    elif args.task_name in ["arcc", "arce"]:
         num_labels = 0
         for split in ["train", "test"]:
             for i in range(len(raw_datasets[split])):
@@ -442,6 +488,11 @@ def main(argv=None, *, after_training=None):
     
 
     def preprocess_function(examples):
+        if args.reasoning_input_format == 'prompt_response':
+            from reasoning_prompt_data import encode_labels
+            result = tokenizer(examples['prompt'], max_length=args.max_length, padding=True, truncation=True)
+            result['labels'] = encode_labels(examples, args.task_name, label_to_id)
+            return result
         # sentence1 = examples[sentence1_key]
         # sentence2 = examples[sentence2_key]
         # print(args.task_name)
@@ -497,7 +548,7 @@ def main(argv=None, *, after_training=None):
     lora_alpha = args.lora_alpha
     model = runtime.install(model, args)
 
-    if args.target_modules:
+    if args.target_modules and args.mode != 'stripv6_prompt':
         actual = {name for name, module in model.named_modules() if hasattr(module, 'lora_A') and len(module.lora_A)}
         expected = {name for name, module in model.named_modules() if name.rsplit('.', 1)[-1] in args.target_modules}
         if actual != expected:
@@ -518,6 +569,8 @@ def main(argv=None, *, after_training=None):
         logger.info("Number of Trainable Parameters: %d"%(int(num_param))) 
     model.config.pad_token_id = tokenizer.pad_token_id
     model.to(dtype=getattr(torch, args.torch_dtype))
+    if args.mode == 'stripv6_prompt':
+        pruning_runtime.ensure_trainable_fp32(model)
 
     train_dataset = processed_datasets[task_to_info[args.task_name][2]]
     eval_dataset_name = task_to_info[args.task_name][3]
@@ -548,10 +601,10 @@ def main(argv=None, *, after_training=None):
         data_collator = DataCollatorWithPadding(tokenizer, pad_to_multiple_of=None)
 
     if post_fit_processing:
-        verify_pruning = args.mode in ('stripv5', 'stripv6')
-        guide_size = getattr(args, f'{args.mode}_guide_samples')
-        search_size = getattr(args, f'{args.mode}_search_samples')
-        verify_size = getattr(args, f'{args.mode}_verify_samples') if verify_pruning else 0
+        verify_pruning = args.mode in ('stripv5', 'stripv6', 'stripv6_layer', 'stripv6_prompt')
+        guide_size = getattr(args, f'{"stripv6" if args.mode in ("stripv6_prompt", "stripv6_layer") else args.mode}_guide_samples')
+        search_size = getattr(args, f'{"stripv6" if args.mode in ("stripv6_prompt", "stripv6_layer") else args.mode}_search_samples')
+        verify_size = getattr(args, f'{"stripv6" if args.mode in ("stripv6_prompt", "stripv6_layer") else args.mode}_verify_samples') if verify_pruning else 0
         held_size = guide_size + search_size + verify_size
         if len(train_dataset) <= held_size:
             raise ValueError(f'{args.mode} needs more training examples than its held-out split sizes')
@@ -634,6 +687,8 @@ def main(argv=None, *, after_training=None):
             },
         ]
 
+    if args.mode == 'stripv6_prompt':
+        optimizer_grouped_parameters = pruning_runtime.optimizer_groups(model, args)
     optimizer = AdamW(optimizer_grouped_parameters, lr=args.learning_rate)
 
     model = model.to(accelerator.device)
@@ -671,7 +726,7 @@ def main(argv=None, *, after_training=None):
     if args.task_name is not None:
         metric = runtime.Accuracy()
 
-    if args.mode in ('stripv5', 'stripv6', 'stripv7', 'stripv8', 'stripv9', 'stripv10'):
+    if args.mode in ('stripv6_prompt', 'stripv5', 'stripv6', 'stripv6_layer', 'stripv7', 'stripv8', 'stripv9', 'stripv10'):
         pruning_runtime.log_record(logger, 'hyperparameters', fit_samples=len(train_dataset),
                                    epochs=args.num_train_epochs, optimization_steps=args.max_train_steps)
     else:
@@ -718,6 +773,10 @@ def main(argv=None, *, after_training=None):
                         gradient_curve[name].append(torch.mean(torch.abs(param.grad.detach())).float().cpu().item())
 
             if (step + 1) % args.gradient_accumulation_steps == 0 or step == len(train_dataloader) - 1:
+                if args.mode == 'stripv6_prompt':
+                    norm = accelerator.clip_grad_norm_((p for p in model.parameters() if p.requires_grad), args.prompt_max_grad_norm)
+                    if not torch.isfinite(norm):
+                        raise ValueError('Non-finite soft-prompt gradient norm')
                 optimizer.step()
                 lr_scheduler.step()
                 optimizer.zero_grad()
@@ -819,6 +878,8 @@ def main(argv=None, *, after_training=None):
         logger.info(f"Max {metrics[args.task_name]}: {max_score}")
 
 
+    if args.mode == 'stripv6_prompt':
+        pruning_runtime.save_run_metadata(args)
     if after_training is not None:
         runtime.save_run_config(accelerator, args)
         after_training(accelerator.unwrap_model(model), args)

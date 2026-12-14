@@ -454,6 +454,8 @@ def parse_args(argv=None):
 
 def main(argv=None):
     args = parse_args(argv)
+    if args.mode == "stripv11":
+        raise ValueError("This MLP-only STRIPv11 implementation uses run_reasoning.py; NLG support is not implemented")
     if args.mode == "stripv10":
         from stripv10_generation import run
         return run(args)
@@ -466,6 +468,14 @@ def main(argv=None):
     if args.mode == "stripv4":
         from stripv4_generation import run
         return run(args)
+    if args.mode == "stripv6_layer":
+        from strip_generation_common import run
+        import stripv6_layer_runtime
+        return run(args, pruning_runtime=stripv6_layer_runtime, verify_pruning=True)
+    if args.mode == "stripv6_prompt":
+        from strip_generation_common import run
+        import stripv6_prompt_runtime
+        return run(args, pruning_runtime=stripv6_prompt_runtime, verify_pruning=True)
     if args.mode in ("stripv5", "stripv6"):
         from strip_generation_common import run
         if args.mode == "stripv5":

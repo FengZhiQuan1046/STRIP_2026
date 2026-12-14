@@ -290,8 +290,8 @@ def run(args):
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--model',choices=MODELS)
-    parser.add_argument('--graph-root',type=Path,default=ROOT/'preliminary/results/reasoning_deu_graph_adaptive')
-    parser.add_argument('--out',type=Path,default=ROOT/'preliminary/results/graph_interpretability')
+    parser.add_argument('--graph-root',type=Path,default=ROOT/'preliminary/results/20261207_151925_reasoning_deu_graph_adaptive')
+    parser.add_argument('--out',type=Path,default=ROOT/'preliminary/results/20261207_201758_graph_interpretability')
     parser.add_argument('--cache',type=Path,default=ROOT.parent/'cache')
     parser.add_argument('--samples',type=int,default=32)
     parser.add_argument('--judge-only',action='store_true')

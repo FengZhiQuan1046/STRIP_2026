@@ -117,6 +117,35 @@ def main():
     args = parser.parse_args()
     command = args.command[1:] if args.command[:1] == ['--'] else args.command
     options = flags(command)
+    # Normalize before spawning/snapshotting too: older shell jobs can keep
+    # supplying legacy paths, while their next task still follows the fixed rule.
+    if options.get('--mode', '').startswith('stripv'):
+        from types import SimpleNamespace
+        project = str(Path(__file__).resolve().parents[1])
+        if project not in sys.path:
+            sys.path.insert(0, project)
+        from result_paths import ROOT, model_name, normalize, relative
+        spec = SimpleNamespace(mode=options['--mode'], model_name_or_path=options.get('--model_name_or_path', 'unknown'),
+            task_name=options.get('--task_name', options.get('--dataset_name')), dataset_name=None,
+            log_dir=options.get('--log_dir'), output_dir=options.get('--output_dir'),
+            statistics_dir=options.get('--statistics_dir'), version=options.get('--version'))
+        normalize(spec)
+        for key in ('log_dir', 'output_dir', 'statistics_dir'):
+            flag = '--' + key
+            if flag not in options:
+                continue
+            value = getattr(spec, key)
+            options[flag] = value
+            for index, item in enumerate(command):
+                if item == flag:
+                    command[index + 1] = value
+                elif item.startswith(flag + '='):
+                    command[index] = flag + '=' + value
+        model_dir = model_name(spec.model_name_or_path)
+        if relative(args.report, ROOT / 'outputs' / spec.mode) is not None:
+            args.report = ROOT / 'outputs' / spec.mode / model_dir / 'summaries' / args.report.name
+        if relative(args.records, ROOT / 'logs') is not None:
+            args.records = ROOT / 'logs' / 'summaries' / spec.mode / model_dir / args.records.name
     output = Path(options.get('--output_dir', '/nonexistent'))
     logs = Path(options.get('--log_dir', '/nonexistent'))
     before_logs, before_output = snapshot(logs, '*.log'), snapshot(output, '*.json')
@@ -127,11 +156,13 @@ def main():
         code = 130
     finally:
         scores, sources = collect(output, logs, before_logs, before_output,
-                                  selected_only=options.get("--mode") in {"stripv4", "stripv5", "stripv6", "stripv7", "stripv8"})
+                                  selected_only=options.get("--mode") in {"stripv11", "stripv6_layer", "stripv6_prompt", "stripv4", "stripv5", "stripv6", "stripv7", "stripv8"})
         row = dict(dataset=options.get('--task_name', options.get('--dataset_name', '—')),
                    version=options.get('--version', os.environ.get('VERSION', '—')), model=options.get('--model_name_or_path', '—'),
                    mode=options.get('--mode', '—'), stage=options.get('--stripv3_stage', '—'),
-                   rank=options.get('--stripv3_scale_rank', options.get('--lora_rank', '—')),
+                   rank=(f"N/A; {options.get('--prompt_num_virtual_tokens', '32')} prompt tokens"
+                         if options.get('--mode') == 'stripv6_prompt' else
+                         options.get('--stripv3_scale_rank', options.get('--lora_rank', '—'))),
                    seed=options.get('--seed', '—'), metrics=scores, sources=sources,
                    output=str(output.resolve()) if '--output_dir' in options else '',
                    status=f'Failed ({code})' if code else ('Completed' if scores else 'No metric'))

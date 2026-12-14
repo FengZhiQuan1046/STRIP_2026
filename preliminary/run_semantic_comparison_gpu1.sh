@@ -6,7 +6,7 @@ export CUDA_VISIBLE_DEVICES
 CUDA_VISIBLE_DEVICES=$(nvidia-smi --id=1 --query-gpu=uuid --format=csv,noheader)
 export OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8
 python_bin=${NANA_PYTHON:-/dataspace/P78123011/miniconda3/envs/py31014/bin/python}
-out=preliminary/results/multidimensional_deu_v1/semantic_comparison
+out=preliminary/results/20261207_222202_multidimensional_deu_v1/semantic_comparison
 mkdir -p "$out"
 exec >> "$out/console.log" 2>&1
 trap 'code=$?; if ((code)); then printf "%s\n" "$code" > "$out/run_failed"; "$python_bin" preliminary/compare_multidimensional_semantics.py --report || true; fi' EXIT
