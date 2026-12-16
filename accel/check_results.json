@@ -1,0 +1,55 @@
+{
+  "device": "RTX PRO 6000 Blackwell Server Edition",
+  "gpu_shared_with_existing_experiments": true,
+  "comparison": "original PackedW4Linear and SplitPrecisionMLP",
+  "results": [
+    {
+      "shape": [
+        1,
+        33,
+        65
+      ],
+      "max_abs_error": 0.0
+    },
+    {
+      "shape": [
+        17,
+        96,
+        128
+      ],
+      "max_abs_error": 0.0
+    },
+    {
+      "shape": [
+        4,
+        40,
+        70
+      ],
+      "max_abs_error": 0.0
+    },
+    {
+      "shape": [
+        1,
+        4864,
+        2560
+      ],
+      "max_abs_error": 0.000244140625
+    },
+    {
+      "shape": [
+        16,
+        2560,
+        4864
+      ],
+      "max_abs_error": 0.0625
+    },
+    {
+      "split_mlp_max_abs_error": 0.0
+    },
+    {
+      "reference_ms": 0.121464979720859,
+      "accel_ms": 0.04732577763276086,
+      "conditions": "small synthetic MLP; GPU exclusivity not guaranteed"
+    }
+  ]
+}

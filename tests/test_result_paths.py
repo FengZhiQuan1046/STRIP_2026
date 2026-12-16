@@ -16,8 +16,8 @@ class ResultPathTest(unittest.TestCase):
         for mode in ('stripv3','stripv4','stripv5','stripv6','stripv6_prompt','stripv6_layer','stripv7','stripv8','stripv9','stripv10','stripv11'):
             for name in ('Qwen3-4B','Qwen3-8B','Qwen3-14B'):
                 args=normalize(self.args(mode=mode,model='Qwen/'+name))
-                self.assertEqual(args.log_dir,str(ROOT/'logs'/mode/name/'arcc/run'))
-                self.assertEqual(args.output_dir,str(ROOT/'outputs'/mode/name/'backbone/arcc/r32/seed_25252/run'))
+                self.assertEqual(args.log_dir,str(ROOT/'logs'/mode/name/'arcc'/mode/'run'))
+                self.assertEqual(args.output_dir,str(ROOT/'outputs'/mode/name/'arcc'/mode/'run'))
                 self.assertEqual(args.statistics_dir,args.output_dir)
                 before=vars(args).copy();normalize(args);self.assertEqual(vars(args),before)
 
@@ -26,8 +26,8 @@ class ResultPathTest(unittest.TestCase):
             out=str(ROOT/'outputs/stripv11/generation/gsm8k/r32/seed/run'))
         args.task_name=None;args.dataset_name='gsm8k'
         normalize(args)
-        self.assertEqual(args.log_dir,str(ROOT/'logs/stripv11/Qwen3-4B/gsm8k/run'))
-        self.assertEqual(args.output_dir,str(ROOT/'outputs/stripv11/Qwen3-4B/generation/gsm8k/r32/seed/run'))
+        self.assertEqual(args.log_dir,str(ROOT/'logs/stripv11/Qwen3-4B/gsm8k/stripv11/run'))
+        self.assertEqual(args.output_dir,str(ROOT/'outputs/stripv11/Qwen3-4B/gsm8k/stripv11/run'))
 
     def test_external_test_paths_preserved(self):
         args=self.args(log='/tmp/test-log',out='/tmp/test-output')
@@ -37,9 +37,9 @@ class ResultPathTest(unittest.TestCase):
         args=self.args(log=str(ROOT/'logs/stripv11/Qwen--Qwen3-4B/arcc/run'),
             out=str(ROOT/'outputs/stripv11/Qwen--Qwen3-4B/backbone/arcc/r32/seed/run'))
         normalize(args)
-        self.assertEqual(args.log_dir,str(ROOT/'logs/stripv11/Qwen3-4B/arcc/run'))
+        self.assertEqual(args.log_dir,str(ROOT/'logs/stripv11/Qwen3-4B/arcc/stripv11/run'))
         local=normalize(self.args(model='/models/Qwen3-14B/'))
-        self.assertEqual(local.log_dir,str(ROOT/'logs/stripv11/Qwen3-14B/arcc/run'))
+        self.assertEqual(local.log_dir,str(ROOT/'logs/stripv11/Qwen3-14B/arcc/stripv11/run'))
 
     def test_shell_launcher_matches_native_rule(self):
         for mode in ('stripv6','stripv6_prompt','stripv6_layer','stripv10','stripv11'):

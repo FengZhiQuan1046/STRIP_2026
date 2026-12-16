@@ -46,6 +46,6 @@ for task in "${tasks[@]}"; do
         --per_device_train_batch_size 1 --per_device_eval_batch_size 8 --gradient_accumulation_steps 8 \
         --max_train_steps 2000 --num_warmup_steps 100 --eval_steps 500 --learning_rate 2e-4 \
         --max_source_length 512 --max_target_length "$tokens" --max_new_tokens "$tokens" \
-        --cache_dir "$cache" --skip_plot --log_dir "$PWD/logs/$result_subdir/$task_log_subdir/$run_id" \
-        --output_dir "$PWD/outputs/$result_subdir/generation/$task/$adaptation_dir/seed_25252/$run_id" "$@"
+        --cache_dir "$cache" --skip_plot --log_dir "$PWD/logs/$result_subdir/$task_log_subdir/$pruning_mode/$run_id" \
+        --output_dir "$PWD/outputs/$result_subdir/$task/$pruning_mode/$run_id" "$@"
 done

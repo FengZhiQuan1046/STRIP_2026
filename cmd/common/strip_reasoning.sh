@@ -63,8 +63,8 @@ if [[ "${STRIP_SCORES_ONLY:-0}" == 1 ]]; then
 fi
 adaptation_dir=r32
 for task in "${tasks[@]}"; do
-    out="$PWD/outputs/$result_subdir/backbone/$task/$adaptation_dir/seed_25252/$run_id"
-    logs="$PWD/logs/$result_subdir/$task/$run_id"
+    out="$PWD/outputs/$result_subdir/$task/$pruning_mode/$run_id"
+    logs="$PWD/logs/$result_subdir/$task/$pruning_mode/$run_id"
     printf 'Dataset %s\nLogs %s\nOutputs %s\n' "$task" "$logs" "$out"
     PYTHONUNBUFFERED=1 "$run_task" "$python_bin" run_reasoning.py --mode "$pruning_mode" --task_name "$task" \
         --model_name_or_path "${MODEL_NAME_OR_PATH:-meta-llama/Meta-Llama-3-8B}" \

@@ -34,10 +34,18 @@ def prepare(args):
     args.validation_file = args.validation_file or str(data/f'{args.task_name}-eval.jsonl')
     args.torch_dtype = 'bfloat16'
     args.reasoning_input_format = 'prompt_response'
-    subdir = Path('stripv12') / args.mode / Path(args.model_name_or_path).name / args.task_name
+    import os
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    from stripv12_paths import task_dir
+    args.stripv12_run = (getattr(args,'stripv12_run',None) or os.environ.get('V12_RUN')
+                        or 'precision_stages_v3_'+datetime.now(ZoneInfo('Asia/Taipei')).strftime('%Y%m%d_%H%M%S_%f'))
+    if Path(args.stripv12_run).name != args.stripv12_run or args.stripv12_run in ('.','..'):
+        raise ValueError('stripv12_run must be a single directory name')
     for key, root in [('output_dir','outputs'), ('log_dir','logs')]:
         value = getattr(args,key)
-        path = Path(root)/subdir if value in (None,'logs','outputs/lora') else Path(value)
+        path = (task_dir(root,args.model_name_or_path,args.task_name,args.mode,args.stripv12_run)
+                if value in (None,'logs','outputs/lora') else Path(value))
         path.mkdir(parents=True, exist_ok=True)
         setattr(args, key, str(path))
 
@@ -86,9 +94,10 @@ class Rows(nn.Module):
 
 
 class Projection(nn.Module):
-    def __init__(self, ut, sigma, vt, assignment):
+    def __init__(self, ut, sigma, vt, assignment, bias=None):
         super().__init__()
         self.groups = nn.ModuleList()
+        self.register_buffer('bias',None if bias is None else bias.detach().clone())
         for b in BITS:
             ids = [i for i, value in enumerate(assignment) if value == b]
             if ids:
@@ -103,7 +112,7 @@ class Projection(nn.Module):
         for group in self.groups:
             h = F.linear(x, group.right.unpack().to(x.dtype))
             result = result + F.linear(h * group.sigma, group.left.unpack().to(x.dtype).T)
-        return result
+        return result if self.bias is None else result+self.bias
 
 
 def costs(m, n):
@@ -165,9 +174,9 @@ def allocate(items, budget):
     return [BITS[j] for j in chosen], budget-remaining
 
 
-def collect(model, loader, tokenizer, device):
+def collect(model, loader, tokenizer, device, layer_index=None):
     layers = model.backbone.model.layers
-    captures = {(i,p): [] for i in range(len(layers)) for p in ('gate_proj','down_proj')}
+    captures = {(i,p): [] for i in (range(len(layers)) if layer_index is None else [layer_index]) for p in ('gate_proj','down_proj')}
     flags = []
     handles = []
     def capture(key):
@@ -194,66 +203,166 @@ def collect(model, loader, tokenizer, device):
     return captures, torch.tensor(flags,device=device,dtype=torch.bool)
 
 
+PRECISION_STAGES = (16,8,4)
+
+
+def stage_assignment(final_assignment, stage):
+    """Monotone downgrade; each component stops at its allocated final precision."""
+    if stage not in (16,8,4,2) or any(b not in BITS for b in final_assignment):
+        raise ValueError('Invalid precision stage or component assignment')
+    return [max(b,stage) for b in final_assignment]
+
+
+def quarter_assignment(component_losses):
+    """Nested 75%, 50%, 25% downgrades, minimizing incremental measured/proxy loss."""
+    count=len(component_losses)
+    if count%4:
+        raise ValueError('Equal quarters require a component count divisible by four')
+    chosen=[16]*count
+    eligible=list(range(count))
+    for old,new,numerator in ((16,8,3),(8,4,2),(4,2,1)):
+        target=count*numerator//4
+        eligible=sorted(eligible,key=lambda i: (
+            component_losses[i][BITS.index(new)]-component_losses[i][BITS.index(old)],i))[:target]
+        for i in eligible:
+            chosen[i]=new
+    assert all(chosen.count(b)==count//4 for b in BITS)
+    return chosen
+
+
+def third_assignment(component_losses):
+    """Global nested downgrades with exact equal final counts for 16, 8 and 4."""
+    count=len(component_losses)
+    if count%3:
+        raise ValueError('Equal thirds require a total component count divisible by three')
+    chosen=[16]*count
+    eligible=list(range(count))
+    for old,new,numerator in ((16,8,2),(8,4,1)):
+        eligible=sorted(eligible,key=lambda i: (
+            component_losses[i][BITS.index(new)]-component_losses[i][BITS.index(old)],i))[:count*numerator//3]
+        for i in eligible:
+            chosen[i]=new
+    assert chosen.count(2)==0
+    assert all(chosen.count(b)==count//3 for b in (4,8,16))
+    return chosen
+
+
 @torch.no_grad()
 def run(model, guide, official, args, logger, *, tokenizer, symbols, **kwargs):
+    model.eval().requires_grad_(False)
     device = next(model.parameters()).device
     root = Path(args.output_dir)
     layers = model.backbone.model.layers
-    captures, fmt = collect(model,guide,tokenizer,device)
-    items, specs, budget = [], [], 0
-    with tempfile.TemporaryDirectory(dir=root) as tmp:
+    budget = sum(p.weight.shape[0]*math.ceil(p.weight.shape[1]/64)*36
+                 for layer in layers for p in [getattr(layer.mlp,n) for n in PROJS])
+    from stripv12_step_report import write as write_steps
+    version = 'v12-v5_global_thirds | complete-model 16 > 8 > 4'
+    total_components=sum(min(getattr(layer.mlp,n).weight.shape) for layer in layers for n in PROJS)
+    original_mlp_bytes=sum(tensor_bytes(layer.mlp) for layer in layers)
+    def measure():
+        score,predictions=evaluate(model,official,device)
+        logits,targets=predictions
+        if score['samples']!=len(official.dataset) or len(targets)!=len(official.dataset) or not torch.isfinite(logits).all():
+            raise ValueError('Every precision-stage score must evaluate the complete original split')
+        return score,predictions
+    baseline,_=measure()
+    history=[dict(step=0,stage='original_dense_bf16',stage_bits=16,representation='dense',
+        int2=0,int4=0,int8=0,bf16=total_components,accuracy=baseline['accuracy'],delta_pp=0.,
+        delta_from_original_pp=0.,samples=baseline['samples'],applied_mlp_bytes=original_mlp_bytes)]
+    write_steps(history,root,args.log_dir,version)
+    log_record(logger,'implementation',version=version,precision_stages=list(PRECISION_STAGES),
+        calibration='Original teacher guide inputs; nested global 2/3 then 1/3 downgrades; final 16/8/4 each 1/3; INT2 disabled',
+        changes='Global equal thirds for BF16/INT8/INT4; adaptive layer shares; no storage cap')
+    # Source SVD factors are kept only in host RAM. No tensor/checkpoint file is
+    # written. Requantize each stage from the SAME FP32 source, avoiding cascaded
+    # requantization errors and preserving matched comparisons.
+    cache=[]
+    global_items=[]
+    with (root/'allocation.csv').open('w') as f,(root/'component_scores.csv').open('w') as g:
+        table,detail=csv.writer(f),csv.writer(g)
+        table.writerow(['layer','projection','component','bits','bytes','loss'])
+        detail.writerow(['layer','projection','component','loss2','loss4','loss8','loss16'])
         for i,layer in enumerate(layers):
+            captures,fmt=collect(model,guide,tokenizer,device,i)
+            items=[];specs=[];layer_budget=0
             for name in PROJS:
-                proj = getattr(layer.mlp,name)
-                if proj.bias is not None or proj.weight.dtype != torch.bfloat16:
-                    raise ValueError('Expected bias-free BF16 Qwen3 projections')
-                m,n = proj.weight.shape
-                budget += m*math.ceil(n/64)*36  # packed dense W4 + FP32 scale
-                key = (i, 'gate_proj' if name=='up_proj' else name)
-                x = torch.cat(captures[key]).to(device)
-                u,s,vt = svd(proj.weight)
-                scores = losses(args.mode,u.T,s,vt,x,fmt,args.stripv12_lambda)
-                if not torch.isfinite(scores).all():
-                    raise ValueError(f'Nonfinite component loss at layer {i} {name}')
-                file = Path(tmp)/f'{i}_{name}.pt'
-                torch.save((u.T.contiguous(),s,vt.contiguous()),file)
-                specs.append((i,name,file,len(items),len(s)))
-                cost = costs(m,n)
-                items.extend((row,cost) for row in scores.tolist())
-                del u,s,vt,x,scores
-            log_record(logger,'calibration',layer=i)
-        del captures
-        assignment,used = allocate(items,budget)
-        actual = 0
-        with (root/'allocation.csv').open('w') as f, (root/'component_scores.csv').open('w') as g:
-            table, scores = csv.writer(f), csv.writer(g)
-            table.writerow(['layer','projection','component','bits','bytes','loss'])
-            scores.writerow(['layer','projection','component','loss2','loss4','loss8','loss16'])
-            for i,name,file,start,count in specs:
-                bits = assignment[start:start+count]
-                factors = torch.load(file,map_location=device,weights_only=True)
-                module = Projection(*factors,bits).eval()
-                setattr(layers[i].mlp,name,module)
-                actual += tensor_bytes(module)
-                del factors
-                file.unlink()
-                for j,b in enumerate(bits):
-                    loss,cost = items[start+j]
-                    k = BITS.index(b)
-                    table.writerow([i,name,j,b,cost[k],loss[k]])
-                    scores.writerow([i,name,j,*loss])
-    if actual != used or used > budget:
-        raise AssertionError(f'Packed bytes {actual}, planned {used}, budget {budget}')
-    score,(logits,targets) = evaluate(model,official,device)
-    if len(targets)!=len(official.dataset) or not torch.isfinite(logits).all():
-        raise ValueError('Invalid evaluation')
-    result = dict(mode=args.mode,task=args.task_name,model=args.model_name_or_path,
-                  optimization_steps=0,budget_bytes=budget,mlp_bytes=actual,
-                  model_tensor_bytes=tensor_bytes(model),format_tokens=int(fmt.sum()),
-                  calibration_tokens=len(fmt),component_counts={b:assignment.count(b) for b in BITS},**score)
-    with (root/'predictions.jsonl').open('w') as f:
-        for i,(p,t) in enumerate(zip(logits.argmax(-1).tolist(),targets.tolist())):
-            print(json.dumps(dict(id=i,prediction=symbols[p],reference=symbols[t])),file=f)
+                proj=getattr(layer.mlp,name)
+                m,n=proj.weight.shape
+                layer_budget+=m*math.ceil(n/64)*36
+                key=(i,'gate_proj' if name=='up_proj' else name)
+                x=torch.cat(captures[key]).to(device)
+                u,sigma,vt=svd(proj.weight)
+                score=losses(args.mode,u.T,sigma,vt,x,fmt,args.stripv12_lambda)
+                if not torch.isfinite(score).all():raise ValueError('Nonfinite calibration scores')
+                specs.append(dict(layer=i,projection=name,ut=u.T.contiguous().cpu(),sigma=sigma.cpu(),
+                    vt=vt.contiguous().cpu(),bias=None if proj.bias is None else proj.bias.detach().cpu().clone(),
+                    start=len(items),count=len(sigma)))
+                items.extend((row,costs(m,n)) for row in score.tolist())
+                del x,u,sigma,vt,score
+            for spec in specs:
+                start,count=spec.pop('start'),spec.pop('count')
+                spec['start']=len(global_items)
+                spec['count']=count
+                global_items.extend(items[start:start+count])
+                cache.append(spec)
+            log_record(logger,'calibration_layer',layer=i,
+                       calibration_tokens=len(fmt),teacher_unchanged=True)
+            del specs,captures,items
+        all_final=third_assignment([loss for loss,cost in global_items])
+        for spec in cache:
+            start,count=spec.pop('start'),spec.pop('count')
+            selected=all_final[start:start+count]
+            spec['final_assignment']=selected
+            for j,b in enumerate(selected):
+                loss,cost=global_items[start+j]
+                table.writerow([spec['layer'],spec['projection'],j,b,cost[BITS.index(b)],loss[BITS.index(b)]])
+                detail.writerow([spec['layer'],spec['projection'],j,*loss])
+            log_record(logger,'global_allocation',layer=spec['layer'],projection=spec['projection'],
+                       counts={b:selected.count(b) for b in BITS})
+        f.flush();g.flush()
+    del global_items
+    previous=[[16]*len(spec['final_assignment']) for spec in cache]
+    stage_counts=[]
+    for stage in PRECISION_STAGES:
+        aggregate={b:0 for b in BITS};actual=0
+        for j,spec in enumerate(cache):
+            selected=stage_assignment(spec['final_assignment'],stage)
+            if any(new>old for old,new in zip(previous[j],selected)):
+                raise AssertionError('A component precision increased during a downgrade stage')
+            if any((old,new) not in ((16,16),(16,8),(8,8),(8,4),(4,4),(4,2),(2,2))
+                   for old,new in zip(previous[j],selected)):
+                raise AssertionError('An intermediate precision stage was skipped')
+            bias=None if spec['bias'] is None else spec['bias'].to(device)
+            module=Projection(spec['ut'].to(device),spec['sigma'].to(device),spec['vt'].to(device),selected,bias).eval()
+            setattr(layers[spec['layer']].mlp,spec['projection'],module)
+            size=tensor_bytes(module);actual+=size
+            counts={b:selected.count(b) for b in BITS}
+            for b in BITS:aggregate[b]+=counts[b]
+            stage_counts.append(dict(stage_bits=stage,layer=spec['layer'],projection=spec['projection'],
+                int2=counts[2],int4=counts[4],int8=counts[8],bf16=counts[16],projection_bytes=size))
+            previous[j]=selected
+        if stage==4 and (aggregate[2]!=0 or any(aggregate[b]!=total_components//3 for b in (4,8,16))):
+            raise AssertionError('Final BF16/INT8/INT4 counts must be equal thirds, without INT2')
+        current,(logits,targets)=measure()
+        row=dict(step=len(history),stage=f'precision_{stage}',stage_bits=stage,representation='svd',
+            int2=aggregate[2],int4=aggregate[4],int8=aggregate[8],bf16=aggregate[16],
+            accuracy=current['accuracy'],delta_pp=100*(current['accuracy']-history[-1]['accuracy']),
+            delta_from_original_pp=100*(current['accuracy']-baseline['accuracy']),samples=current['samples'],applied_mlp_bytes=actual)
+        history.append(row)
+        write_steps(history,root,args.log_dir,version)
+        with (root/'stage_precision_counts.csv').open('w') as stream:
+            writer=csv.DictWriter(stream,fieldnames=list(stage_counts[0]));writer.writeheader();writer.writerows(stage_counts)
+        with (root/f'predictions_stage_{stage}.jsonl').open('w') as stream:
+            for k,(prediction,target) in enumerate(zip(logits.argmax(-1).tolist(),targets.tolist())):
+                print(json.dumps(dict(id=k,stage_bits=stage,prediction=symbols[prediction],reference=symbols[target])),file=stream)
+        log_record(logger,'precision_stage',**row)
+    result=dict(version='v12-v5_global_thirds',mode=args.mode,task=args.task_name,model=args.model_name_or_path,
+        optimization_steps=0,storage_cap_enabled=False,dense_int4_reference_bytes=budget,mlp_bytes=actual,model_tensor_bytes=tensor_bytes(model),
+        format_tokens=int(fmt.sum()),calibration_tokens=len(fmt),component_counts={b:all_final.count(b) for b in BITS},
+        baseline=baseline,precision_stages=history,precision_policy='max(final_component_bits, stage_bits)',
+        stage_scope='complete_model',**current)
+    # Retain the original final-prediction/metrics filenames for existing tables.
+    (root/'predictions.jsonl').write_text((root/'predictions_stage_4.jsonl').read_text())
     (root/'metrics.json').write_text(json.dumps(result,indent=2)+'\n')
     log_record(logger,'evaluation',**result)
     return result

@@ -1,4 +1,5 @@
 """CPU-only figures for STRIPv12. Run from the project root."""
+from stripv12_paths import task_dir, summary_dir
 import csv
 import json
 import os
@@ -53,21 +54,31 @@ def allocation(root, dest, model, mode, task):
     ax.set_xticks(range(len(data)))
     ax.set_xlabel('Layer index',labelpad=7)
     fig.text(.08,.025,'Each bar shows the share of singular components in one projection. Legend percentages cover all three projections.',fontsize=10,color='#42556A')
-    save(fig,dest/'precision_by_layer.png')
+    save(fig,dest/(mode+'_'+task+'_precision_by_layer.png' if os.environ.get('V12_RUN') else 'precision_by_layer.png'))
 
 
 def refresh(model):
-    methods = ['baselinebf16','baseline8bit','baseline4bit'] + MODES
-    scores = np.full((6,len(TASKS)),np.nan)
+    methods = ['baselinebf16','baseline8bit','baseline4bit','stripv11'] + MODES
+    scores = np.full((7,len(TASKS)),np.nan)
     for i,mode in enumerate(methods):
         for j,task in enumerate(TASKS):
-            root = Path('outputs')/('baselines' if i<3 else 'stripv12')/mode/model/task
+            run = os.environ.get('V12_RUN','oneshot_initial')
+            root = (Path('outputs/baselines')/mode/model/task if i<3 else
+                    task_dir('outputs',model,task,mode,run))
             metrics = root/'metrics.json'
+            if mode=='stripv11':
+                candidates=sorted(Path('outputs/stripv11',model,'backbone',task).glob('*/*/*global_half*/stripv11_metrics.json'))
+                if candidates:
+                    scores[i,j]=100*json.loads(candidates[-1].read_text())['selected']['accuracy']
+                continue
             if metrics.exists():
                 scores[i,j] = 100*json.loads(metrics.read_text())['accuracy']
             if i<3:
                 continue
-            dest = Path('logs/stripv12')/mode/model/task
+            dest = task_dir('logs',model,task,mode,run)
+            if os.environ.get('V12_RUN'):
+                dest=summary_dir(model,os.environ['V12_RUN'])
+                dest.mkdir(parents=True,exist_ok=True)
             source = root/'allocation.csv'
             image = dest/'precision_by_layer.png'
             if source.exists() and (not image.exists() or image.stat().st_mtime<source.stat().st_mtime):
@@ -81,15 +92,15 @@ def refresh(model):
     ax.set_facecolor('#EFF2F6')
     ax.set_xticks(range(8),[s.upper() for s in TASKS])
     ax.xaxis.tick_top()
-    ax.set_yticks(range(6),['Dense BF16','Dense INT8','Dense INT4','V12 Activation','V12 Semantic','V12 Sensitivity'])
+    ax.set_yticks(range(7),['Dense BF16','Dense INT8','Dense INT4','V11 BF16+INT4','V12 Activation','V12 Semantic','V12 Sensitivity'])
     ax.tick_params(length=0,pad=8,labelsize=10)
     ax.spines[:].set_visible(False)
     for (i,j),v in np.ndenumerate(scores):
         ax.text(j,i,'—' if np.isnan(v) else f'{v:.2f}',ha='center',va='center',
                 color='white' if v>=62 else '#142C46',weight='bold')
     ax.axhline(2.5,color='white',linewidth=4)
-    fig.text(.035,.055,'Darker cells indicate higher accuracy. A dash means no completed result is available.',color='#42556A')
-    save(fig,Path('logs/stripv12')/model/'accuracy_comparison.png')
+    fig.text(.035,.055,'V11 uses a larger storage budget. Darker cells indicate higher accuracy. A dash means no completed result is available.',color='#42556A')
+    save(fig,(summary_dir(model,os.environ['V12_RUN'])/'accuracy_comparison.png') if os.environ.get('V12_RUN') else summary_dir(model,'oneshot_initial')/'accuracy_comparison.png')
 
 
 if __name__ == '__main__':

@@ -291,6 +291,7 @@ def parse_args(argv=None):
     stripv9_runtime.add_arguments(parser)
     stripv10_runtime.add_arguments(parser)
     import stripv12_runtime
+    parser.add_argument('--stripv12_run', default=None)
     parser.add_argument('--stripv12_samples', type=int, default=16)
     parser.add_argument('--stripv12_lambda', type=float, default=1.0)
     normal_length = parser.get_default('max_length')

@@ -1,6 +1,6 @@
 """Canonical STRIP paths, including direct Python invocations.
 
-Repository logs always follow logs/<mode>/<model>/<dataset>/<run>.
+Repository logs always follow logs/<mode>/<model>/<dataset>/<mode>/<run>.
 Custom external paths (for example temporary test directories) remain supported.
 """
 import re
@@ -30,23 +30,16 @@ def normalize(args):
     version=getattr(args,'version',None) or 'default'
     old_log=getattr(args,'log_dir',None)
     old_output=getattr(args,'output_dir',None)
-    if old_log is not None:
-        parts=relative(old_log,ROOT/'logs')
-        if parts is not None:
-            if task in parts:
-                suffix=parts[parts.index(task)+1:]
-            else:
-                suffix=parts[-1:] if parts and parts[-1] not in (mode,model) else ()
-            args.log_dir=str(ROOT/'logs'/mode/model/task/Path(*(suffix or (version,))))
-    if old_output is not None:
-        parts=relative(old_output,ROOT/'outputs')
-        if parts is not None:
-            layout=next((i for i,p in enumerate(parts) if p in ('backbone','generation')),None)
-            if layout is not None:
-                suffix=parts[layout:]
-            else:
-                suffix=('backbone',task,version)
-            args.output_dir=str(ROOT/'outputs'/mode/model/Path(*suffix))
+    run = version
+    for value,root in [(old_output,'outputs'),(old_log,'logs')]:
+        if value:
+            parts=relative(value,ROOT/root)
+            if parts and len(parts)>1 and parts[-1] not in ('statistics',model,task,mode,'lora'):
+                run=parts[-1]
+                break
+    for key,value,root in [('log_dir',old_log,'logs'),('output_dir',old_output,'outputs')]:
+        if value is None or relative(value,ROOT/root) is not None:
+            setattr(args,key,str(ROOT/root/mode/model/task/mode/run))
     if getattr(args,'statistics_dir',None) in (old_output,'outputs/statistics'):
         args.statistics_dir=args.output_dir
     return args
