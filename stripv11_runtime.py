@@ -20,6 +20,8 @@ def add_arguments(parser):
     g.add_argument('--stripv11_guide_samples',type=int,default=16)
     g.add_argument('--stripv11_search_samples',type=int,default=512)
     g.add_argument('--stripv11_verify_samples',type=int,default=128)
+    g.add_argument('--stripv11_final_eval_only',action='store_true')
+    g.add_argument('--stripv11_round_global_budget',action='store_true')
     g.add_argument('--stripv11_global_int4_fraction',type=float,default=.5)
     g.add_argument('--stripv11_min_int4_channels',type=int,default=64)
     g.add_argument('--stripv11_format_categories',nargs='+',choices=('newline','colon','stopwords'),default=['newline','colon','stopwords'])
@@ -145,6 +147,8 @@ def save_progress(points,rounds,args):
     root=Path(args.output_dir);root.mkdir(parents=True,exist_ok=True)
     write_json(root/'curve_points.json',points);write_json(root/'round_details.json',rounds)
     write_csv(root/'curve_points.csv',points)
+    if getattr(args,'stripv11_final_eval_only',False):
+        return
     mix=[]
     for row in rounds:
         mix.append(dict(round=row['round'],layer=row['layer'],q_proj_count=0,k_proj_count=0,v_proj_count=0,o_proj_count=0,
@@ -252,7 +256,8 @@ def run(model,guide_loader,eval_loader,args,logger,*,search_loader,verify_loader
         if score['samples']!=len(loader.dataset):raise ValueError('Incomplete evaluation')
         log_record(logger,'evaluation',phase=phase,**metadata,**score)
         return score,predictions
-    intact,final_predictions=measure(eval_loader,'baseline',processed_layers=0)
+    final_only=getattr(args,'stripv11_final_eval_only',False)
+    intact,final_predictions=({},None) if final_only else measure(eval_loader,'baseline',processed_layers=0)
     search_base,search_ref=measure(search_loader,'search_baseline')
     verify_base,verify_ref=measure(verify_loader,'verification_baseline')
     teacher_bytes=tensor_bytes(model)
@@ -280,7 +285,8 @@ def run(model,guide_loader,eval_loader,args,logger,*,search_loader,verify_loader
         log_record(logger,'hyperparameters',phase='global_int4_allocation_calibration',**row)
         del u,d,prior_records,prior_info,prior_neurons
     allocation,budget=allocate([row['original_width'] for row in plan_rows],[row['priority'] for row in plan_rows],
-        args.stripv11_global_int4_fraction,args.stripv11_min_int4_channels,args.stripv11_group_size)
+        args.stripv11_global_int4_fraction,args.stripv11_min_int4_channels,args.stripv11_group_size,
+        round_target=args.stripv11_round_global_budget)
     for row,k in zip(plan_rows,allocation):
         row.update(int4_width=k,bf16_width=row['original_width']-k,int4_fraction=k/row['original_width'])
     write_json(Path(args.output_dir)/'global_int4_allocation.json',dict(**budget,layers=plan_rows,
@@ -288,7 +294,7 @@ def run(model,guide_loader,eval_loader,args,logger,*,search_loader,verify_loader
         priority_definition='sum(SVD format association * format neuron magnitude) / sum(format + overall neuron magnitude)',
         acceptance_cannot_change_planned_widths=False,plan_stage="initial"))
     write_csv(Path(args.output_dir)/'global_int4_allocation.csv',plan_rows)
-    plot_allocation(plan_rows,budget,args)
+    if not final_only:plot_allocation(plan_rows,budget,args)
     points[0].update(applied_int4_channels=0,planned_global_int4_channels=budget['target_int4_channels'],
                      total_mlp_channels=budget['total_channels'],global_budget_fully_applied=False)
     save_progress(points,rounds,args)
@@ -407,7 +413,9 @@ def run(model,guide_loader,eval_loader,args,logger,*,search_loader,verify_loader
         except BaseException:
             setattr(parent,child,original);raise
         attention_check()
-        final,final_predictions=measure(eval_loader,'pruning' if number==len(mlps) else 'round_evaluation',round=number,layer=layer)
+        final={}
+        if not final_only or number==len(mlps):
+            final,final_predictions=measure(eval_loader,'pruning' if number==len(mlps) else 'round_evaluation',round=number,layer=layer)
         applied_int4+=selected['int4_width']
         points.append(dict(round=number,processed_layers=number,processed_matrices=3*number,
                            applied_int4_channels=applied_int4,planned_global_int4_channels=budget['target_int4_channels'],

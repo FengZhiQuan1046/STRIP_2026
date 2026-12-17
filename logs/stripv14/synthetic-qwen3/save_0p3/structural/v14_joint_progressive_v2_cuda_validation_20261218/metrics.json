@@ -1,0 +1,239 @@
+{
+  "version": "stripv14",
+  "model": "synthetic-qwen3",
+  "run": "v14_joint_progressive_v2_cuda_validation_20261218",
+  "method": "structural",
+  "budget": {
+    "version": "stripv14",
+    "algorithm": "joint_progressive_block_reconstruction_v2",
+    "settings": {
+      "savings": 0.3,
+      "tolerance": 0.005,
+      "min_head_dim": 4,
+      "head_alignment": 4,
+      "min_deu_rank": 2,
+      "couple_score_value": false,
+      "joint_progressive": true,
+      "width_alignment": 8,
+      "min_mlp_fraction": 0.25,
+      "max_positions": 16,
+      "probe_examples": 16,
+      "refresh_calibration": false,
+      "refit_down": true,
+      "ridge": 0.0001,
+      "temperature": true,
+      "block_error_threshold": 0.05,
+      "strict_bf16": true,
+      "coupled_refinement": true,
+      "require_fused": false
+    },
+    "before": {
+      "total_bytes": 262928,
+      "attention_bytes": 49280,
+      "mlp_bytes": 196608,
+      "fixed_bytes": 17040
+    },
+    "after_attention": {
+      "total_bytes": 263184,
+      "attention_bytes": 49536,
+      "mlp_bytes": 196608,
+      "fixed_bytes": 17040
+    },
+    "after": {
+      "total_bytes": 183696,
+      "attention_bytes": 49536,
+      "mlp_bytes": 117120,
+      "fixed_bytes": 17040
+    },
+    "requested_savings": 0.3,
+    "actual_savings": 0.30134485486521023,
+    "target_bytes": 184049,
+    "budget_met": true,
+    "source_deus": {
+      "original": 384,
+      "removed": 0,
+      "actual_fraction": 0.0,
+      "by_projection": {
+        "q": {
+          "original": 128,
+          "removed": 0
+        },
+        "k": {
+          "original": 64,
+          "removed": 0
+        },
+        "v": {
+          "original": 64,
+          "removed": 0
+        },
+        "o": {
+          "original": 128,
+          "removed": 0
+        }
+      },
+      "definition": "Removed executable per-head dimensions; no extra source-SVD truncation quota"
+    },
+    "layers": [
+      {
+        "layer": 0,
+        "original_head_dim": 16,
+        "score_dim": 16,
+        "value_dim": 16,
+        "original_q_heads": 4,
+        "original_kv_heads": 2,
+        "temperature_gain": 1.0,
+        "value_projection_relative_squared_errors": [
+          0.0,
+          0.0
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 64,
+            "removed": 0
+          },
+          "k": {
+            "original": 32,
+            "removed": 0
+          },
+          "v": {
+            "original": 32,
+            "removed": 0
+          },
+          "o": {
+            "original": 64,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 256,
+        "mlp_width": 169,
+        "mlp_refit": false,
+        "attention_output_refit": true,
+        "progressive": true,
+        "allocation_saved_bytes": 33280,
+        "allocation_requested_bytes": 33143,
+        "block_probe_relative_squared_error": 0.005775583442300558,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 16,
+        "best_unrefitted_block_error": 0.0057784803211688995,
+        "validation_probe_examples": 1,
+        "post_mlp_initial_attention_error": 0.005775583442300558,
+        "post_mlp_refined": true
+      },
+      {
+        "layer": 1,
+        "original_head_dim": 16,
+        "score_dim": 16,
+        "value_dim": 16,
+        "original_q_heads": 4,
+        "original_kv_heads": 2,
+        "temperature_gain": 1.0,
+        "value_projection_relative_squared_errors": [
+          0.0,
+          0.0
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 64,
+            "removed": 0
+          },
+          "k": {
+            "original": 32,
+            "removed": 0
+          },
+          "v": {
+            "original": 32,
+            "removed": 0
+          },
+          "o": {
+            "original": 64,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 256,
+        "mlp_width": 136,
+        "mlp_refit": false,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 45952,
+        "allocation_requested_bytes": 45599,
+        "block_probe_relative_squared_error": 0.005521971266716719,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 16,
+        "best_unrefitted_block_error": 0.005521971266716719,
+        "validation_probe_examples": 1,
+        "post_mlp_initial_attention_error": 0.005521971266716719,
+        "post_mlp_refined": true
+      }
+    ],
+    "mlp_plan": {
+      "removed_channels": [
+        87,
+        120
+      ]
+    },
+    "source_scoring": "Joint block-output reconstruction at matched bytes; independent QK/VO and MLP",
+    "quality_accepted": true,
+    "quality_scope": "Separate fit/selection guide probes where available; official datasets never select candidates",
+    "compression_seconds": 0.16576141864061356,
+    "membership_artifact": "npz_artifacts/stripv14/synthetic-qwen3/save_0p3/structural/v14_joint_progressive_v2_cuda_validation_20261218/memberships.npz"
+  },
+  "quality_accepted": false,
+  "quality_verified": false,
+  "heldout_quality": null,
+  "synthetic_smoke": true,
+  "datasets": {},
+  "forward_profile": {
+    "measurements": [
+      {
+        "kind": "prefill",
+        "batch": 1,
+        "sequence_length": 16,
+        "model_tensor_bytes": 183696,
+        "median_forward_ms": 1.0988479852676392,
+        "min_forward_ms": 1.0680320262908936,
+        "max_forward_ms": 1.1296639442443848,
+        "repeat_ms": [
+          1.1296639442443848,
+          1.0680320262908936
+        ],
+        "peak_cuda_allocated_bytes": 34037760,
+        "timing": "CUDA events",
+        "warmup": 1,
+        "repeats": 2
+      },
+      {
+        "kind": "decode",
+        "batch": 1,
+        "context_length": 8,
+        "model_tensor_bytes": 183696,
+        "median_forward_ms": 1.0286719799041748,
+        "min_forward_ms": 1.0228480100631714,
+        "max_forward_ms": 1.0344959497451782,
+        "repeat_ms": [
+          1.0344959497451782,
+          1.0228480100631714
+        ],
+        "peak_cuda_allocated_bytes": 34024960,
+        "timing": "CUDA events",
+        "warmup": 1,
+        "repeats": 2
+      }
+    ],
+    "conditions": "Repeated guide tokens; final-token LM head; no full-test score; shared GPU possible"
+  },
+  "attention_backends": {
+    "0": {
+      "flash": 12
+    },
+    "1": {
+      "flash": 8
+    }
+  },
+  "evaluation_complete": true
+}

@@ -1,0 +1,15 @@
+layer,projection,int4_weight_count,total_weight_count,int4_rows,total_rows,partition
+0,mlp.gate_proj,10560,16384,165,256,intermediate channels (rows)
+0,mlp.up_proj,10560,16384,165,256,intermediate channels (rows)
+0,mlp.down_proj,10560,16384,,64,intermediate channels (Down columns)
+0,self_attn.q_proj,0,4096,0,64,BF16 structural projection
+0,self_attn.k_proj,0,2048,0,32,BF16 structural projection
+0,self_attn.v_proj,0,2048,0,32,BF16 structural projection
+0,self_attn.o_proj,0,4096,0,64,BF16 structural projection
+1,mlp.gate_proj,14336,16384,224,256,intermediate channels (rows)
+1,mlp.up_proj,14336,16384,224,256,intermediate channels (rows)
+1,mlp.down_proj,14336,16384,,64,intermediate channels (Down columns)
+1,self_attn.q_proj,0,4096,0,64,BF16 structural projection
+1,self_attn.k_proj,0,2048,0,32,BF16 structural projection
+1,self_attn.v_proj,0,2048,0,32,BF16 structural projection
+1,self_attn.o_proj,0,4096,0,64,BF16 structural projection

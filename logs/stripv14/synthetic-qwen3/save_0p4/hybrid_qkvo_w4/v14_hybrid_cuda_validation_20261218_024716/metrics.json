@@ -1,0 +1,407 @@
+{
+  "version": "stripv14",
+  "model": "synthetic-qwen3",
+  "run": "v14_hybrid_cuda_validation_20261218_024716",
+  "method": "hybrid_qkvo_w4",
+  "budget": {
+    "version": "stripv14",
+    "algorithm": "hybrid_qkvo_prune_mlp_w4_v1",
+    "settings": {
+      "savings": 0.4,
+      "tolerance": 0.005,
+      "min_head_dim": 4,
+      "head_alignment": 4,
+      "min_deu_rank": 2,
+      "couple_score_value": false,
+      "joint_progressive": true,
+      "mixed_precision": false,
+      "hybrid_precision": true,
+      "quant_group_size": 64,
+      "quant_fused": true,
+      "width_alignment": 8,
+      "min_mlp_fraction": 0.25,
+      "max_positions": 16,
+      "probe_examples": 16,
+      "refresh_calibration": false,
+      "refit_down": true,
+      "ridge": 0.0001,
+      "temperature": true,
+      "block_error_threshold": 0.05,
+      "strict_bf16": true,
+      "coupled_refinement": true,
+      "require_fused": false
+    },
+    "before": {
+      "total_bytes": 262928,
+      "attention_bytes": 49280,
+      "mlp_bytes": 196608,
+      "fixed_bytes": 17040
+    },
+    "after": {
+      "total_bytes": 157688,
+      "attention_bytes": 49280,
+      "mlp_bytes": 91368,
+      "fixed_bytes": 17040
+    },
+    "after_attention": {
+      "total_bytes": 262928,
+      "attention_bytes": 49280,
+      "mlp_bytes": 196608,
+      "fixed_bytes": 17040
+    },
+    "requested_savings": 0.4,
+    "actual_savings": 0.4002616685936834,
+    "target_bytes": 157756,
+    "budget_met": true,
+    "layers": [
+      {
+        "layer": 0,
+        "original_head_dim": 16,
+        "score_dim": 16,
+        "value_dim": 16,
+        "original_q_heads": 4,
+        "original_kv_heads": 2,
+        "mlp_int4_channels": 165,
+        "pilot_error": 0.000560883228899911,
+        "saved_bytes": 44568,
+        "progressive": true,
+        "mlp_original_width": 256,
+        "mlp_width": 256,
+        "mlp_int4_fraction": 0.64453125,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 10560,
+            "total_weight_count": 16384,
+            "int4_rows": 165,
+            "total_rows": 256,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 10560,
+            "total_weight_count": 16384,
+            "int4_rows": 165,
+            "total_rows": 256,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 10560,
+            "total_weight_count": 16384,
+            "int4_rows": null,
+            "total_rows": 64,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 4096,
+            "int4_rows": 0,
+            "total_rows": 64,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2048,
+            "int4_rows": 0,
+            "total_rows": 32,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2048,
+            "int4_rows": 0,
+            "total_rows": 32,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 4096,
+            "int4_rows": 0,
+            "total_rows": 64,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 0,
+        "mlp_saved_bytes": 44568,
+        "block_probe_relative_squared_error": 0.0005499476101249456,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 6,
+        "skipped_backends": [
+          {
+            "score_dim": 16,
+            "value_dim": 12,
+            "reason": "No fused SDPA backend for V14 shape/mask; change dimensions or allow reference attention"
+          },
+          {
+            "score_dim": 16,
+            "value_dim": 4,
+            "reason": "No fused SDPA backend for V14 shape/mask; change dimensions or allow reference attention"
+          },
+          {
+            "score_dim": 12,
+            "value_dim": 16,
+            "reason": "No fused SDPA backend for V14 shape/mask; change dimensions or allow reference attention"
+          },
+          {
+            "score_dim": 12,
+            "value_dim": 8,
+            "reason": "No fused SDPA backend for V14 shape/mask; change dimensions or allow reference attention"
+          },
+          {
+            "score_dim": 12,
+            "value_dim": 4,
+            "reason": "No fused SDPA backend for V14 shape/mask; change dimensions or allow reference attention"
+          },
+          {
+            "score_dim": 8,
+            "value_dim": 12,
+            "reason": "No fused SDPA backend for V14 shape/mask; change dimensions or allow reference attention"
+          },
+          {
+            "score_dim": 8,
+            "value_dim": 4,
+            "reason": "No fused SDPA backend for V14 shape/mask; change dimensions or allow reference attention"
+          },
+          {
+            "score_dim": 4,
+            "value_dim": 16,
+            "reason": "No fused SDPA backend for V14 shape/mask; change dimensions or allow reference attention"
+          },
+          {
+            "score_dim": 4,
+            "value_dim": 12,
+            "reason": "No fused SDPA backend for V14 shape/mask; change dimensions or allow reference attention"
+          },
+          {
+            "score_dim": 4,
+            "value_dim": 8,
+            "reason": "No fused SDPA backend for V14 shape/mask; change dimensions or allow reference attention"
+          }
+        ],
+        "validation_probe_examples": 1
+      },
+      {
+        "layer": 1,
+        "original_head_dim": 16,
+        "score_dim": 16,
+        "value_dim": 16,
+        "original_q_heads": 4,
+        "original_kv_heads": 2,
+        "mlp_int4_channels": 224,
+        "pilot_error": 0.000529001874383539,
+        "saved_bytes": 60672,
+        "progressive": true,
+        "mlp_original_width": 256,
+        "mlp_width": 256,
+        "mlp_int4_fraction": 0.875,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 14336,
+            "total_weight_count": 16384,
+            "int4_rows": 224,
+            "total_rows": 256,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 14336,
+            "total_weight_count": 16384,
+            "int4_rows": 224,
+            "total_rows": 256,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 14336,
+            "total_weight_count": 16384,
+            "int4_rows": null,
+            "total_rows": 64,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 4096,
+            "int4_rows": 0,
+            "total_rows": 64,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2048,
+            "int4_rows": 0,
+            "total_rows": 32,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2048,
+            "int4_rows": 0,
+            "total_rows": 32,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 4096,
+            "int4_rows": 0,
+            "total_rows": 64,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 0,
+        "mlp_saved_bytes": 60672,
+        "block_probe_relative_squared_error": 0.0004917887272313237,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 6,
+        "skipped_backends": [
+          {
+            "score_dim": 16,
+            "value_dim": 12,
+            "reason": "No fused SDPA backend for V14 shape/mask; change dimensions or allow reference attention"
+          },
+          {
+            "score_dim": 16,
+            "value_dim": 4,
+            "reason": "No fused SDPA backend for V14 shape/mask; change dimensions or allow reference attention"
+          },
+          {
+            "score_dim": 12,
+            "value_dim": 16,
+            "reason": "No fused SDPA backend for V14 shape/mask; change dimensions or allow reference attention"
+          },
+          {
+            "score_dim": 12,
+            "value_dim": 8,
+            "reason": "No fused SDPA backend for V14 shape/mask; change dimensions or allow reference attention"
+          },
+          {
+            "score_dim": 12,
+            "value_dim": 4,
+            "reason": "No fused SDPA backend for V14 shape/mask; change dimensions or allow reference attention"
+          },
+          {
+            "score_dim": 8,
+            "value_dim": 12,
+            "reason": "No fused SDPA backend for V14 shape/mask; change dimensions or allow reference attention"
+          },
+          {
+            "score_dim": 8,
+            "value_dim": 4,
+            "reason": "No fused SDPA backend for V14 shape/mask; change dimensions or allow reference attention"
+          },
+          {
+            "score_dim": 4,
+            "value_dim": 16,
+            "reason": "No fused SDPA backend for V14 shape/mask; change dimensions or allow reference attention"
+          },
+          {
+            "score_dim": 4,
+            "value_dim": 12,
+            "reason": "No fused SDPA backend for V14 shape/mask; change dimensions or allow reference attention"
+          },
+          {
+            "score_dim": 4,
+            "value_dim": 8,
+            "reason": "No fused SDPA backend for V14 shape/mask; change dimensions or allow reference attention"
+          }
+        ],
+        "validation_probe_examples": 1
+      }
+    ],
+    "source_deus": {
+      "original": 384,
+      "removed": 0,
+      "by_projection": {
+        "q": {
+          "original": 128,
+          "removed": 0
+        },
+        "k": {
+          "original": 64,
+          "removed": 0
+        },
+        "v": {
+          "original": 64,
+          "removed": 0
+        },
+        "o": {
+          "original": 128,
+          "removed": 0
+        }
+      },
+      "definition": "Executable removed dimensions"
+    },
+    "mlp_plan": {
+      "removed_channels": [
+        0,
+        0
+      ]
+    },
+    "quality_accepted": true,
+    "mlp_dimensions_preserved": true,
+    "quality_scope": "Training-only pilot/selection; official GISP evaluation unchanged",
+    "compression_seconds": 1.7577167507261038,
+    "membership_artifact": "npz_artifacts/stripv14/synthetic-qwen3/save_0p4/hybrid_qkvo_w4/v14_hybrid_cuda_validation_20261218_024716/memberships.npz"
+  },
+  "quality_accepted": false,
+  "quality_verified": false,
+  "heldout_quality": null,
+  "synthetic_smoke": true,
+  "datasets": {},
+  "forward_profile": {
+    "measurements": [
+      {
+        "kind": "prefill",
+        "batch": 1,
+        "sequence_length": 16,
+        "model_tensor_bytes": 157688,
+        "median_forward_ms": 1.3534879684448242,
+        "min_forward_ms": 1.305567979812622,
+        "max_forward_ms": 1.4014079570770264,
+        "repeat_ms": [
+          1.4014079570770264,
+          1.305567979812622
+        ],
+        "peak_cuda_allocated_bytes": 34028032,
+        "timing": "CUDA events",
+        "warmup": 1,
+        "repeats": 2
+      },
+      {
+        "kind": "decode",
+        "batch": 1,
+        "context_length": 8,
+        "model_tensor_bytes": 157688,
+        "median_forward_ms": 1.5548959970474243,
+        "min_forward_ms": 1.2774399518966675,
+        "max_forward_ms": 1.8323520421981812,
+        "repeat_ms": [
+          1.8323520421981812,
+          1.2774399518966675
+        ],
+        "peak_cuda_allocated_bytes": 33998848,
+        "timing": "CUDA events",
+        "warmup": 1,
+        "repeats": 2
+      }
+    ],
+    "conditions": "Repeated guide tokens; final-token LM head; no full-test score; shared GPU possible"
+  },
+  "attention_backends": {},
+  "evaluation_complete": true
+}

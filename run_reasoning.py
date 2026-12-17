@@ -375,6 +375,13 @@ def get_experts_count(model, adapter_name="default") -> torch.Tensor:
         return count
 
 def main(argv=None, *, after_training=None):
+    import sys
+    requested = list(sys.argv[1:] if argv is None else argv)
+    if '--mode=stripv14' in requested or any(
+            item == '--mode' and i + 1 < len(requested) and requested[i + 1] == 'stripv14'
+            for i, item in enumerate(requested)):
+        from run_stripv14 import main as run_v14
+        return run_v14(requested)
     args = parse_args(argv)
     set_seed(args.seed)
     import stripv12_runtime

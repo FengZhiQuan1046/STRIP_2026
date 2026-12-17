@@ -1,0 +1,32 @@
+{
+  "version": "v13_attention_latency",
+  "run": "v13_attention25_mlp50_groupdot_20261217_225530",
+  "model": "Qwen/Qwen3-4B",
+  "ratio": 0.5,
+  "attention_fraction": 0.25,
+  "rank": 32,
+  "warmup": 3,
+  "repeats": 9,
+  "mlp": {
+    "total_channels": 350208,
+    "target_int4_channels": 175104,
+    "assigned_int4_channels": 175104,
+    "assigned_bf16_channels": 175104,
+    "requested_fraction": 0.5,
+    "actual_fraction": 0.5,
+    "allocation_unit": 64,
+    "uniform_fallback": false,
+    "target_rounding": "nearest_channel",
+    "calibration": "V11 scoring with seeded randomized rank-32 SVD; original-model guide pass",
+    "candidate_search": false,
+    "quantization_clip": 1.0,
+    "pilot": true,
+    "distinction": "New pilot representation; not a reconstruction of the historical full-SVD V13 run"
+  },
+  "timing": "CUDA events after warmup; GPU0 experiment workers paused; compilation excluded",
+  "workload": "causal LM prefill, use_cache=False, logits_to_keep=1; not a GISP full-test latency",
+  "same_weights_between_backends": true,
+  "input_activation_dtype": "BF16",
+  "integer_activation_quantization": false,
+  "backend_numerics": "Post-dot scaling skips BF16 weight-rounding before dot; not bitwise equivalent to tile_dequant"
+}

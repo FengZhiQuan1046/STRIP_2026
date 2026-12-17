@@ -1,0 +1,226 @@
+{
+  "version": "stripv14",
+  "model": "synthetic-qwen3",
+  "run": "implementation_cuda_smoke",
+  "method": "structural",
+  "budget": {
+    "version": "stripv14",
+    "settings": {
+      "savings": 0.4,
+      "tolerance": 0.005,
+      "min_head_dim": 4,
+      "head_alignment": 4,
+      "min_deu_rank": 2,
+      "couple_score_value": true,
+      "width_alignment": 8,
+      "min_mlp_fraction": 0.25,
+      "max_positions": 16,
+      "refresh_calibration": false,
+      "refit_down": true,
+      "ridge": 0.0001,
+      "temperature": true,
+      "block_error_threshold": 0.05,
+      "strict_bf16": true,
+      "coupled_refinement": true,
+      "require_fused": true
+    },
+    "before": {
+      "total_bytes": 262928,
+      "attention_bytes": 49280,
+      "mlp_bytes": 196608,
+      "fixed_bytes": 17040
+    },
+    "after_attention": {
+      "total_bytes": 250800,
+      "attention_bytes": 37152,
+      "mlp_bytes": 196608,
+      "fixed_bytes": 17040
+    },
+    "after": {
+      "total_bytes": 157488,
+      "attention_bytes": 37152,
+      "mlp_bytes": 103296,
+      "fixed_bytes": 17040
+    },
+    "requested_savings": 0.4,
+    "actual_savings": 0.4010223331102051,
+    "target_bytes": 157756,
+    "budget_met": true,
+    "source_deus": {
+      "original": 384,
+      "requested_removed": 153.60000000000002,
+      "removed": 154,
+      "actual_fraction": 0.4010416666666667,
+      "rounding_error_components": 0.39999999999997726,
+      "by_projection": {
+        "q": {
+          "original": 128,
+          "removed": 52
+        },
+        "k": {
+          "original": 64,
+          "removed": 23
+        },
+        "v": {
+          "original": 64,
+          "removed": 23
+        },
+        "o": {
+          "original": 128,
+          "removed": 56
+        }
+      }
+    },
+    "layers": [
+      {
+        "layer": 0,
+        "original_head_dim": 16,
+        "score_dim": 12,
+        "value_dim": 12,
+        "original_q_heads": 4,
+        "original_kv_heads": 2,
+        "temperature_gain": 0.9358640313148499,
+        "value_projection_relative_squared_errors": [
+          2.2527750064699203e-12,
+          7.922397004915538e-13
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 64,
+            "removed": 26
+          },
+          "k": {
+            "original": 32,
+            "removed": 14
+          },
+          "v": {
+            "original": 32,
+            "removed": 13
+          },
+          "o": {
+            "original": 64,
+            "removed": 34
+          }
+        },
+        "block_probe_relative_squared_error": 0.14636775851249695,
+        "local_quality_accepted": false,
+        "mlp_original_width": 256,
+        "mlp_width": 141,
+        "mlp_refit": false,
+        "mlp_block_probe_relative_squared_error": 0.01249406673014164,
+        "mlp_local_quality_accepted": true,
+        "post_mlp_refined": true
+      },
+      {
+        "layer": 1,
+        "original_head_dim": 16,
+        "score_dim": 12,
+        "value_dim": 12,
+        "original_q_heads": 4,
+        "original_kv_heads": 2,
+        "temperature_gain": 0.7943779230117798,
+        "value_projection_relative_squared_errors": [
+          2.3908234333264167e-12,
+          1.4486261582652427e-12
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 64,
+            "removed": 26
+          },
+          "k": {
+            "original": 32,
+            "removed": 9
+          },
+          "v": {
+            "original": 32,
+            "removed": 10
+          },
+          "o": {
+            "original": 64,
+            "removed": 22
+          }
+        },
+        "block_probe_relative_squared_error": 0.11227139085531235,
+        "local_quality_accepted": false,
+        "mlp_original_width": 256,
+        "mlp_width": 128,
+        "mlp_refit": false,
+        "mlp_block_probe_relative_squared_error": 0.00811863224953413,
+        "mlp_local_quality_accepted": true,
+        "post_mlp_refined": true
+      }
+    ],
+    "mlp_plan": {
+      "requested_saved_bytes": 93044,
+      "planned_saved_bytes": 93312,
+      "removed_channels": [
+        115,
+        128
+      ],
+      "channel_bytes": [
+        384,
+        384
+      ]
+    },
+    "source_scoring": "head-local activation-weighted SVD energy, O-weighted V; normalized per head projection",
+    "quality_accepted": false,
+    "quality_scope": "guide block probes only; held-out task verification recorded separately",
+    "compression_seconds": 12.646026538684964,
+    "membership_artifact": "npz_artifacts/stripv14/synthetic-qwen3/save_0p4/structural/implementation_cuda_smoke/memberships.npz"
+  },
+  "quality_accepted": false,
+  "quality_verified": false,
+  "heldout_quality": null,
+  "synthetic_smoke": true,
+  "datasets": {},
+  "forward_profile": {
+    "measurements": [
+      {
+        "kind": "prefill",
+        "batch": 1,
+        "sequence_length": 16,
+        "model_tensor_bytes": 157488,
+        "median_forward_ms": 6.971904039382935,
+        "min_forward_ms": 6.961664199829102,
+        "max_forward_ms": 6.982143878936768,
+        "repeat_ms": [
+          6.961664199829102,
+          6.982143878936768
+        ],
+        "peak_cuda_allocated_bytes": 34009088,
+        "timing": "CUDA events",
+        "warmup": 1,
+        "repeats": 2
+      },
+      {
+        "kind": "decode",
+        "batch": 1,
+        "context_length": 8,
+        "model_tensor_bytes": 157488,
+        "median_forward_ms": 0.2093919962644577,
+        "min_forward_ms": 0.20444799959659576,
+        "max_forward_ms": 0.21433599293231964,
+        "repeat_ms": [
+          0.21433599293231964,
+          0.20444799959659576
+        ],
+        "peak_cuda_allocated_bytes": 33998848,
+        "timing": "CUDA events",
+        "warmup": 1,
+        "repeats": 2
+      }
+    ],
+    "conditions": "Repeated guide tokens; final-token LM head; no full-test score; shared GPU possible"
+  },
+  "attention_backends": {
+    "0": {
+      "flash": 15
+    },
+    "1": {
+      "flash": 15
+    }
+  }
+}

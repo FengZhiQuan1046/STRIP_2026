@@ -1,0 +1,1381 @@
+{
+  "config": {
+    "version": "v13_attention_latency",
+    "run": "v13_attention25_mlp50_groupdot_20261217_225530",
+    "model": "Qwen/Qwen3-4B",
+    "ratio": 0.5,
+    "attention_fraction": 0.25,
+    "rank": 32,
+    "warmup": 3,
+    "repeats": 9,
+    "mlp": {
+      "total_channels": 350208,
+      "target_int4_channels": 175104,
+      "assigned_int4_channels": 175104,
+      "assigned_bf16_channels": 175104,
+      "requested_fraction": 0.5,
+      "actual_fraction": 0.5,
+      "allocation_unit": 64,
+      "uniform_fallback": false,
+      "target_rounding": "nearest_channel",
+      "calibration": "V11 scoring with seeded randomized rank-32 SVD; original-model guide pass",
+      "candidate_search": false,
+      "quantization_clip": 1.0,
+      "pilot": true,
+      "distinction": "New pilot representation; not a reconstruction of the historical full-SVD V13 run"
+    },
+    "timing": "CUDA events after warmup; GPU0 experiment workers paused; compilation excluded",
+    "workload": "causal LM prefill, use_cache=False, logits_to_keep=1; not a GISP full-test latency",
+    "same_weights_between_backends": true,
+    "input_activation_dtype": "BF16",
+    "integer_activation_quantization": false,
+    "backend_numerics": "Post-dot scaling skips BF16 weight-rounding before dot; not bitwise equivalent to tile_dequant"
+  },
+  "attention_pruning": {
+    "version": "v13_attention",
+    "requested_fraction": 0.25,
+    "total_original_kv_groups": 288,
+    "removed_kv_groups": 72,
+    "actual_fraction": 0.25,
+    "max_layer_fraction": 0.5,
+    "scoring": "block output error after current compressed MLP + outside-MLP-format-subspace error",
+    "guide_only": true,
+    "global_adaptive_allocation": true,
+    "all_channels_physically_removed": true,
+    "selection": "single-pass independent-group scoring; joint per-layer error recorded, not constrained",
+    "layers": [
+      {
+        "layer": 0,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 8,
+        "original_q_heads": 32,
+        "remaining_q_heads": 32,
+        "removed_groups": [],
+        "basis_rank": 5,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 0.0
+      },
+      {
+        "layer": 1,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 8,
+        "original_q_heads": 32,
+        "remaining_q_heads": 32,
+        "removed_groups": [],
+        "basis_rank": 1,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 0.0
+      },
+      {
+        "layer": 2,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 8,
+        "original_q_heads": 32,
+        "remaining_q_heads": 32,
+        "removed_groups": [],
+        "basis_rank": 1,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 0.0
+      },
+      {
+        "layer": 3,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 8,
+        "original_q_heads": 32,
+        "remaining_q_heads": 32,
+        "removed_groups": [],
+        "basis_rank": 8,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 0.0
+      },
+      {
+        "layer": 4,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 8,
+        "original_q_heads": 32,
+        "remaining_q_heads": 32,
+        "removed_groups": [],
+        "basis_rank": 6,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 0.0
+      },
+      {
+        "layer": 5,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 8,
+        "original_q_heads": 32,
+        "remaining_q_heads": 32,
+        "removed_groups": [],
+        "basis_rank": 9,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 0.0
+      },
+      {
+        "layer": 6,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 8,
+        "original_q_heads": 32,
+        "remaining_q_heads": 32,
+        "removed_groups": [],
+        "basis_rank": 3,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 0.0
+      },
+      {
+        "layer": 7,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 4,
+        "original_q_heads": 32,
+        "remaining_q_heads": 16,
+        "head_dim": 128,
+        "removed_groups": [
+          1,
+          2,
+          3,
+          5
+        ],
+        "q_shape": [
+          2048,
+          2560
+        ],
+        "kv_shape": [
+          512,
+          2560
+        ],
+        "o_shape": [
+          2560,
+          2048
+        ],
+        "basis_rank": 5,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 2.594730858618277e-06
+      },
+      {
+        "layer": 8,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 4,
+        "original_q_heads": 32,
+        "remaining_q_heads": 16,
+        "head_dim": 128,
+        "removed_groups": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "q_shape": [
+          2048,
+          2560
+        ],
+        "kv_shape": [
+          512,
+          2560
+        ],
+        "o_shape": [
+          2560,
+          2048
+        ],
+        "basis_rank": 6,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 4.7683461161796e-06
+      },
+      {
+        "layer": 9,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 4,
+        "original_q_heads": 32,
+        "remaining_q_heads": 16,
+        "head_dim": 128,
+        "removed_groups": [
+          2,
+          4,
+          6,
+          7
+        ],
+        "q_shape": [
+          2048,
+          2560
+        ],
+        "kv_shape": [
+          512,
+          2560
+        ],
+        "o_shape": [
+          2560,
+          2048
+        ],
+        "basis_rank": 11,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 1.241282234332175e-06
+      },
+      {
+        "layer": 10,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 4,
+        "original_q_heads": 32,
+        "remaining_q_heads": 16,
+        "head_dim": 128,
+        "removed_groups": [
+          2,
+          3,
+          4,
+          6
+        ],
+        "q_shape": [
+          2048,
+          2560
+        ],
+        "kv_shape": [
+          512,
+          2560
+        ],
+        "o_shape": [
+          2560,
+          2048
+        ],
+        "basis_rank": 10,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 4.864531092607649e-06
+      },
+      {
+        "layer": 11,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 4,
+        "original_q_heads": 32,
+        "remaining_q_heads": 16,
+        "head_dim": 128,
+        "removed_groups": [
+          1,
+          2,
+          5,
+          7
+        ],
+        "q_shape": [
+          2048,
+          2560
+        ],
+        "kv_shape": [
+          512,
+          2560
+        ],
+        "o_shape": [
+          2560,
+          2048
+        ],
+        "basis_rank": 9,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 3.8912771742616314e-06
+      },
+      {
+        "layer": 12,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 4,
+        "original_q_heads": 32,
+        "remaining_q_heads": 16,
+        "head_dim": 128,
+        "removed_groups": [
+          1,
+          3,
+          5,
+          7
+        ],
+        "q_shape": [
+          2048,
+          2560
+        ],
+        "kv_shape": [
+          512,
+          2560
+        ],
+        "o_shape": [
+          2560,
+          2048
+        ],
+        "basis_rank": 1,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 3.7557344967353856e-06
+      },
+      {
+        "layer": 13,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 4,
+        "original_q_heads": 32,
+        "remaining_q_heads": 16,
+        "head_dim": 128,
+        "removed_groups": [
+          2,
+          3,
+          5,
+          7
+        ],
+        "q_shape": [
+          2048,
+          2560
+        ],
+        "kv_shape": [
+          512,
+          2560
+        ],
+        "o_shape": [
+          2560,
+          2048
+        ],
+        "basis_rank": 9,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 3.4751283237710595e-06
+      },
+      {
+        "layer": 14,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 4,
+        "original_q_heads": 32,
+        "remaining_q_heads": 16,
+        "head_dim": 128,
+        "removed_groups": [
+          2,
+          3,
+          5,
+          6
+        ],
+        "q_shape": [
+          2048,
+          2560
+        ],
+        "kv_shape": [
+          512,
+          2560
+        ],
+        "o_shape": [
+          2560,
+          2048
+        ],
+        "basis_rank": 1,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 6.409325578715652e-06
+      },
+      {
+        "layer": 15,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 4,
+        "original_q_heads": 32,
+        "remaining_q_heads": 16,
+        "head_dim": 128,
+        "removed_groups": [
+          3,
+          5,
+          6,
+          7
+        ],
+        "q_shape": [
+          2048,
+          2560
+        ],
+        "kv_shape": [
+          512,
+          2560
+        ],
+        "o_shape": [
+          2560,
+          2048
+        ],
+        "basis_rank": 6,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 5.726453309762292e-06
+      },
+      {
+        "layer": 16,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 4,
+        "original_q_heads": 32,
+        "remaining_q_heads": 16,
+        "head_dim": 128,
+        "removed_groups": [
+          3,
+          4,
+          5,
+          7
+        ],
+        "q_shape": [
+          2048,
+          2560
+        ],
+        "kv_shape": [
+          512,
+          2560
+        ],
+        "o_shape": [
+          2560,
+          2048
+        ],
+        "basis_rank": 4,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 2.2999884095042944e-06
+      },
+      {
+        "layer": 17,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 4,
+        "original_q_heads": 32,
+        "remaining_q_heads": 16,
+        "head_dim": 128,
+        "removed_groups": [
+          0,
+          2,
+          3,
+          5
+        ],
+        "q_shape": [
+          2048,
+          2560
+        ],
+        "kv_shape": [
+          512,
+          2560
+        ],
+        "o_shape": [
+          2560,
+          2048
+        ],
+        "basis_rank": 9,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 3.262076006649295e-06
+      },
+      {
+        "layer": 18,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 4,
+        "original_q_heads": 32,
+        "remaining_q_heads": 16,
+        "head_dim": 128,
+        "removed_groups": [
+          2,
+          4,
+          5,
+          6
+        ],
+        "q_shape": [
+          2048,
+          2560
+        ],
+        "kv_shape": [
+          512,
+          2560
+        ],
+        "o_shape": [
+          2560,
+          2048
+        ],
+        "basis_rank": 1,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 5.138255801284686e-06
+      },
+      {
+        "layer": 19,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 4,
+        "original_q_heads": 32,
+        "remaining_q_heads": 16,
+        "head_dim": 128,
+        "removed_groups": [
+          0,
+          3,
+          6,
+          7
+        ],
+        "q_shape": [
+          2048,
+          2560
+        ],
+        "kv_shape": [
+          512,
+          2560
+        ],
+        "o_shape": [
+          2560,
+          2048
+        ],
+        "basis_rank": 10,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 4.633020125766052e-06
+      },
+      {
+        "layer": 20,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 4,
+        "original_q_heads": 32,
+        "remaining_q_heads": 16,
+        "head_dim": 128,
+        "removed_groups": [
+          0,
+          5,
+          6,
+          7
+        ],
+        "q_shape": [
+          2048,
+          2560
+        ],
+        "kv_shape": [
+          512,
+          2560
+        ],
+        "o_shape": [
+          2560,
+          2048
+        ],
+        "basis_rank": 11,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 3.203635742465849e-06
+      },
+      {
+        "layer": 21,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 4,
+        "original_q_heads": 32,
+        "remaining_q_heads": 16,
+        "head_dim": 128,
+        "removed_groups": [
+          1,
+          4,
+          5,
+          7
+        ],
+        "q_shape": [
+          2048,
+          2560
+        ],
+        "kv_shape": [
+          512,
+          2560
+        ],
+        "o_shape": [
+          2560,
+          2048
+        ],
+        "basis_rank": 2,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 4.478287337406073e-06
+      },
+      {
+        "layer": 22,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 6,
+        "original_q_heads": 32,
+        "remaining_q_heads": 24,
+        "head_dim": 128,
+        "removed_groups": [
+          5,
+          7
+        ],
+        "q_shape": [
+          3072,
+          2560
+        ],
+        "kv_shape": [
+          768,
+          2560
+        ],
+        "o_shape": [
+          2560,
+          3072
+        ],
+        "basis_rank": 10,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 1.7179114593091072e-06
+      },
+      {
+        "layer": 23,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 7,
+        "original_q_heads": 32,
+        "remaining_q_heads": 28,
+        "head_dim": 128,
+        "removed_groups": [
+          7
+        ],
+        "q_shape": [
+          3584,
+          2560
+        ],
+        "kv_shape": [
+          896,
+          2560
+        ],
+        "o_shape": [
+          2560,
+          3584
+        ],
+        "basis_rank": 12,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 2.1493319763976615e-06
+      },
+      {
+        "layer": 24,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 5,
+        "original_q_heads": 32,
+        "remaining_q_heads": 20,
+        "head_dim": 128,
+        "removed_groups": [
+          1,
+          2,
+          5
+        ],
+        "q_shape": [
+          2560,
+          2560
+        ],
+        "kv_shape": [
+          640,
+          2560
+        ],
+        "o_shape": [
+          2560,
+          2560
+        ],
+        "basis_rank": 12,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 4.9761092668632045e-06
+      },
+      {
+        "layer": 25,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 8,
+        "original_q_heads": 32,
+        "remaining_q_heads": 32,
+        "removed_groups": [],
+        "basis_rank": 11,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 0.0
+      },
+      {
+        "layer": 26,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 7,
+        "original_q_heads": 32,
+        "remaining_q_heads": 28,
+        "head_dim": 128,
+        "removed_groups": [
+          5
+        ],
+        "q_shape": [
+          3584,
+          2560
+        ],
+        "kv_shape": [
+          896,
+          2560
+        ],
+        "o_shape": [
+          2560,
+          3584
+        ],
+        "basis_rank": 12,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 2.6141913167521125e-06
+      },
+      {
+        "layer": 27,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 7,
+        "original_q_heads": 32,
+        "remaining_q_heads": 28,
+        "head_dim": 128,
+        "removed_groups": [
+          6
+        ],
+        "q_shape": [
+          3584,
+          2560
+        ],
+        "kv_shape": [
+          896,
+          2560
+        ],
+        "o_shape": [
+          2560,
+          3584
+        ],
+        "basis_rank": 12,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 1.3064216091152048e-06
+      },
+      {
+        "layer": 28,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 7,
+        "original_q_heads": 32,
+        "remaining_q_heads": 28,
+        "head_dim": 128,
+        "removed_groups": [
+          4
+        ],
+        "q_shape": [
+          3584,
+          2560
+        ],
+        "kv_shape": [
+          896,
+          2560
+        ],
+        "o_shape": [
+          2560,
+          3584
+        ],
+        "basis_rank": 11,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 2.5516192181385122e-06
+      },
+      {
+        "layer": 29,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 6,
+        "original_q_heads": 32,
+        "remaining_q_heads": 24,
+        "head_dim": 128,
+        "removed_groups": [
+          2,
+          3
+        ],
+        "q_shape": [
+          3072,
+          2560
+        ],
+        "kv_shape": [
+          768,
+          2560
+        ],
+        "o_shape": [
+          2560,
+          3072
+        ],
+        "basis_rank": 12,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 3.0842909382045036e-06
+      },
+      {
+        "layer": 30,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 7,
+        "original_q_heads": 32,
+        "remaining_q_heads": 28,
+        "head_dim": 128,
+        "removed_groups": [
+          6
+        ],
+        "q_shape": [
+          3584,
+          2560
+        ],
+        "kv_shape": [
+          896,
+          2560
+        ],
+        "o_shape": [
+          2560,
+          3584
+        ],
+        "basis_rank": 10,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 2.3153843358159065e-06
+      },
+      {
+        "layer": 31,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 8,
+        "original_q_heads": 32,
+        "remaining_q_heads": 32,
+        "removed_groups": [],
+        "basis_rank": 12,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 0.0
+      },
+      {
+        "layer": 32,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 8,
+        "original_q_heads": 32,
+        "remaining_q_heads": 32,
+        "removed_groups": [],
+        "basis_rank": 12,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 0.0
+      },
+      {
+        "layer": 33,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 8,
+        "original_q_heads": 32,
+        "remaining_q_heads": 32,
+        "removed_groups": [],
+        "basis_rank": 9,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 0.0
+      },
+      {
+        "layer": 34,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 8,
+        "original_q_heads": 32,
+        "remaining_q_heads": 32,
+        "removed_groups": [],
+        "basis_rank": 3,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 0.0
+      },
+      {
+        "layer": 35,
+        "original_kv_heads": 8,
+        "remaining_kv_heads": 8,
+        "original_q_heads": 32,
+        "remaining_q_heads": 32,
+        "removed_groups": [],
+        "basis_rank": 2,
+        "basis_source": "format-position outputs of existing INT4 MLP branch",
+        "calibration_positions": 64,
+        "joint_pruning_block_relative_squared_error": 0.0
+      }
+    ]
+  },
+  "measurements": [
+    {
+      "attention_pruned": false,
+      "backend": "tile_dequant",
+      "batch": 1,
+      "sequence_length": 128,
+      "input_tokens": 128,
+      "model_tensor_bytes": 6111788288,
+      "logits_relative_l2": 0.0,
+      "logits_max_abs_error": 0.0,
+      "last_token_argmax_agreement": 1.0,
+      "latency_ms": 89.54691314697266,
+      "mean_ms": 89.5484881930881,
+      "min_ms": 89.5284194946289,
+      "max_ms": 89.5713882446289,
+      "repeat_ms": [
+        89.5713882446289,
+        89.56768035888672,
+        89.56006622314453,
+        89.53343963623047,
+        89.53206634521484,
+        89.54537963867188,
+        89.54691314697266,
+        89.5284194946289,
+        89.55104064941406
+      ],
+      "peak_cuda_allocated_bytes": 9658889728,
+      "peak_cuda_reserved_bytes": 13499367424
+    },
+    {
+      "attention_pruned": false,
+      "backend": "tile_dequant",
+      "batch": 1,
+      "sequence_length": 512,
+      "input_tokens": 512,
+      "model_tensor_bytes": 6111788288,
+      "logits_relative_l2": 0.0,
+      "logits_max_abs_error": 0.0,
+      "last_token_argmax_agreement": 1.0,
+      "latency_ms": 314.2230224609375,
+      "mean_ms": 314.2259996202257,
+      "min_ms": 314.2125549316406,
+      "max_ms": 314.2632141113281,
+      "repeat_ms": [
+        314.2362976074219,
+        314.2274169921875,
+        314.2632141113281,
+        314.2132873535156,
+        314.2230224609375,
+        314.21942138671875,
+        314.2138366699219,
+        314.2125549316406,
+        314.2249450683594
+      ],
+      "peak_cuda_allocated_bytes": 9699825152,
+      "peak_cuda_reserved_bytes": 13499367424
+    },
+    {
+      "attention_pruned": false,
+      "backend": "tile_dequant",
+      "batch": 4,
+      "sequence_length": 128,
+      "input_tokens": 512,
+      "model_tensor_bytes": 6111788288,
+      "logits_relative_l2": 0.0,
+      "logits_max_abs_error": 0.0,
+      "last_token_argmax_agreement": 1.0,
+      "latency_ms": 313.41571044921875,
+      "mean_ms": 313.44428168402777,
+      "min_ms": 313.39208984375,
+      "max_ms": 313.6219482421875,
+      "repeat_ms": [
+        313.43377685546875,
+        313.4154357910156,
+        313.40081787109375,
+        313.4916076660156,
+        313.4312744140625,
+        313.6219482421875,
+        313.3958740234375,
+        313.39208984375,
+        313.41571044921875
+      ],
+      "peak_cuda_allocated_bytes": 9693677056,
+      "peak_cuda_reserved_bytes": 13499367424
+    },
+    {
+      "attention_pruned": false,
+      "backend": "group_dot",
+      "batch": 1,
+      "sequence_length": 128,
+      "input_tokens": 128,
+      "model_tensor_bytes": 6111788288,
+      "logits_relative_l2": 0.018067920580506325,
+      "logits_max_abs_error": 0.25,
+      "last_token_argmax_agreement": 1.0,
+      "latency_ms": 37.561344146728516,
+      "mean_ms": 37.561681535508896,
+      "min_ms": 37.553375244140625,
+      "max_ms": 37.56857681274414,
+      "repeat_ms": [
+        37.561248779296875,
+        37.553375244140625,
+        37.56857681274414,
+        37.56185531616211,
+        37.56304168701172,
+        37.568382263183594,
+        37.55740737915039,
+        37.561344146728516,
+        37.55990219116211
+      ],
+      "peak_cuda_allocated_bytes": 9402232320,
+      "peak_cuda_reserved_bytes": 13499367424
+    },
+    {
+      "attention_pruned": false,
+      "backend": "group_dot",
+      "batch": 1,
+      "sequence_length": 512,
+      "input_tokens": 512,
+      "model_tensor_bytes": 6111788288,
+      "logits_relative_l2": 0.011127645149827003,
+      "logits_max_abs_error": 0.3125,
+      "last_token_argmax_agreement": 1.0,
+      "latency_ms": 117.97245025634766,
+      "mean_ms": 118.00357394748264,
+      "min_ms": 117.9686050415039,
+      "max_ms": 118.23814392089844,
+      "repeat_ms": [
+        118.23814392089844,
+        117.9840316772461,
+        117.97245025634766,
+        117.97030639648438,
+        117.97923278808594,
+        117.980224609375,
+        117.9686050415039,
+        117.97017669677734,
+        117.968994140625
+      ],
+      "peak_cuda_allocated_bytes": 9445211648,
+      "peak_cuda_reserved_bytes": 13499367424
+    },
+    {
+      "attention_pruned": false,
+      "backend": "group_dot",
+      "batch": 4,
+      "sequence_length": 128,
+      "input_tokens": 512,
+      "model_tensor_bytes": 6111788288,
+      "logits_relative_l2": 0.01673785410821438,
+      "logits_max_abs_error": 0.375,
+      "last_token_argmax_agreement": 0.5,
+      "latency_ms": 117.20591735839844,
+      "mean_ms": 117.20481787787543,
+      "min_ms": 117.1849594116211,
+      "max_ms": 117.22271728515625,
+      "repeat_ms": [
+        117.20982360839844,
+        117.22013092041016,
+        117.19644927978516,
+        117.22271728515625,
+        117.2138900756836,
+        117.19315338134766,
+        117.1849594116211,
+        117.20591735839844,
+        117.19631958007812
+      ],
+      "peak_cuda_allocated_bytes": 9434754560,
+      "peak_cuda_reserved_bytes": 13499367424
+    },
+    {
+      "attention_pruned": false,
+      "backend": "group_dot_fused_add",
+      "batch": 1,
+      "sequence_length": 128,
+      "input_tokens": 128,
+      "model_tensor_bytes": 6111788288,
+      "logits_relative_l2": 0.018067920580506325,
+      "logits_max_abs_error": 0.25,
+      "last_token_argmax_agreement": 1.0,
+      "latency_ms": 37.53472137451172,
+      "mean_ms": 37.53629811604818,
+      "min_ms": 37.5175666809082,
+      "max_ms": 37.550559997558594,
+      "repeat_ms": [
+        37.54249572753906,
+        37.53113555908203,
+        37.550559997558594,
+        37.54991912841797,
+        37.52703857421875,
+        37.5175666809082,
+        37.53420639038086,
+        37.53472137451172,
+        37.539039611816406
+      ],
+      "peak_cuda_allocated_bytes": 9402232320,
+      "peak_cuda_reserved_bytes": 13499367424
+    },
+    {
+      "attention_pruned": false,
+      "backend": "group_dot_fused_add",
+      "batch": 1,
+      "sequence_length": 512,
+      "input_tokens": 512,
+      "model_tensor_bytes": 6111788288,
+      "logits_relative_l2": 0.011127645149827003,
+      "logits_max_abs_error": 0.3125,
+      "last_token_argmax_agreement": 1.0,
+      "latency_ms": 117.932861328125,
+      "mean_ms": 117.93418545193143,
+      "min_ms": 117.92499542236328,
+      "max_ms": 117.95085144042969,
+      "repeat_ms": [
+        117.93981170654297,
+        117.93174743652344,
+        117.95085144042969,
+        117.93421173095703,
+        117.93017578125,
+        117.92976379394531,
+        117.92499542236328,
+        117.932861328125,
+        117.9332504272461
+      ],
+      "peak_cuda_allocated_bytes": 9445211648,
+      "peak_cuda_reserved_bytes": 13499367424
+    },
+    {
+      "attention_pruned": false,
+      "backend": "group_dot_fused_add",
+      "batch": 4,
+      "sequence_length": 128,
+      "input_tokens": 512,
+      "model_tensor_bytes": 6111788288,
+      "logits_relative_l2": 0.01673785410821438,
+      "logits_max_abs_error": 0.375,
+      "last_token_argmax_agreement": 0.5,
+      "latency_ms": 117.16860961914062,
+      "mean_ms": 117.1662860446506,
+      "min_ms": 117.14556884765625,
+      "max_ms": 117.19312286376953,
+      "repeat_ms": [
+        117.14556884765625,
+        117.17430114746094,
+        117.170654296875,
+        117.15248107910156,
+        117.19312286376953,
+        117.1654052734375,
+        117.16860961914062,
+        117.17788696289062,
+        117.14854431152344
+      ],
+      "peak_cuda_allocated_bytes": 9434754560,
+      "peak_cuda_reserved_bytes": 13499367424
+    },
+    {
+      "attention_pruned": true,
+      "backend": "tile_dequant",
+      "batch": 1,
+      "sequence_length": 128,
+      "input_tokens": 128,
+      "model_tensor_bytes": 5639929088,
+      "logits_relative_l2": 0.0,
+      "logits_max_abs_error": 0.0,
+      "last_token_argmax_agreement": 1.0,
+      "latency_ms": 89.02799987792969,
+      "mean_ms": 89.03178066677518,
+      "min_ms": 89.02169799804688,
+      "max_ms": 89.06259155273438,
+      "repeat_ms": [
+        89.06259155273438,
+        89.03145599365234,
+        89.02630615234375,
+        89.02252960205078,
+        89.02799987792969,
+        89.03059387207031,
+        89.02169799804688,
+        89.02783966064453,
+        89.0350112915039
+      ],
+      "peak_cuda_allocated_bytes": 9202320896,
+      "peak_cuda_reserved_bytes": 9307160576
+    },
+    {
+      "attention_pruned": true,
+      "backend": "tile_dequant",
+      "batch": 1,
+      "sequence_length": 512,
+      "input_tokens": 512,
+      "model_tensor_bytes": 5639929088,
+      "logits_relative_l2": 0.0,
+      "logits_max_abs_error": 0.0,
+      "last_token_argmax_agreement": 1.0,
+      "latency_ms": 312.939453125,
+      "mean_ms": 312.9924892849392,
+      "min_ms": 312.8948059082031,
+      "max_ms": 313.26104736328125,
+      "repeat_ms": [
+        312.8948059082031,
+        313.1283874511719,
+        312.8966064453125,
+        312.90594482421875,
+        312.910400390625,
+        313.26104736328125,
+        313.0394592285156,
+        312.956298828125,
+        312.939453125
+      ],
+      "peak_cuda_allocated_bytes": 9243252224,
+      "peak_cuda_reserved_bytes": 9361686528
+    },
+    {
+      "attention_pruned": true,
+      "backend": "tile_dequant",
+      "batch": 4,
+      "sequence_length": 128,
+      "input_tokens": 512,
+      "model_tensor_bytes": 5639929088,
+      "logits_relative_l2": 0.0,
+      "logits_max_abs_error": 0.0,
+      "last_token_argmax_agreement": 1.0,
+      "latency_ms": 312.36907958984375,
+      "mean_ms": 312.3896213107639,
+      "min_ms": 312.3445129394531,
+      "max_ms": 312.58819580078125,
+      "repeat_ms": [
+        312.3627014160156,
+        312.3895568847656,
+        312.34912109375,
+        312.58819580078125,
+        312.3774108886719,
+        312.369140625,
+        312.35687255859375,
+        312.36907958984375,
+        312.3445129394531
+      ],
+      "peak_cuda_allocated_bytes": 9236235776,
+      "peak_cuda_reserved_bytes": 9361686528
+    },
+    {
+      "attention_pruned": true,
+      "backend": "group_dot",
+      "batch": 1,
+      "sequence_length": 128,
+      "input_tokens": 128,
+      "model_tensor_bytes": 5639929088,
+      "logits_relative_l2": 0.018123066052794456,
+      "logits_max_abs_error": 0.1875,
+      "last_token_argmax_agreement": 1.0,
+      "latency_ms": 37.132896423339844,
+      "mean_ms": 37.1321178012424,
+      "min_ms": 37.11734390258789,
+      "max_ms": 37.15030288696289,
+      "repeat_ms": [
+        37.13667297363281,
+        37.13724899291992,
+        37.1297607421875,
+        37.133216857910156,
+        37.15030288696289,
+        37.132896423339844,
+        37.129119873046875,
+        37.12249755859375,
+        37.11734390258789
+      ],
+      "peak_cuda_allocated_bytes": 8943918592,
+      "peak_cuda_reserved_bytes": 9361686528
+    },
+    {
+      "attention_pruned": true,
+      "backend": "group_dot",
+      "batch": 1,
+      "sequence_length": 512,
+      "input_tokens": 512,
+      "model_tensor_bytes": 5639929088,
+      "logits_relative_l2": 0.012774502858519554,
+      "logits_max_abs_error": 0.1875,
+      "last_token_argmax_agreement": 1.0,
+      "latency_ms": 116.76534271240234,
+      "mean_ms": 116.76504770914714,
+      "min_ms": 116.75212860107422,
+      "max_ms": 116.7738265991211,
+      "repeat_ms": [
+        116.75993347167969,
+        116.76534271240234,
+        116.75212860107422,
+        116.77324676513672,
+        116.75369262695312,
+        116.77193450927734,
+        116.7738265991211,
+        116.76172637939453,
+        116.77359771728516
+      ],
+      "peak_cuda_allocated_bytes": 8986488320,
+      "peak_cuda_reserved_bytes": 9361686528
+    },
+    {
+      "attention_pruned": true,
+      "backend": "group_dot",
+      "batch": 4,
+      "sequence_length": 128,
+      "input_tokens": 512,
+      "model_tensor_bytes": 5639929088,
+      "logits_relative_l2": 0.02173527702689171,
+      "logits_max_abs_error": 0.3203125,
+      "last_token_argmax_agreement": 1.0,
+      "latency_ms": 116.20755004882812,
+      "mean_ms": 116.21045939127605,
+      "min_ms": 116.19315338134766,
+      "max_ms": 116.2343978881836,
+      "repeat_ms": [
+        116.2143325805664,
+        116.19452667236328,
+        116.2343978881836,
+        116.22716522216797,
+        116.21949005126953,
+        116.20285034179688,
+        116.20066833496094,
+        116.19315338134766,
+        116.20755004882812
+      ],
+      "peak_cuda_allocated_bytes": 8975572480,
+      "peak_cuda_reserved_bytes": 9361686528
+    },
+    {
+      "attention_pruned": true,
+      "backend": "group_dot_fused_add",
+      "batch": 1,
+      "sequence_length": 128,
+      "input_tokens": 128,
+      "model_tensor_bytes": 5639929088,
+      "logits_relative_l2": 0.018123066052794456,
+      "logits_max_abs_error": 0.1875,
+      "last_token_argmax_agreement": 1.0,
+      "latency_ms": 37.09452819824219,
+      "mean_ms": 37.09627787272135,
+      "min_ms": 37.08710479736328,
+      "max_ms": 37.1064338684082,
+      "repeat_ms": [
+        37.09302520751953,
+        37.101951599121094,
+        37.1064338684082,
+        37.09452819824219,
+        37.1064338684082,
+        37.08710479736328,
+        37.09667205810547,
+        37.09193420410156,
+        37.088417053222656
+      ],
+      "peak_cuda_allocated_bytes": 8943918592,
+      "peak_cuda_reserved_bytes": 9361686528
+    },
+    {
+      "attention_pruned": true,
+      "backend": "group_dot_fused_add",
+      "batch": 1,
+      "sequence_length": 512,
+      "input_tokens": 512,
+      "model_tensor_bytes": 5639929088,
+      "logits_relative_l2": 0.012774502858519554,
+      "logits_max_abs_error": 0.1875,
+      "last_token_argmax_agreement": 1.0,
+      "latency_ms": 116.69728088378906,
+      "mean_ms": 116.72313690185547,
+      "min_ms": 116.66822052001953,
+      "max_ms": 116.9644775390625,
+      "repeat_ms": [
+        116.68701171875,
+        116.69728088378906,
+        116.68816375732422,
+        116.7010269165039,
+        116.68924713134766,
+        116.66822052001953,
+        116.70073699951172,
+        116.9644775390625,
+        116.71206665039062
+      ],
+      "peak_cuda_allocated_bytes": 8986488320,
+      "peak_cuda_reserved_bytes": 9361686528
+    },
+    {
+      "attention_pruned": true,
+      "backend": "group_dot_fused_add",
+      "batch": 4,
+      "sequence_length": 128,
+      "input_tokens": 512,
+      "model_tensor_bytes": 5639929088,
+      "logits_relative_l2": 0.02173527702689171,
+      "logits_max_abs_error": 0.3203125,
+      "last_token_argmax_agreement": 1.0,
+      "latency_ms": 116.14729309082031,
+      "mean_ms": 116.14817131890192,
+      "min_ms": 116.1436767578125,
+      "max_ms": 116.1600341796875,
+      "repeat_ms": [
+        116.14694213867188,
+        116.1493148803711,
+        116.14749145507812,
+        116.1436767578125,
+        116.1600341796875,
+        116.14627075195312,
+        116.14502716064453,
+        116.14749145507812,
+        116.14729309082031
+      ],
+      "peak_cuda_allocated_bytes": 8975572480,
+      "peak_cuda_reserved_bytes": 9361686528
+    }
+  ]
+}

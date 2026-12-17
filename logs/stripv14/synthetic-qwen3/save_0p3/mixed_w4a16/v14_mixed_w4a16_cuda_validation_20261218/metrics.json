@@ -1,0 +1,300 @@
+{
+  "version": "stripv14",
+  "model": "synthetic-qwen3",
+  "run": "v14_mixed_w4a16_cuda_validation_20261218",
+  "method": "mixed_w4a16",
+  "budget": {
+    "version": "stripv14",
+    "algorithm": "full_width_mixed_w4a16_v1",
+    "settings": {
+      "savings": 0.3,
+      "tolerance": 0.005,
+      "min_head_dim": 4,
+      "head_alignment": 4,
+      "min_deu_rank": 2,
+      "couple_score_value": false,
+      "joint_progressive": true,
+      "mixed_precision": true,
+      "quant_group_size": 64,
+      "quant_fused": true,
+      "width_alignment": 8,
+      "min_mlp_fraction": 0.25,
+      "max_positions": 16,
+      "probe_examples": 16,
+      "refresh_calibration": false,
+      "refit_down": true,
+      "ridge": 0.0001,
+      "temperature": true,
+      "block_error_threshold": 0.05,
+      "strict_bf16": true,
+      "coupled_refinement": true,
+      "require_fused": false
+    },
+    "before": {
+      "total_bytes": 262928,
+      "attention_bytes": 49280,
+      "mlp_bytes": 196608,
+      "fixed_bytes": 17040
+    },
+    "after": {
+      "total_bytes": 184004,
+      "attention_bytes": 49280,
+      "mlp_bytes": 117684,
+      "fixed_bytes": 17040
+    },
+    "after_attention": {
+      "total_bytes": 262928,
+      "attention_bytes": 49280,
+      "mlp_bytes": 196608,
+      "fixed_bytes": 17040
+    },
+    "requested_savings": 0.3,
+    "actual_savings": 0.30017343150976694,
+    "target_bytes": 184049,
+    "budget_met": true,
+    "layers": [
+      {
+        "layer": 0,
+        "original_head_dim": 16,
+        "score_dim": 16,
+        "value_dim": 16,
+        "original_q_heads": 4,
+        "original_kv_heads": 2,
+        "mlp_original_width": 256,
+        "mlp_width": 256,
+        "progressive": true,
+        "weight_precisions": [
+          16,
+          4
+        ],
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "block_probe_relative_squared_error": 0.0005372995510697365,
+        "precision_allocation": [
+          {
+            "projection": "self_attn.q_proj",
+            "int4_rows": 0,
+            "total_rows": 64,
+            "int4_weight_count": 0,
+            "total_weight_count": 4096,
+            "saved_bytes": 0
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_rows": 0,
+            "total_rows": 32,
+            "int4_weight_count": 0,
+            "total_weight_count": 2048,
+            "saved_bytes": 0
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_rows": 0,
+            "total_rows": 32,
+            "int4_weight_count": 0,
+            "total_weight_count": 2048,
+            "saved_bytes": 0
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_rows": 0,
+            "total_rows": 64,
+            "int4_weight_count": 0,
+            "total_weight_count": 4096,
+            "saved_bytes": 0
+          },
+          {
+            "projection": "mlp.gate_proj",
+            "int4_rows": 96,
+            "total_rows": 256,
+            "int4_weight_count": 6144,
+            "total_weight_count": 16384,
+            "saved_bytes": 8064
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_rows": 100,
+            "total_rows": 256,
+            "int4_weight_count": 6400,
+            "total_weight_count": 16384,
+            "saved_bytes": 8400
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_rows": 64,
+            "total_rows": 64,
+            "int4_weight_count": 16384,
+            "total_weight_count": 16384,
+            "saved_bytes": 23040
+          }
+        ],
+        "joint_candidate_count": 25,
+        "best_block_error": 0.0005372995510697365,
+        "allocation_saved_bytes": 39504,
+        "validation_probe_examples": 1
+      },
+      {
+        "layer": 1,
+        "original_head_dim": 16,
+        "score_dim": 16,
+        "value_dim": 16,
+        "original_q_heads": 4,
+        "original_kv_heads": 2,
+        "mlp_original_width": 256,
+        "mlp_width": 256,
+        "progressive": true,
+        "weight_precisions": [
+          16,
+          4
+        ],
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "block_probe_relative_squared_error": 0.00031414683326147497,
+        "precision_allocation": [
+          {
+            "projection": "self_attn.q_proj",
+            "int4_rows": 0,
+            "total_rows": 64,
+            "int4_weight_count": 0,
+            "total_weight_count": 4096,
+            "saved_bytes": 0
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_rows": 0,
+            "total_rows": 32,
+            "int4_weight_count": 0,
+            "total_weight_count": 2048,
+            "saved_bytes": 0
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_rows": 0,
+            "total_rows": 32,
+            "int4_weight_count": 0,
+            "total_weight_count": 2048,
+            "saved_bytes": 0
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_rows": 0,
+            "total_rows": 64,
+            "int4_weight_count": 0,
+            "total_weight_count": 4096,
+            "saved_bytes": 0
+          },
+          {
+            "projection": "mlp.gate_proj",
+            "int4_rows": 91,
+            "total_rows": 256,
+            "int4_weight_count": 5824,
+            "total_weight_count": 16384,
+            "saved_bytes": 7644
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_rows": 104,
+            "total_rows": 256,
+            "int4_weight_count": 6656,
+            "total_weight_count": 16384,
+            "saved_bytes": 8736
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_rows": 64,
+            "total_rows": 64,
+            "int4_weight_count": 16384,
+            "total_weight_count": 16384,
+            "saved_bytes": 23040
+          }
+        ],
+        "joint_candidate_count": 25,
+        "best_block_error": 0.00031414683326147497,
+        "allocation_saved_bytes": 39420,
+        "validation_probe_examples": 1
+      }
+    ],
+    "source_deus": {
+      "original": 384,
+      "removed": 0,
+      "by_projection": {
+        "q": {
+          "original": 128,
+          "removed": 0
+        },
+        "k": {
+          "original": 64,
+          "removed": 0
+        },
+        "v": {
+          "original": 64,
+          "removed": 0
+        },
+        "o": {
+          "original": 128,
+          "removed": 0
+        }
+      }
+    },
+    "mlp_plan": {
+      "removed_channels": [
+        0,
+        0
+      ]
+    },
+    "quantized_weight_count": 57792,
+    "eligible_weight_count": 122880,
+    "attention_dimensions_preserved": true,
+    "mlp_dimensions_preserved": true,
+    "quality_accepted": true,
+    "quality_scope": "Training-only block selection; independent official GISP evaluation",
+    "compression_seconds": 5.345031649805605,
+    "membership_artifact": "npz_artifacts/stripv14/synthetic-qwen3/save_0p3/mixed_w4a16/v14_mixed_w4a16_cuda_validation_20261218/memberships.npz"
+  },
+  "quality_accepted": false,
+  "quality_verified": false,
+  "heldout_quality": null,
+  "synthetic_smoke": true,
+  "datasets": {},
+  "forward_profile": {
+    "measurements": [
+      {
+        "kind": "prefill",
+        "batch": 1,
+        "sequence_length": 16,
+        "model_tensor_bytes": 184004,
+        "median_forward_ms": 19.15948837995529,
+        "min_forward_ms": 1.8926080465316772,
+        "max_forward_ms": 36.426368713378906,
+        "repeat_ms": [
+          1.8926080465316772,
+          36.426368713378906
+        ],
+        "peak_cuda_allocated_bytes": 34051072,
+        "timing": "CUDA events",
+        "warmup": 1,
+        "repeats": 2
+      },
+      {
+        "kind": "decode",
+        "batch": 1,
+        "context_length": 8,
+        "model_tensor_bytes": 184004,
+        "median_forward_ms": 13.016831755638123,
+        "min_forward_ms": 2.5269439220428467,
+        "max_forward_ms": 23.5067195892334,
+        "repeat_ms": [
+          2.5269439220428467,
+          23.5067195892334
+        ],
+        "peak_cuda_allocated_bytes": 34027008,
+        "timing": "CUDA events",
+        "warmup": 1,
+        "repeats": 2
+      }
+    ],
+    "conditions": "Repeated guide tokens; final-token LM head; no full-test score; shared GPU possible"
+  },
+  "attention_backends": {},
+  "evaluation_complete": true
+}

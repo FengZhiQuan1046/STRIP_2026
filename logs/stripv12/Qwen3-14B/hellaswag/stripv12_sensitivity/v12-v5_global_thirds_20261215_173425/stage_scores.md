@@ -10,6 +10,7 @@ The allocation is fixed from teacher calibration. At stage s, each component use
 | original_dense_bf16 | dense | 0 / 0 / 0 / 614400 | 63.52 | +0.00 | +0.00 | 10042 |
 | precision_16 | svd | 0 / 0 / 0 / 614400 | 63.86 | +0.34 | +0.34 | 10042 |
 | precision_8 | svd | 0 / 0 / 409600 / 204800 | 64.02 | +0.16 | +0.50 | 10042 |
+| precision_4 | svd | 0 / 204800 / 204800 / 204800 | 59.38 | -4.64 | -4.14 | 10042 |
 
 ![Precision-stage accuracy and changes](precision_stage_scores.png)
 

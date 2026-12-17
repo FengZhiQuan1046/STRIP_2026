@@ -76,7 +76,7 @@ class StripV11Test(unittest.TestCase):
         for ids in ([],list(range(128)),[1,1],[129]):
             with self.assertRaises(ValueError):SplitPrecisionMLP(original,ids)
 
-    def native_case(self,reject=False):
+    def native_case(self,reject=False,final_only=False):
         import run_reasoning
         vocab={'[PAD]':0,'[EOS]':1,'[UNK]':2,'A':3,'B':4,':':5,'the':6,'Answer':7}
         vocab.update({f't{i}':i+8 for i in range(80)})
@@ -103,6 +103,7 @@ class StripV11Test(unittest.TestCase):
                 '--stripv11_max_mlp_error','10000','--stripv11_max_kl','1000','--stripv11_max_accuracy_drop','1',
                 '--stripv11_calibration_positions','16','--stripv11_positions_per_example','8',
                 '--per_device_eval_batch_size','2','--max_length','32','--torch_dtype','bfloat16']
+            if final_only: flags.append('--stripv11_final_eval_only')
             with patch('stripv6_layer_prompt.AutoTokenizer.from_pretrained',return_value=tok), \
                  patch('stripv6_layer_prompt.AutoModelForCausalLM.from_pretrained',return_value=base), \
                  patch('torch.optim.AdamW',side_effect=AssertionError('No training')), \
@@ -125,7 +126,7 @@ class StripV11Test(unittest.TestCase):
             self.assertEqual(result['global_int4_allocation']['actual_fraction'],.5)
             self.assertEqual(sum(layer.mlp.int4_mlp.intermediate_size for layer in base.model.layers),24)
             self.assertEqual(len(result['cumulative_pruning']),3)
-            self.assertTrue(all(p['samples']==6 for p in result['cumulative_pruning']))
+            self.assertEqual(sum(p.get('samples')==6 for p in result['cumulative_pruning']),1 if final_only else 3)
             for layer in base.model.layers:
                 self.assertIsInstance(layer.mlp,SplitPrecisionMLP)
                 self.assertEqual(layer.mlp.int4_mlp.intermediate_size+layer.mlp.bf16_mlp.intermediate_size,24)
@@ -141,7 +142,7 @@ class StripV11Test(unittest.TestCase):
                     torch.testing.assert_close(p.detach().cpu(),attention[n][1].cpu(),rtol=0,atol=0)
             self.assertFalse(list((root/'out').rglob('*.pt')))
             for figure in ('cumulative_pruning_accuracy.png','pruning_projection_mix.png','int4_allocation_by_layer.png'):
-                self.assertTrue((root/'logs'/figure).exists())
+                self.assertEqual((root/'logs'/figure).exists(),not final_only)
 
             return result
 
@@ -155,6 +156,8 @@ class StripV11Test(unittest.TestCase):
         self.assertEqual(check.call_count,6)
         self.assertEqual([r['selected']['int4_width'] for r in result['rounds']],[8,16])
         self.assertEqual(result['rounds'][0]['trials'][0]['rejected'],'cumulative_verification_tolerance')
+
+    def test_only_final_full_evaluation(self):self.native_case(final_only=True)
 
     def test_native_two_complete_mlps(self):self.native_case()
     def test_best_effort_preserves_architecture_and_budget(self):self.native_case(reject=True)

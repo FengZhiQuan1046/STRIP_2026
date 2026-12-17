@@ -1,0 +1,89 @@
+"""Readable V14 score/resource curves and structural budget diagnostics."""
+import csv,json
+from pathlib import Path
+import numpy as np
+from matplotlib.figure import Figure
+
+
+def plot(root):
+    root=Path(root);root.mkdir(parents=True,exist_ok=True)
+    runs=[]
+    for path in sorted(root.glob('save_*/metrics.json')):
+        data=json.loads(path.read_text());runs.append(data)
+    if not runs:
+        history_file=root/'historical_baselines.json'
+        if history_file.exists():
+            from .history import plot_comparisons
+            plot_comparisons(root,[],json.loads(history_file.read_text()))
+        return
+    runs.sort(key=lambda r:r['budget']['actual_savings'])
+    rows=[]
+    for r in runs:
+        b=r['budget']
+        for task,score in r.get('datasets',{}).items():
+            rows.append(dict(model=r['model'],method=r['method'],target_savings=b['requested_savings'],actual_savings=b['actual_savings'],
+                dataset=task,accuracy=score['accuracy'],latency_ms_per_example=score['evaluation_ms_per_example'],
+                model_memory_GiB=b['after']['total_bytes']/2**30,peak_memory_GiB=score['peak_cuda_allocated_bytes']/2**30
+                if score.get('peak_cuda_allocated_bytes') is not None else '',quality_accepted=r['quality_accepted']))
+    if rows:
+        with (root/'comparison.csv').open('w') as f:
+            w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+        tasks=sorted({r['dataset'] for r in rows})
+        for field,filename,label in [('accuracy','accuracy_vs_total_savings','Accuracy (%)'),
+                ('latency_ms_per_example','latency_vs_total_savings','Likelihood latency (ms/example)'),
+                ('peak_memory_GiB','peak_memory_vs_total_savings','Peak CUDA allocated (GiB)')]:
+            fig=Figure(figsize=(10,6));ax=fig.subplots()
+            for task in tasks:
+                values=[r for r in rows if r['dataset']==task and r[field]!='']
+                if values:ax.plot([100*r['actual_savings'] for r in values],
+                    [(100 if field=='accuracy' else 1)*r[field] for r in values],'o-',label=task.upper())
+            ax.set(xlabel='Actual whole-model weight savings (%)',ylabel=label,title='STRIPv14 | '+runs[0]['model'])
+            ax.grid(alpha=.25)
+            if ax.lines:ax.legend()
+            fig.tight_layout();fig.savefig(root/(filename+'.png'),dpi=160)
+    fig=Figure(figsize=(10,6));ax=fig.subplots()
+    ax.plot([100*r['budget']['actual_savings'] for r in runs],[r['budget']['after']['total_bytes']/2**30 for r in runs],'o-')
+    ax.set(xlabel='Actual whole-model weight savings (%)',ylabel='Deployed tensor storage (GiB)',title='STRIPv14 | Model weight memory')
+    ax.grid(alpha=.25);fig.tight_layout();fig.savefig(root/'model_memory_vs_total_savings.png',dpi=160)
+    profiles=[]
+    for result in runs:
+        for row in result.get('forward_profile',{}).get('measurements',[]):
+            profiles.append(dict(actual_savings=result['budget']['actual_savings'],**{k:v for k,v in row.items() if k!='repeat_ms'}))
+    if profiles:
+        with (root/'forward_latency.csv').open('w') as f:
+            fields=list(dict.fromkeys(k for row in profiles for k in row));w=csv.DictWriter(f,fieldnames=fields);w.writeheader();w.writerows(profiles)
+        fig=Figure(figsize=(10,6));ax=fig.subplots()
+        keys=sorted({(r['kind'],r['batch'],r.get('sequence_length',r.get('context_length'))) for r in profiles})
+        for kind,batch,length in keys:
+            selected=[r for r in profiles if (r['kind'],r['batch'],r.get('sequence_length',r.get('context_length')))==(kind,batch,length)]
+            ax.plot([100*r['actual_savings'] for r in selected],[r['median_forward_ms'] for r in selected],'o-',label=f'{kind}: B={batch}, T={length}')
+        ax.set(xlabel='Actual whole-model weight savings (%)',ylabel='Median forward latency (ms)',title='STRIPv14 | Warm forward timings')
+        ax.grid(alpha=.25);ax.legend();fig.tight_layout();fig.savefig(root/'forward_latency_vs_total_savings.png',dpi=160)
+    for result in runs:
+        b=result['budget'];layers=b['layers'];dest=root/('save_'+str(b['requested_savings']).replace('.','p'));dest.mkdir(exist_ok=True)
+        if not layers:continue
+        fig=Figure(figsize=(13,7));axes=fig.subplots(2,1)
+        x=[l['layer'] for l in layers]
+        axes[0].plot(x,[l['score_dim'] for l in layers],'o-',label='Q/K width')
+        axes[0].plot(x,[l['value_dim'] for l in layers],'s-',label='V width')
+        axes[0].set(ylabel='Per-head dimensions');axes[0].legend();axes[0].grid(alpha=.2)
+        axes[1].bar(x,[l['mlp_width'] for l in layers]);axes[1].set(xlabel='Layer',ylabel='Retained MLP channels')
+        fig.tight_layout();fig.savefig(dest/'attention_dimensions_and_mlp_widths.png',dpi=160)
+        fig=Figure(figsize=(9,5));ax=fig.subplots()
+        q=b['source_deus']['by_projection'];ax.bar(list('QKVO'),[100*q[p]['removed']/q[p]['original'] for p in 'qkvo'])
+        ax.set(ylabel='Source DEUs removed (%)',title='Adaptive source-DEU allocation');fig.tight_layout()
+        fig.savefig(dest/'attention_deu_allocation_by_projection.png',dpi=160)
+        fig=Figure(figsize=(9,5));ax=fig.subplots()
+        labels=['Original','Compressed'];bottom=np.zeros(2)
+        for field,label in [('fixed_bytes','Fixed'),('attention_bytes','Attention'),('mlp_bytes','MLP')]:
+            vals=np.array([b['before'][field],b['after'][field]])/2**30
+            ax.bar(labels,vals,bottom=bottom,label=label);bottom+=vals
+        ax.set(ylabel='Unique tensor storage (GiB)',title='Whole-model budget');ax.legend();fig.tight_layout()
+        fig.savefig(dest/'budget_decomposition.png',dpi=160)
+
+    history_file=root/'historical_baselines.json'
+    if history_file.exists():
+        from .history import plot_comparisons,update
+        saved=json.loads(history_file.read_text())
+        history=update(root,saved['model'],saved.get('history_run'))
+        plot_comparisons(root,runs,history)

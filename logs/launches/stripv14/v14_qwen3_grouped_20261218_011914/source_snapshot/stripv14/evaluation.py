@@ -1,0 +1,48 @@
+"""Independent V14 GISP tasks, including corrected SIQA choice rendering."""
+import hashlib,json
+import torch
+from stripv13_eval import TASKS,CACHE,HARNESS,evaluate as likelihood_evaluate
+_CACHE={}
+
+
+def siqa_choices(doc):return [str(doc[k]) for k in ('answerA','answerB','answerC')]
+
+
+def task_for(name):
+    if name not in _CACHE:
+        from lm_eval.tasks import TaskManager
+        from lm_eval.api.task import ConfigurableTask
+        from lm_eval import utils
+        manager=TaskManager();config=utils.load_yaml_config(manager.task_index[TASKS[name]]['yaml_path'])
+        config['dataset_kwargs']=dict(cache_dir=str(CACHE/'gisp_datasets'))
+        if name=='siqa':config['doc_to_choice']=siqa_choices
+        task=ConfigurableTask(config=config);task.set_config('num_fewshot',0);_CACHE[name]=task
+    return _CACHE[name]
+
+
+class Loader:
+    def __init__(self,name,tokenizer,docs=None,batch=1):
+        self.name=name;self.tokenizer=tokenizer;self.batch_size=batch;self.task=task_for(name)
+        self.dataset=docs if docs is not None else (self.task.test_docs() if self.task.has_test_docs() else self.task.validation_docs())
+        self.role='eval';self.accel=False;self.calls=0
+
+
+def evaluate(model,loader,device):
+    score,pred=likelihood_evaluate(model,loader,device)
+    score['evaluation_protocol']='stripv14_gisp_zero_shot_siqa_rendered_v1'
+    score['source_harness']=str(HARNESS)
+    return score,pred
+
+
+def quality(candidate,teacher,accuracy_drop=.01,kl_limit=.02):
+    details={}
+    for name,(score,(logits,targets)) in candidate.items():
+        original,(ref,ref_targets)=teacher[name]
+        if not torch.equal(targets,ref_targets):raise ValueError('Verification example ordering changed')
+        p=ref.softmax(-1);kl=float((p*(ref.log_softmax(-1)-logits.log_softmax(-1))).sum(-1).mean().clamp_min(0))
+        details[name]=dict(accuracy=score['accuracy'],teacher_accuracy=original['accuracy'],teacher_choice_kl=kl)
+    macro=sum(r['accuracy'] for r in details.values())/len(details)
+    reference=sum(r['teacher_accuracy'] for r in details.values())/len(details)
+    kl=sum(r['teacher_choice_kl'] for r in details.values())/len(details)
+    return dict(accepted=macro>=reference-accuracy_drop and kl<=kl_limit,macro_accuracy=macro,
+        teacher_macro_accuracy=reference,mean_choice_kl=kl,by_task=details)

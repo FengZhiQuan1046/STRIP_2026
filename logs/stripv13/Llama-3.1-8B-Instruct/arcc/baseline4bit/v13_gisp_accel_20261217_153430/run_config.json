@@ -1,0 +1,14 @@
+{
+  "version": "v13",
+  "run": "v13_gisp_accel_20261217_153430",
+  "model": "meta-llama/Llama-3.1-8B-Instruct",
+  "task": "arcc",
+  "method": "baseline4bit",
+  "int4_fraction": null,
+  "zero_shot": true,
+  "evaluator": "GISP local lm-eval 0.4.2",
+  "accel": true,
+  "calibration": "Seeded training documents, teacher-forced correct GISP continuation; no evaluation documents",
+  "changes": "GISP datasets/prompts/tokenization/continuation scoring; accel inference; V11/V12 allocation policies reused",
+  "primary_metric": "acc"
+}

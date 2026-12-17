@@ -1,0 +1,113 @@
+{
+  "version": "v13",
+  "run": "v13_gisp_accel_20261217_153430",
+  "lanes": [
+    {
+      "lane": "qwen_low_gpu1",
+      "gpu": 1,
+      "models": [
+        "Qwen/Qwen3-4B",
+        "Qwen/Qwen3-8B",
+        "Qwen/Qwen3-14B"
+      ],
+      "ratios": [
+        0.1,
+        0.3
+      ],
+      "methods": [
+        "baselinebf16",
+        "baseline8bit",
+        "baseline4bit"
+      ]
+    },
+    {
+      "lane": "qwen_high_gpu1",
+      "gpu": 1,
+      "models": [
+        "Qwen/Qwen3-4B",
+        "Qwen/Qwen3-8B",
+        "Qwen/Qwen3-14B"
+      ],
+      "ratios": [
+        0.5,
+        0.7,
+        0.9
+      ],
+      "methods": [
+        "activation",
+        "semantic",
+        "sensitivity"
+      ]
+    },
+    {
+      "lane": "llama31_gpu0",
+      "gpu": 0,
+      "models": [
+        "meta-llama/Llama-3.1-8B-Instruct"
+      ],
+      "ratios": [
+        0.1,
+        0.3,
+        0.5,
+        0.7,
+        0.9
+      ],
+      "methods": [
+        "baselinebf16",
+        "baseline8bit",
+        "baseline4bit",
+        "activation",
+        "semantic",
+        "sensitivity"
+      ]
+    },
+    {
+      "lane": "llama2_gpu0",
+      "gpu": 0,
+      "models": [
+        "meta-llama/Llama-2-7b-hf"
+      ],
+      "ratios": [
+        0.1,
+        0.3,
+        0.5,
+        0.7,
+        0.9
+      ],
+      "methods": [
+        "baselinebf16",
+        "baseline8bit",
+        "baseline4bit",
+        "activation",
+        "semantic",
+        "sensitivity"
+      ]
+    },
+    {
+      "lane": "mistral03_gpu0",
+      "gpu": 0,
+      "models": [
+        "mistralai/Mistral-7B-v0.3"
+      ],
+      "ratios": [
+        0.1,
+        0.3,
+        0.5,
+        0.7,
+        0.9
+      ],
+      "methods": [
+        "baselinebf16",
+        "baseline8bit",
+        "baseline4bit",
+        "activation",
+        "semantic",
+        "sensitivity"
+      ]
+    }
+  ],
+  "total_jobs": 528,
+  "datasets": 8,
+  "evaluation": "GISP local harness 0.4.2; 0-shot; complete canonical evaluation splits",
+  "changes": "Continuation scoring, canonical dataset sources, fused accel kernels; independent from V11/V12 outputs"
+}

@@ -1,0 +1,214 @@
+{
+  "version": "stripv14",
+  "model": "synthetic-qwen3",
+  "run": "implementation_cpu_smoke",
+  "method": "structural",
+  "budget": {
+    "version": "stripv14",
+    "settings": {
+      "savings": 0.2,
+      "tolerance": 0.005,
+      "min_head_dim": 4,
+      "head_alignment": 4,
+      "min_deu_rank": 2,
+      "couple_score_value": true,
+      "width_alignment": 8,
+      "min_mlp_fraction": 0.25,
+      "max_positions": 16,
+      "refresh_calibration": false,
+      "refit_down": true,
+      "ridge": 0.0001,
+      "temperature": true,
+      "block_error_threshold": 0.05,
+      "strict_bf16": true
+    },
+    "before": {
+      "total_bytes": 262928,
+      "attention_bytes": 49280,
+      "mlp_bytes": 196608,
+      "fixed_bytes": 17040
+    },
+    "after_attention": {
+      "total_bytes": 263184,
+      "attention_bytes": 49536,
+      "mlp_bytes": 196608,
+      "fixed_bytes": 17040
+    },
+    "after": {
+      "total_bytes": 210192,
+      "attention_bytes": 49536,
+      "mlp_bytes": 143616,
+      "fixed_bytes": 17040
+    },
+    "requested_savings": 0.2,
+    "actual_savings": 0.20057201971642424,
+    "target_bytes": 210342,
+    "budget_met": true,
+    "source_deus": {
+      "original": 384,
+      "requested_removed": 76.80000000000001,
+      "removed": 77,
+      "actual_fraction": 0.20052083333333334,
+      "rounding_error_components": 0.19999999999998863,
+      "by_projection": {
+        "q": {
+          "original": 128,
+          "removed": 27
+        },
+        "k": {
+          "original": 64,
+          "removed": 11
+        },
+        "v": {
+          "original": 64,
+          "removed": 11
+        },
+        "o": {
+          "original": 128,
+          "removed": 28
+        }
+      }
+    },
+    "layers": [
+      {
+        "layer": 0,
+        "original_head_dim": 16,
+        "score_dim": 16,
+        "value_dim": 16,
+        "original_q_heads": 4,
+        "original_kv_heads": 2,
+        "temperature_gain": 0.9685925841331482,
+        "value_projection_relative_squared_errors": [
+          0.0,
+          0.0
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 64,
+            "removed": 12
+          },
+          "k": {
+            "original": 32,
+            "removed": 5
+          },
+          "v": {
+            "original": 32,
+            "removed": 6
+          },
+          "o": {
+            "original": 64,
+            "removed": 15
+          }
+        },
+        "block_probe_relative_squared_error": 0.05580813065171242,
+        "local_quality_accepted": false,
+        "mlp_original_width": 256,
+        "mlp_width": 198,
+        "mlp_refit": false,
+        "mlp_block_probe_relative_squared_error": 0.004534990061074495,
+        "mlp_local_quality_accepted": true
+      },
+      {
+        "layer": 1,
+        "original_head_dim": 16,
+        "score_dim": 16,
+        "value_dim": 16,
+        "original_q_heads": 4,
+        "original_kv_heads": 2,
+        "temperature_gain": 0.9227340221405029,
+        "value_projection_relative_squared_errors": [
+          0.0,
+          0.0
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 64,
+            "removed": 15
+          },
+          "k": {
+            "original": 32,
+            "removed": 6
+          },
+          "v": {
+            "original": 32,
+            "removed": 5
+          },
+          "o": {
+            "original": 64,
+            "removed": 13
+          }
+        },
+        "block_probe_relative_squared_error": 0.037235502153635025,
+        "local_quality_accepted": true,
+        "mlp_original_width": 256,
+        "mlp_width": 176,
+        "mlp_refit": false,
+        "mlp_block_probe_relative_squared_error": 0.003188778180629015,
+        "mlp_local_quality_accepted": true
+      }
+    ],
+    "mlp_plan": {
+      "requested_saved_bytes": 52842,
+      "planned_saved_bytes": 52992,
+      "removed_channels": [
+        58,
+        80
+      ],
+      "channel_bytes": [
+        384,
+        384
+      ]
+    },
+    "source_scoring": "head-local activation-weighted SVD energy, O-weighted V; normalized per head projection",
+    "quality_accepted": false,
+    "quality_scope": "guide block probes only; held-out task verification recorded separately",
+    "compression_seconds": 0.023155467584729195,
+    "membership_artifact": "npz_artifacts/stripv14/synthetic-qwen3/save_0p2/structural/implementation_cpu_smoke/memberships.npz"
+  },
+  "quality_accepted": false,
+  "quality_verified": false,
+  "heldout_quality": null,
+  "synthetic_smoke": true,
+  "datasets": {},
+  "forward_profile": {
+    "measurements": [
+      {
+        "kind": "prefill",
+        "batch": 1,
+        "sequence_length": 16,
+        "model_tensor_bytes": 210192,
+        "median_forward_ms": 0.7816078141331673,
+        "min_forward_ms": 0.7018335163593292,
+        "max_forward_ms": 0.8613821119070053,
+        "repeat_ms": [
+          0.8613821119070053,
+          0.7018335163593292
+        ],
+        "peak_cuda_allocated_bytes": null,
+        "timing": "CPU wall time",
+        "warmup": 1,
+        "repeats": 2
+      },
+      {
+        "kind": "decode",
+        "batch": 1,
+        "context_length": 8,
+        "model_tensor_bytes": 210192,
+        "median_forward_ms": 0.6089857779443264,
+        "min_forward_ms": 0.5734628066420555,
+        "max_forward_ms": 0.6445087492465973,
+        "repeat_ms": [
+          0.6445087492465973,
+          0.5734628066420555
+        ],
+        "peak_cuda_allocated_bytes": null,
+        "timing": "CPU wall time",
+        "warmup": 1,
+        "repeats": 2
+      }
+    ],
+    "conditions": "Repeated guide tokens; final-token LM head; no full-test score; shared GPU possible"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "version": "stripv14",
+  "run": "v14_qwen3_hybrid_layer_dimensions_20261218_025608",
+  "gpu": 0,
+  "models": [
+    "Qwen/Qwen3-4B",
+    "Qwen/Qwen3-8B",
+    "Qwen/Qwen3-14B"
+  ],
+  "groups": {
+    "low": [
+      0.2,
+      0.3
+    ],
+    "high": [
+      0.4,
+      0.5
+    ]
+  },
+  "group_runs": {
+    "low": "v14_qwen3_hybrid_layer_dimensions_20261218_025608_0203",
+    "high": "v14_qwen3_hybrid_layer_dimensions_20261218_025608_0405"
+  },
+  "model_order": "Both groups must finish 4B before either starts 8B; then both finish 8B before 14B",
+  "compression": "hybrid_qkvo_w4",
+  "algorithm": "hybrid_qkvo_prune_mlp_w4_v1",
+  "evaluation": "Unchanged GISP zero-shot continuation scoring",
+  "fresh_restart": true,
+  "history_run": "v13_gisp_accel_20261217_153430",
+  "baseline_official_evaluation_reexecuted": false,
+  "baselines": "Read-only existing BF16/INT8/INT4 and available V13 MLP mixed precision",
+  "aliases": "Campaign paths link to group-specific source runs; no scores moved or overwritten",
+  "resources": "Warm prefill/decode and official likelihood-loop latency/GPU peaks; two concurrent groups"
+}

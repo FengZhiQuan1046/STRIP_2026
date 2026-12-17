@@ -44,4 +44,13 @@ class RetryTest(unittest.TestCase):
             self.assertTrue(all(64<=v<=448 and v%64==0 for v in p))
         self.assertEqual(list(retry_plans([512],[1],[256],64,64)),[[256]])
 
+class RatioSweepTest(unittest.TestCase):
+    def test_noninteger_ratios(self):
+        for width,layers in [(9728,36),(12288,36),(17408,40)]:
+            for fraction in [.1,.3,.7,.9]:
+                plan,meta=allocate([width]*layers,[1]*layers,fraction,round_target=True)
+                self.assertEqual(sum(plan),round(width*layers*fraction))
+                self.assertLessEqual(abs(meta['actual_fraction']-fraction),.5/(width*layers))
+                self.assertEqual(meta['requested_fraction'],fraction)
+
 if __name__=='__main__':unittest.main(verbosity=2)

@@ -52,6 +52,13 @@ def answer_tokens(tokenizer, symbols):
         for text in (symbol, ' '+symbol):
             encoded=tokenizer.encode(text,add_special_tokens=False)
             if len(encoded)==1 and encoded[0] not in ids:ids.append(encoded[0])
+            elif len(encoded)>1:
+                # SentencePiece may insert a standalone whitespace prefix when
+                # encoding an isolated label. Keep only an exact label token.
+                prefix=tokenizer.decode(encoded[:-1],skip_special_tokens=False)
+                last=tokenizer.decode(encoded[-1:],skip_special_tokens=False)
+                if not prefix.strip() and last.strip()==symbol and encoded[-1] not in ids:
+                    ids.append(encoded[-1])
         if not ids:raise ValueError(f'No single-token answer representation for {symbol!r}')
         groups.append(ids)
     return groups

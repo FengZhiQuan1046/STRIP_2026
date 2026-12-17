@@ -2,7 +2,7 @@
 import math
 
 
-def allocate(widths,priorities,fraction=.5,min_channels=64,group_size=64):
+def allocate(widths,priorities,fraction=.5,min_channels=64,group_size=64,round_target=False):
     if not widths or len(widths)!=len(priorities) or any(m<2 for m in widths):
         raise ValueError('Need one valid width and priority per MLP')
     if not 0<fraction<1 or min_channels<1 or group_size<1:
@@ -10,7 +10,7 @@ def allocate(widths,priorities,fraction=.5,min_channels=64,group_size=64):
     if any(not math.isfinite(float(v)) or v<0 for v in priorities):
         raise ValueError('Allocation priorities must be finite and nonnegative')
     total=sum(widths);raw=total*fraction;target=round(raw)
-    if not math.isclose(raw,target,abs_tol=1e-9,rel_tol=0):
+    if not round_target and not math.isclose(raw,target,abs_tol=1e-9,rel_tol=0):
         raise ValueError('The requested exact global fraction is not an integer channel count')
     lower=[min(min_channels,m//2) for m in widths]
     upper=[m-lo for m,lo in zip(widths,lower)]
@@ -46,7 +46,7 @@ def allocate(widths,priorities,fraction=.5,min_channels=64,group_size=64):
     return result,dict(total_channels=total,target_int4_channels=target,
         assigned_int4_channels=sum(result),assigned_bf16_channels=total-sum(result),
         requested_fraction=fraction,actual_fraction=sum(result)/total,
-        allocation_unit=unit,uniform_fallback=uniform)
+        allocation_unit=unit,uniform_fallback=uniform,target_rounding="nearest_channel" if round_target else "exact")
 
 
 def retry_plans(widths, priorities, planned, min_channels, unit):

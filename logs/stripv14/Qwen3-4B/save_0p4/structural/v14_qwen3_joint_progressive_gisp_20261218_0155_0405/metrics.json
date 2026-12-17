@@ -1,0 +1,2615 @@
+{
+  "version": "stripv14",
+  "model": "Qwen/Qwen3-4B",
+  "run": "v14_qwen3_joint_progressive_gisp_20261218_0155_0405",
+  "method": "structural",
+  "budget": {
+    "version": "stripv14",
+    "algorithm": "joint_progressive_block_reconstruction_v2",
+    "settings": {
+      "savings": 0.4,
+      "tolerance": 0.005,
+      "min_head_dim": 32,
+      "head_alignment": 16,
+      "min_deu_rank": 16,
+      "couple_score_value": false,
+      "joint_progressive": true,
+      "width_alignment": 128,
+      "min_mlp_fraction": 0.25,
+      "max_positions": 128,
+      "probe_examples": 16,
+      "refresh_calibration": true,
+      "refit_down": true,
+      "ridge": 0.0001,
+      "temperature": true,
+      "block_error_threshold": 0.05,
+      "strict_bf16": true,
+      "coupled_refinement": true,
+      "require_fused": false
+    },
+    "before": {
+      "total_bytes": 8044936448,
+      "attention_bytes": 1887455232,
+      "mlp_bytes": 5379194880,
+      "fixed_bytes": 778286336
+    },
+    "after_attention": {
+      "total_bytes": 7510839552,
+      "attention_bytes": 1353358336,
+      "mlp_bytes": 5379194880,
+      "fixed_bytes": 778286336
+    },
+    "after": {
+      "total_bytes": 4826956032,
+      "attention_bytes": 1353358336,
+      "mlp_bytes": 2695311360,
+      "fixed_bytes": 778286336
+    },
+    "requested_savings": 0.4,
+    "actual_savings": 0.40000072552468724,
+    "target_bytes": 4826961868,
+    "budget_met": true,
+    "source_deus": {
+      "original": 368640,
+      "removed": 104320,
+      "actual_fraction": 0.2829861111111111,
+      "by_projection": {
+        "q": {
+          "original": 147456,
+          "removed": 40960
+        },
+        "k": {
+          "original": 36864,
+          "removed": 10240
+        },
+        "v": {
+          "original": 36864,
+          "removed": 10624
+        },
+        "o": {
+          "original": 147456,
+          "removed": 42496
+        }
+      },
+      "definition": "Removed executable per-head dimensions; no extra source-SVD truncation quota"
+    },
+    "layers": [
+      {
+        "layer": 0,
+        "original_head_dim": 128,
+        "score_dim": 64,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.2077727317810059,
+        "value_projection_relative_squared_errors": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 7435,
+        "mlp_refit": false,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 48327424,
+        "allocation_requested_bytes": 48326659,
+        "block_probe_relative_squared_error": 0.06649234751239419,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": false,
+        "mlp_local_quality_accepted": false,
+        "joint_candidate_count": 49,
+        "best_unrefitted_block_error": 0.06649234751239419,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 1,
+        "original_head_dim": 128,
+        "score_dim": 32,
+        "value_dim": 32,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 2.0,
+        "value_projection_relative_squared_errors": [
+          0.2281053513288498,
+          0.1903131604194641,
+          0.2337772399187088,
+          0.2433387190103531,
+          0.133356973528862,
+          0.2162429243326187,
+          0.16494987905025482,
+          0.1535971611738205
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 2432,
+        "mlp_refit": false,
+        "attention_output_refit": true,
+        "progressive": true,
+        "allocation_saved_bytes": 151388288,
+        "allocation_requested_bytes": 151388160,
+        "block_probe_relative_squared_error": 0.08363335079047829,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": false,
+        "mlp_local_quality_accepted": false,
+        "joint_candidate_count": 1,
+        "best_unrefitted_block_error": 0.16217247443273664,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 2,
+        "original_head_dim": 128,
+        "score_dim": 32,
+        "value_dim": 32,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.7490020990371704,
+        "value_projection_relative_squared_errors": [
+          0.20784373581409454,
+          0.19127175211906433,
+          0.2537126839160919,
+          0.19001848995685577,
+          0.2383461743593216,
+          0.23947052657604218,
+          0.20468363165855408,
+          0.15579059720039368
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 2432,
+        "mlp_refit": true,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 151388288,
+        "allocation_requested_bytes": 151388160,
+        "block_probe_relative_squared_error": 0.018841388169676065,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 1,
+        "best_unrefitted_block_error": 0.02180327207315713,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 3,
+        "original_head_dim": 128,
+        "score_dim": 80,
+        "value_dim": 64,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.1282626390457153,
+        "value_projection_relative_squared_errors": [
+          0.03759205713868141,
+          0.027500733733177185,
+          0.04621747508645058,
+          0.03267035260796547,
+          0.04407191649079323,
+          0.0537714958190918,
+          0.057957958430051804,
+          0.03568057343363762
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 4525,
+        "mlp_refit": false,
+        "attention_output_refit": true,
+        "progressive": true,
+        "allocation_saved_bytes": 102855232,
+        "allocation_requested_bytes": 102840347,
+        "block_probe_relative_squared_error": 0.007660053379368037,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 49,
+        "best_unrefitted_block_error": 0.007686413911869749,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 4,
+        "original_head_dim": 128,
+        "score_dim": 128,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.0,
+        "value_projection_relative_squared_errors": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 6486,
+        "mlp_refit": true,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 49796096,
+        "allocation_requested_bytes": 49782180,
+        "block_probe_relative_squared_error": 0.003983016504207626,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 49,
+        "best_unrefitted_block_error": 0.00434538844274357,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 5,
+        "original_head_dim": 128,
+        "score_dim": 128,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.0,
+        "value_projection_relative_squared_errors": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 6486,
+        "mlp_refit": true,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 49796096,
+        "allocation_requested_bytes": 49781925,
+        "block_probe_relative_squared_error": 0.012185586674604565,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 49,
+        "best_unrefitted_block_error": 0.013208075077272952,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 6,
+        "original_head_dim": 128,
+        "score_dim": 32,
+        "value_dim": 32,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.8297162055969238,
+        "value_projection_relative_squared_errors": [
+          0.24061325192451477,
+          0.24084125459194183,
+          0.17748667299747467,
+          0.2729441821575165,
+          0.2412385493516922,
+          0.2253316044807434,
+          0.2197558432817459,
+          0.2592172622680664
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 2432,
+        "mlp_refit": true,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 151388288,
+        "allocation_requested_bytes": 151388160,
+        "block_probe_relative_squared_error": 0.0004621851285264711,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 1,
+        "best_unrefitted_block_error": 0.0027983228101220448,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 7,
+        "original_head_dim": 128,
+        "score_dim": 64,
+        "value_dim": 32,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.227020025253296,
+        "value_projection_relative_squared_errors": [
+          0.2581063508987427,
+          0.09330637007951736,
+          0.20609842240810394,
+          0.23132386803627014,
+          0.2803354263305664,
+          0.25182294845581055,
+          0.24909327924251556,
+          0.26447346806526184
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 2782,
+        "mlp_refit": true,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 139458304,
+        "allocation_requested_bytes": 139456342,
+        "block_probe_relative_squared_error": 0.00014518973875965457,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 10,
+        "best_unrefitted_block_error": 0.0001498080778219446,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 8,
+        "original_head_dim": 128,
+        "score_dim": 112,
+        "value_dim": 80,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.06235933303833,
+        "value_projection_relative_squared_errors": [
+          0.0181330107152462,
+          0.019506320357322693,
+          0.020224345847964287,
+          0.020176667720079422,
+          0.020528895780444145,
+          0.019631976261734962,
+          0.019843751564621925,
+          0.021498506888747215
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 3824,
+        "mlp_refit": true,
+        "attention_output_refit": true,
+        "progressive": true,
+        "allocation_saved_bytes": 103791808,
+        "allocation_requested_bytes": 103787675,
+        "block_probe_relative_squared_error": 0.00019142906603519805,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 49,
+        "best_unrefitted_block_error": 0.0001946113770827651,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 9,
+        "original_head_dim": 128,
+        "score_dim": 112,
+        "value_dim": 48,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.0262376070022583,
+        "value_projection_relative_squared_errors": [
+          0.13395707309246063,
+          0.14419545233249664,
+          0.14093592762947083,
+          0.14795465767383575,
+          0.10457441955804825,
+          0.14892518520355225,
+          0.1423218697309494,
+          0.11862495541572571
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 4513,
+        "mlp_refit": true,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 99762368,
+        "allocation_requested_bytes": 99748856,
+        "block_probe_relative_squared_error": 0.00019350310139998328,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 49,
+        "best_unrefitted_block_error": 0.0002001830134759075,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 10,
+        "original_head_dim": 128,
+        "score_dim": 112,
+        "value_dim": 48,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.042708158493042,
+        "value_projection_relative_squared_errors": [
+          0.12801815569400787,
+          0.14933651685714722,
+          0.14939819276332855,
+          0.14166107773780823,
+          0.1402975171804428,
+          0.13905100524425507,
+          0.15818405151367188,
+          0.14140847325325012
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 4341,
+        "mlp_refit": true,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 102404288,
+        "allocation_requested_bytes": 102391069,
+        "block_probe_relative_squared_error": 0.00020318161386967404,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 49,
+        "best_unrefitted_block_error": 0.0002092766808345914,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 11,
+        "original_head_dim": 128,
+        "score_dim": 112,
+        "value_dim": 48,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.073322057723999,
+        "value_projection_relative_squared_errors": [
+          0.13968580961227417,
+          0.15471841394901276,
+          0.10801258683204651,
+          0.1435997039079666,
+          0.1352219432592392,
+          0.1552697718143463,
+          0.14575573801994324,
+          0.15006062388420105
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 4220,
+        "mlp_refit": true,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 104262848,
+        "allocation_requested_bytes": 104251318,
+        "block_probe_relative_squared_error": 0.00020204705651849508,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 49,
+        "best_unrefitted_block_error": 0.00020579306146828458,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 12,
+        "original_head_dim": 128,
+        "score_dim": 112,
+        "value_dim": 96,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.0336928367614746,
+        "value_projection_relative_squared_errors": [
+          0.004604071378707886,
+          0.006796528119593859,
+          0.005998017732053995,
+          0.007124589756131172,
+          0.004868488293141127,
+          0.006733517162501812,
+          0.005530954338610172,
+          0.007258621510118246
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 3468,
+        "mlp_refit": true,
+        "attention_output_refit": true,
+        "progressive": true,
+        "allocation_saved_bytes": 105983168,
+        "allocation_requested_bytes": 105970774,
+        "block_probe_relative_squared_error": 0.0001946710308402544,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 49,
+        "best_unrefitted_block_error": 0.0001971975134438253,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 13,
+        "original_head_dim": 128,
+        "score_dim": 80,
+        "value_dim": 32,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.2299699783325195,
+        "value_projection_relative_squared_errors": [
+          0.135732501745224,
+          0.18480293452739716,
+          0.11505705863237381,
+          0.18696299195289612,
+          0.16074545681476593,
+          0.2770400643348694,
+          0.21544678509235382,
+          0.22453682124614716
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 4704,
+        "mlp_refit": true,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 106659392,
+        "allocation_requested_bytes": 106648103,
+        "block_probe_relative_squared_error": 0.00017769611167750554,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 49,
+        "best_unrefitted_block_error": 0.00018999275653186487,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 14,
+        "original_head_dim": 128,
+        "score_dim": 96,
+        "value_dim": 96,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.0755006074905396,
+        "value_projection_relative_squared_errors": [
+          0.005174328573048115,
+          0.0059288800694048405,
+          0.005644976627081633,
+          0.006086795125156641,
+          0.004832014907151461,
+          0.0052763777785003185,
+          0.00621333671733737,
+          0.0038731268141418695
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 3279,
+        "mlp_refit": true,
+        "attention_output_refit": true,
+        "progressive": true,
+        "allocation_saved_bytes": 112163200,
+        "allocation_requested_bytes": 112156719,
+        "block_probe_relative_squared_error": 0.00018197035660705296,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 48,
+        "best_unrefitted_block_error": 0.00018648852801561588,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 15,
+        "original_head_dim": 128,
+        "score_dim": 96,
+        "value_dim": 48,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.092635989189148,
+        "value_projection_relative_squared_errors": [
+          0.034837864339351654,
+          0.14345040917396545,
+          0.03827372565865517,
+          0.13303399085998535,
+          0.13650299608707428,
+          0.14652909338474274,
+          0.13954350352287292,
+          0.045482952147722244
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 3425,
+        "mlp_refit": true,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 119751040,
+        "allocation_requested_bytes": 119739285,
+        "block_probe_relative_squared_error": 0.0001888676770249731,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 43,
+        "best_unrefitted_block_error": 0.00019304939633002505,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 16,
+        "original_head_dim": 128,
+        "score_dim": 64,
+        "value_dim": 32,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.2048115730285645,
+        "value_projection_relative_squared_errors": [
+          0.289499968290329,
+          0.08050507307052612,
+          0.2589181065559387,
+          0.2773347795009613,
+          0.12489624321460724,
+          0.20854121446609497,
+          0.08569396287202835,
+          0.05495821312069893
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 3629,
+        "mlp_refit": true,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 126448384,
+        "allocation_requested_bytes": 126442373,
+        "block_probe_relative_squared_error": 0.00017249471511604497,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 34,
+        "best_unrefitted_block_error": 0.00018623863616085146,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 17,
+        "original_head_dim": 128,
+        "score_dim": 80,
+        "value_dim": 64,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.0722483396530151,
+        "value_projection_relative_squared_errors": [
+          0.008254243060946465,
+          0.033726464956998825,
+          0.0610063374042511,
+          0.020032024011015892,
+          0.06168455258011818,
+          0.0463595949113369,
+          0.021359704434871674,
+          0.06452613323926926
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 2742,
+        "mlp_refit": true,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 130242112,
+        "allocation_requested_bytes": 130232483,
+        "block_probe_relative_squared_error": 0.00018725131030805642,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 28,
+        "best_unrefitted_block_error": 0.0001902810217870865,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 18,
+        "original_head_dim": 128,
+        "score_dim": 96,
+        "value_dim": 64,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.0529603958129883,
+        "value_projection_relative_squared_errors": [
+          0.04880183935165405,
+          0.07024350017309189,
+          0.014530227519571781,
+          0.013809668831527233,
+          0.06948012858629227,
+          0.012022476643323898,
+          0.02641858533024788,
+          0.05614873021841049
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 2965,
+        "mlp_refit": true,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 123539840,
+        "allocation_requested_bytes": 123535496,
+        "block_probe_relative_squared_error": 0.00019390268789720722,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 39,
+        "best_unrefitted_block_error": 0.0001974527704078355,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 19,
+        "original_head_dim": 128,
+        "score_dim": 80,
+        "value_dim": 112,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.063010811805725,
+        "value_projection_relative_squared_errors": [
+          0.0005313088768161833,
+          0.0005131676443852484,
+          0.0004592611803673208,
+          0.0004986937856301665,
+          0.0004144856065977365,
+          0.0004600680840667337,
+          0.000506479584146291,
+          0.00040918352897278965
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 3043,
+        "mlp_refit": true,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 115788352,
+        "allocation_requested_bytes": 115783761,
+        "block_probe_relative_squared_error": 0.00018605693730933126,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 46,
+        "best_unrefitted_block_error": 0.00018848306535801385,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 20,
+        "original_head_dim": 128,
+        "score_dim": 80,
+        "value_dim": 64,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.0472614765167236,
+        "value_projection_relative_squared_errors": [
+          0.05798143148422241,
+          0.06208448112010956,
+          0.057898424565792084,
+          0.054736096411943436,
+          0.06014930084347725,
+          0.05164444446563721,
+          0.05353036895394325,
+          0.06196011230349541
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 4043,
+        "mlp_refit": true,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 110258752,
+        "allocation_requested_bytes": 110248774,
+        "block_probe_relative_squared_error": 0.0001828820568334777,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 49,
+        "best_unrefitted_block_error": 0.00018860994805436349,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 21,
+        "original_head_dim": 128,
+        "score_dim": 96,
+        "value_dim": 80,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.0266436338424683,
+        "value_projection_relative_squared_errors": [
+          0.018972240388393402,
+          0.021873969584703445,
+          0.016056083142757416,
+          0.018622856587171555,
+          0.026058049872517586,
+          0.018883999437093735,
+          0.02218274585902691,
+          0.0218503400683403
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 4174,
+        "mlp_refit": true,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 101692800,
+        "allocation_requested_bytes": 101678448,
+        "block_probe_relative_squared_error": 0.00017931824822881026,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 49,
+        "best_unrefitted_block_error": 0.00018497191922506317,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 22,
+        "original_head_dim": 128,
+        "score_dim": 96,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.04998779296875,
+        "value_projection_relative_squared_errors": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 4373,
+        "mlp_refit": true,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 88805760,
+        "allocation_requested_bytes": 88794682,
+        "block_probe_relative_squared_error": 0.00019272312783868983,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 49,
+        "best_unrefitted_block_error": 0.00020104496434214525,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 23,
+        "original_head_dim": 128,
+        "score_dim": 96,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.021999716758728,
+        "value_projection_relative_squared_errors": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 5289,
+        "mlp_refit": true,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 74736000,
+        "allocation_requested_bytes": 74723392,
+        "block_probe_relative_squared_error": 0.000212419265153585,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 49,
+        "best_unrefitted_block_error": 0.00022520479706145125,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 24,
+        "original_head_dim": 128,
+        "score_dim": 96,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.0293374061584473,
+        "value_projection_relative_squared_errors": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 5677,
+        "mlp_refit": true,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 68776320,
+        "allocation_requested_bytes": 68766283,
+        "block_probe_relative_squared_error": 0.00018984907455887878,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 49,
+        "best_unrefitted_block_error": 0.0002108613134623738,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 25,
+        "original_head_dim": 128,
+        "score_dim": 80,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.0645934343338013,
+        "value_projection_relative_squared_errors": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 6178,
+        "mlp_refit": true,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 64357952,
+        "allocation_requested_bytes": 64356411,
+        "block_probe_relative_squared_error": 0.00021123108763276832,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 49,
+        "best_unrefitted_block_error": 0.0002259151133330306,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 26,
+        "original_head_dim": 128,
+        "score_dim": 96,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.0418064594268799,
+        "value_projection_relative_squared_errors": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 6291,
+        "mlp_refit": true,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 59345280,
+        "allocation_requested_bytes": 59340781,
+        "block_probe_relative_squared_error": 0.00021641353032464394,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 49,
+        "best_unrefitted_block_error": 0.00022980897574598202,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 27,
+        "original_head_dim": 128,
+        "score_dim": 96,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.045924186706543,
+        "value_projection_relative_squared_errors": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 6539,
+        "mlp_refit": true,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 55536000,
+        "allocation_requested_bytes": 55535178,
+        "block_probe_relative_squared_error": 0.0002197184530814411,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 49,
+        "best_unrefitted_block_error": 0.00023173567569756415,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 28,
+        "original_head_dim": 128,
+        "score_dim": 112,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.018975019454956,
+        "value_projection_relative_squared_errors": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 6672,
+        "mlp_refit": true,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 50216128,
+        "allocation_requested_bytes": 50205525,
+        "block_probe_relative_squared_error": 0.00024838518220349215,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 49,
+        "best_unrefitted_block_error": 0.0002576008746473235,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 29,
+        "original_head_dim": 128,
+        "score_dim": 96,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.0254038572311401,
+        "value_projection_relative_squared_errors": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 6908,
+        "mlp_refit": true,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 49868160,
+        "allocation_requested_bytes": 49864968,
+        "block_probe_relative_squared_error": 0.000276296685115085,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 49,
+        "best_unrefitted_block_error": 0.0002886067504732637,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 30,
+        "original_head_dim": 128,
+        "score_dim": 112,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.012794017791748,
+        "value_projection_relative_squared_errors": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 6694,
+        "mlp_refit": true,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 49878208,
+        "allocation_requested_bytes": 49864436,
+        "block_probe_relative_squared_error": 0.0003540385114320088,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 49,
+        "best_unrefitted_block_error": 0.0003701597433973802,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 31,
+        "original_head_dim": 128,
+        "score_dim": 112,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.0158926248550415,
+        "value_projection_relative_squared_errors": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 6695,
+        "mlp_refit": true,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 49862848,
+        "allocation_requested_bytes": 49861681,
+        "block_probe_relative_squared_error": 0.00033979064210143406,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 49,
+        "best_unrefitted_block_error": 0.0003566300729289651,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 32,
+        "original_head_dim": 128,
+        "score_dim": 112,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.0149757862091064,
+        "value_projection_relative_squared_errors": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 6695,
+        "mlp_refit": true,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 49862848,
+        "allocation_requested_bytes": 49861389,
+        "block_probe_relative_squared_error": 0.0004219569054839667,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 49,
+        "best_unrefitted_block_error": 0.0004402311587909935,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 33,
+        "original_head_dim": 128,
+        "score_dim": 96,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.0332612991333008,
+        "value_projection_relative_squared_errors": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 6908,
+        "mlp_refit": false,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 49868160,
+        "allocation_requested_bytes": 49860903,
+        "block_probe_relative_squared_error": 0.0005945808843534905,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 49,
+        "best_unrefitted_block_error": 0.0005945808843534905,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 34,
+        "original_head_dim": 128,
+        "score_dim": 128,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.0,
+        "value_projection_relative_squared_errors": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 6482,
+        "mlp_refit": true,
+        "attention_output_refit": true,
+        "progressive": true,
+        "allocation_saved_bytes": 49857536,
+        "allocation_requested_bytes": 49857274,
+        "block_probe_relative_squared_error": 0.0010680843006412033,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 49,
+        "best_unrefitted_block_error": 0.0012688005408563185,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      },
+      {
+        "layer": 35,
+        "original_head_dim": 128,
+        "score_dim": 112,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.0257200002670288,
+        "value_projection_relative_squared_errors": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_original_width": 9728,
+        "mlp_width": 6695,
+        "mlp_refit": false,
+        "attention_output_refit": false,
+        "progressive": true,
+        "allocation_saved_bytes": 49862848,
+        "allocation_requested_bytes": 49857012,
+        "block_probe_relative_squared_error": 0.0010237078568025026,
+        "uncompressed_block_probe_error": 0.0,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "joint_candidate_count": 49,
+        "best_unrefitted_block_error": 0.0010237078568025026,
+        "validation_probe_examples": 8,
+        "joint_refinement": true
+      }
+    ],
+    "mlp_plan": {
+      "removed_channels": [
+        2293,
+        7296,
+        7296,
+        5203,
+        3242,
+        3242,
+        7296,
+        6946,
+        5904,
+        5215,
+        5387,
+        5508,
+        6260,
+        5024,
+        6449,
+        6303,
+        6099,
+        6986,
+        6763,
+        6685,
+        5685,
+        5554,
+        5355,
+        4439,
+        4051,
+        3550,
+        3437,
+        3189,
+        3056,
+        2820,
+        3034,
+        3033,
+        3033,
+        2820,
+        3246,
+        3033
+      ]
+    },
+    "source_scoring": "Joint block-output reconstruction at matched bytes; independent QK/VO and MLP",
+    "quality_accepted": false,
+    "quality_scope": "Separate fit/selection guide probes where available; official datasets never select candidates",
+    "compression_seconds": 222.72956485953182,
+    "membership_artifact": "npz_artifacts/stripv14/Qwen3-4B/save_0p4/structural/v14_qwen3_joint_progressive_gisp_20261218_0155_0405/memberships.npz"
+  },
+  "quality_accepted": false,
+  "quality_verified": true,
+  "heldout_quality": {
+    "search": {
+      "accepted": false,
+      "macro_accuracy": 0.458984375,
+      "teacher_macro_accuracy": 0.62109375,
+      "mean_choice_kl": 1.438430544512812,
+      "by_task": {
+        "arcc": {
+          "accuracy": 0.296875,
+          "teacher_accuracy": 0.59375,
+          "teacher_choice_kl": 2.9793317317962646
+        },
+        "arce": {
+          "accuracy": 0.53125,
+          "teacher_accuracy": 0.78125,
+          "teacher_choice_kl": 1.9037452936172485
+        },
+        "boolq": {
+          "accuracy": 0.609375,
+          "teacher_accuracy": 0.84375,
+          "teacher_choice_kl": 1.9236643314361572
+        },
+        "hellaswag": {
+          "accuracy": 0.34375,
+          "teacher_accuracy": 0.625,
+          "teacher_choice_kl": 0.007082675117999315
+        },
+        "obqa": {
+          "accuracy": 0.140625,
+          "teacher_accuracy": 0.25,
+          "teacher_choice_kl": 1.1587145328521729
+        },
+        "piqa": {
+          "accuracy": 0.546875,
+          "teacher_accuracy": 0.65625,
+          "teacher_choice_kl": 1.7586798667907715
+        },
+        "siqa": {
+          "accuracy": 0.5625,
+          "teacher_accuracy": 0.546875,
+          "teacher_choice_kl": 1.2721598148345947
+        },
+        "winogrande": {
+          "accuracy": 0.640625,
+          "teacher_accuracy": 0.671875,
+          "teacher_choice_kl": 0.5040661096572876
+        }
+      }
+    },
+    "verify": {
+      "accepted": false,
+      "macro_accuracy": 0.45703125,
+      "teacher_macro_accuracy": 0.6484375,
+      "mean_choice_kl": 1.2739543156931177,
+      "by_task": {
+        "arcc": {
+          "accuracy": 0.34375,
+          "teacher_accuracy": 0.53125,
+          "teacher_choice_kl": 2.6819052696228027
+        },
+        "arce": {
+          "accuracy": 0.625,
+          "teacher_accuracy": 0.84375,
+          "teacher_choice_kl": 1.9093385934829712
+        },
+        "boolq": {
+          "accuracy": 0.75,
+          "teacher_accuracy": 0.875,
+          "teacher_choice_kl": 1.339017391204834
+        },
+        "hellaswag": {
+          "accuracy": 0.3125,
+          "teacher_accuracy": 0.625,
+          "teacher_choice_kl": 0.007981260307133198
+        },
+        "obqa": {
+          "accuracy": 0.15625,
+          "teacher_accuracy": 0.375,
+          "teacher_choice_kl": 1.8224769830703735
+        },
+        "piqa": {
+          "accuracy": 0.5625,
+          "teacher_accuracy": 0.71875,
+          "teacher_choice_kl": 0.47569260001182556
+        },
+        "siqa": {
+          "accuracy": 0.375,
+          "teacher_accuracy": 0.5,
+          "teacher_choice_kl": 1.3828787803649902
+        },
+        "winogrande": {
+          "accuracy": 0.53125,
+          "teacher_accuracy": 0.71875,
+          "teacher_choice_kl": 0.572343647480011
+        }
+      }
+    }
+  },
+  "synthetic_smoke": false,
+  "datasets": {
+    "arcc": {
+      "acc": 0.25853242320819114,
+      "acc_norm": 0.2935153583617747,
+      "accuracy": 0.25853242320819114,
+      "primary_metric": "acc",
+      "samples": 1172,
+      "margin": -5.96455192565918,
+      "evaluation_seconds": 34.208090416155756,
+      "evaluation_ms_per_example": 29.187790457470783,
+      "evaluation_examples_per_second": 34.26090102493676,
+      "evaluation_batch_size": 4,
+      "registered_model_tensor_bytes": 4826956032,
+      "accelerated_model_tensor_bytes": 4826956032,
+      "cuda_allocated_before_evaluation_bytes": 4885697024,
+      "evaluation_extra_peak_cuda_bytes": 576268800,
+      "peak_cuda_allocated_bytes": 5461965824,
+      "peak_cuda_reserved_bytes": 7019167744,
+      "evaluation_protocol": "stripv14_gisp_zero_shot_siqa_rendered_v1",
+      "request_sha256": "ee432580ab6e26ba0191cc8f6df0cff10cbfeb5ccb6df2e652831804c7ef3710",
+      "harness_path": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness",
+      "acceleration": {
+        "enabled": false,
+        "w4_backend": "tile_dequant",
+        "split_mlps": 0,
+        "packed_linears": 0,
+        "int8_linears": 0,
+        "svd_projections": 0,
+        "dense_bf16": "PyTorch GEMM",
+        "int8_baseline": "fused packed INT8 dequantization and GEMM"
+      },
+      "timing_scope": "HFLM loglikelihood including first-use kernel compilation; concurrent GPU workloads",
+      "source_harness": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness"
+    },
+    "arce": {
+      "acc": 0.5597643097643098,
+      "acc_norm": 0.5260942760942761,
+      "accuracy": 0.5597643097643098,
+      "primary_metric": "acc",
+      "samples": 2376,
+      "margin": -0.0410352498292923,
+      "evaluation_seconds": 60.035581852309406,
+      "evaluation_ms_per_example": 25.2675007795915,
+      "evaluation_examples_per_second": 39.576529895972044,
+      "evaluation_batch_size": 4,
+      "registered_model_tensor_bytes": 4826956032,
+      "accelerated_model_tensor_bytes": 4826956032,
+      "cuda_allocated_before_evaluation_bytes": 4885697024,
+      "evaluation_extra_peak_cuda_bytes": 571294208,
+      "peak_cuda_allocated_bytes": 5456991232,
+      "peak_cuda_reserved_bytes": 7205814272,
+      "evaluation_protocol": "stripv14_gisp_zero_shot_siqa_rendered_v1",
+      "request_sha256": "17b927fa3248086429542ea7492878b56c3becd70f662245c85cc9674a5eb312",
+      "harness_path": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness",
+      "acceleration": {
+        "enabled": false,
+        "w4_backend": "tile_dequant",
+        "split_mlps": 0,
+        "packed_linears": 0,
+        "int8_linears": 0,
+        "svd_projections": 0,
+        "dense_bf16": "PyTorch GEMM",
+        "int8_baseline": "fused packed INT8 dequantization and GEMM"
+      },
+      "timing_scope": "HFLM loglikelihood including first-use kernel compilation; concurrent GPU workloads",
+      "source_harness": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness"
+    },
+    "boolq": {
+      "acc": 0.6220183486238532,
+      "accuracy": 0.6220183486238532,
+      "primary_metric": "acc",
+      "samples": 3270,
+      "margin": 1.4473122358322144,
+      "evaluation_seconds": 49.77736820932478,
+      "evaluation_ms_per_example": 15.222436761261399,
+      "evaluation_examples_per_second": 65.69250479954928,
+      "evaluation_batch_size": 4,
+      "registered_model_tensor_bytes": 4826956032,
+      "accelerated_model_tensor_bytes": 4826956032,
+      "cuda_allocated_before_evaluation_bytes": 4885697024,
+      "evaluation_extra_peak_cuda_bytes": 3087427072,
+      "peak_cuda_allocated_bytes": 7973124096,
+      "peak_cuda_reserved_bytes": 10297016320,
+      "evaluation_protocol": "stripv14_gisp_zero_shot_siqa_rendered_v1",
+      "request_sha256": "00e010c1cc5e836c1b4897233f5d557bc3fd870d383b04f34b9bf78819c7fce0",
+      "harness_path": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness",
+      "acceleration": {
+        "enabled": false,
+        "w4_backend": "tile_dequant",
+        "split_mlps": 0,
+        "packed_linears": 0,
+        "int8_linears": 0,
+        "svd_projections": 0,
+        "dense_bf16": "PyTorch GEMM",
+        "int8_baseline": "fused packed INT8 dequantization and GEMM"
+      },
+      "timing_scope": "HFLM loglikelihood including first-use kernel compilation; concurrent GPU workloads",
+      "source_harness": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness"
+    },
+    "hellaswag": {
+      "acc": 0.30123481378211514,
+      "acc_norm": 0.3403704441346345,
+      "accuracy": 0.3403704441346345,
+      "primary_metric": "acc_norm",
+      "samples": 10042,
+      "margin": -1.0564920902252197,
+      "evaluation_seconds": 449.168695576489,
+      "evaluation_ms_per_example": 44.72900772520305,
+      "evaluation_examples_per_second": 22.356856341271776,
+      "evaluation_batch_size": 4,
+      "registered_model_tensor_bytes": 4826956032,
+      "accelerated_model_tensor_bytes": 4826956032,
+      "cuda_allocated_before_evaluation_bytes": 4885697024,
+      "evaluation_extra_peak_cuda_bytes": 516596736,
+      "peak_cuda_allocated_bytes": 5402293760,
+      "peak_cuda_reserved_bytes": 10297016320,
+      "evaluation_protocol": "stripv14_gisp_zero_shot_siqa_rendered_v1",
+      "request_sha256": "a034b75b7b85ccf3ba3bf3df2c60e179ca7e11f0e7cee1794cd47ac2cbc6b7a3",
+      "harness_path": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness",
+      "acceleration": {
+        "enabled": false,
+        "w4_backend": "tile_dequant",
+        "split_mlps": 0,
+        "packed_linears": 0,
+        "int8_linears": 0,
+        "svd_projections": 0,
+        "dense_bf16": "PyTorch GEMM",
+        "int8_baseline": "fused packed INT8 dequantization and GEMM"
+      },
+      "timing_scope": "HFLM loglikelihood including first-use kernel compilation; concurrent GPU workloads",
+      "source_harness": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness"
+    },
+    "obqa": {
+      "acc": 0.19,
+      "acc_norm": 0.306,
+      "accuracy": 0.19,
+      "primary_metric": "acc",
+      "samples": 500,
+      "margin": -7.591363906860352,
+      "evaluation_seconds": 9.48847793508321,
+      "evaluation_ms_per_example": 18.97695587016642,
+      "evaluation_examples_per_second": 52.695490617233034,
+      "evaluation_batch_size": 4,
+      "registered_model_tensor_bytes": 4826956032,
+      "accelerated_model_tensor_bytes": 4826956032,
+      "cuda_allocated_before_evaluation_bytes": 4885697024,
+      "evaluation_extra_peak_cuda_bytes": 246753280,
+      "peak_cuda_allocated_bytes": 5132450304,
+      "peak_cuda_reserved_bytes": 10297016320,
+      "evaluation_protocol": "stripv14_gisp_zero_shot_siqa_rendered_v1",
+      "request_sha256": "b165a2210a0799130419f2b82e17455835a5049e03929621dff011ab944e1d69",
+      "harness_path": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness",
+      "acceleration": {
+        "enabled": false,
+        "w4_backend": "tile_dequant",
+        "split_mlps": 0,
+        "packed_linears": 0,
+        "int8_linears": 0,
+        "svd_projections": 0,
+        "dense_bf16": "PyTorch GEMM",
+        "int8_baseline": "fused packed INT8 dequantization and GEMM"
+      },
+      "timing_scope": "HFLM loglikelihood including first-use kernel compilation; concurrent GPU workloads",
+      "source_harness": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness"
+    },
+    "piqa": {
+      "acc": 0.6452665941240479,
+      "acc_norm": 0.6284004352557128,
+      "accuracy": 0.6452665941240479,
+      "primary_metric": "acc",
+      "samples": 1838,
+      "margin": 2.8303608894348145,
+      "evaluation_seconds": 27.09889890719205,
+      "evaluation_ms_per_example": 14.743688197601768,
+      "evaluation_examples_per_second": 67.82563403386824,
+      "evaluation_batch_size": 4,
+      "registered_model_tensor_bytes": 4826956032,
+      "accelerated_model_tensor_bytes": 4826956032,
+      "cuda_allocated_before_evaluation_bytes": 4885697024,
+      "evaluation_extra_peak_cuda_bytes": 808322048,
+      "peak_cuda_allocated_bytes": 5694019072,
+      "peak_cuda_reserved_bytes": 10297016320,
+      "evaluation_protocol": "stripv14_gisp_zero_shot_siqa_rendered_v1",
+      "request_sha256": "487e22bee160ebf9b47078fef76844f0c69c82c8921c6921dda6c582c0b97ec6",
+      "harness_path": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness",
+      "acceleration": {
+        "enabled": false,
+        "w4_backend": "tile_dequant",
+        "split_mlps": 0,
+        "packed_linears": 0,
+        "int8_linears": 0,
+        "svd_projections": 0,
+        "dense_bf16": "PyTorch GEMM",
+        "int8_baseline": "fused packed INT8 dequantization and GEMM"
+      },
+      "timing_scope": "HFLM loglikelihood including first-use kernel compilation; concurrent GPU workloads",
+      "source_harness": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness"
+    },
+    "siqa": {
+      "acc": 0.38792221084953943,
+      "accuracy": 0.38792221084953943,
+      "primary_metric": "acc",
+      "samples": 1954,
+      "margin": -3.5720999240875244,
+      "evaluation_seconds": 39.48430528212339,
+      "evaluation_ms_per_example": 20.20691160804677,
+      "evaluation_examples_per_second": 49.48801773358485,
+      "evaluation_batch_size": 4,
+      "registered_model_tensor_bytes": 4826956032,
+      "accelerated_model_tensor_bytes": 4826956032,
+      "cuda_allocated_before_evaluation_bytes": 4885697024,
+      "evaluation_extra_peak_cuda_bytes": 228518400,
+      "peak_cuda_allocated_bytes": 5114215424,
+      "peak_cuda_reserved_bytes": 10297016320,
+      "evaluation_protocol": "stripv14_gisp_zero_shot_siqa_rendered_v1",
+      "request_sha256": "d67564478b48de0b15d713b68f68775c07097c0ac28a3bbef473f4fcb3de68fa",
+      "harness_path": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness",
+      "acceleration": {
+        "enabled": false,
+        "w4_backend": "tile_dequant",
+        "split_mlps": 0,
+        "packed_linears": 0,
+        "int8_linears": 0,
+        "svd_projections": 0,
+        "dense_bf16": "PyTorch GEMM",
+        "int8_baseline": "fused packed INT8 dequantization and GEMM"
+      },
+      "timing_scope": "HFLM loglikelihood including first-use kernel compilation; concurrent GPU workloads",
+      "source_harness": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness"
+    },
+    "winogrande": {
+      "acc": 0.516179952644041,
+      "accuracy": 0.516179952644041,
+      "primary_metric": "acc",
+      "samples": 1267,
+      "margin": 0.12877367436885834,
+      "evaluation_seconds": 16.715689800679684,
+      "evaluation_ms_per_example": 13.193125335974495,
+      "evaluation_examples_per_second": 75.79705145931112,
+      "evaluation_batch_size": 4,
+      "registered_model_tensor_bytes": 4826956032,
+      "accelerated_model_tensor_bytes": 4826956032,
+      "cuda_allocated_before_evaluation_bytes": 4885697024,
+      "evaluation_extra_peak_cuda_bytes": 126416384,
+      "peak_cuda_allocated_bytes": 5012113408,
+      "peak_cuda_reserved_bytes": 10297016320,
+      "evaluation_protocol": "stripv14_gisp_zero_shot_siqa_rendered_v1",
+      "request_sha256": "3dce4e0fa897417e98af80de29a1b22988e04405dd3b7356e20f457c7731132d",
+      "harness_path": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness",
+      "acceleration": {
+        "enabled": false,
+        "w4_backend": "tile_dequant",
+        "split_mlps": 0,
+        "packed_linears": 0,
+        "int8_linears": 0,
+        "svd_projections": 0,
+        "dense_bf16": "PyTorch GEMM",
+        "int8_baseline": "fused packed INT8 dequantization and GEMM"
+      },
+      "timing_scope": "HFLM loglikelihood including first-use kernel compilation; concurrent GPU workloads",
+      "source_harness": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness"
+    }
+  },
+  "forward_profile": {
+    "measurements": [
+      {
+        "kind": "prefill",
+        "batch": 1,
+        "sequence_length": 128,
+        "model_tensor_bytes": 4826956032,
+        "median_forward_ms": 15.153087615966797,
+        "min_forward_ms": 14.0697603225708,
+        "max_forward_ms": 21.51807975769043,
+        "repeat_ms": [
+          14.272383689880371,
+          21.51807975769043,
+          14.0697603225708,
+          19.681856155395508,
+          15.153087615966797,
+          21.303743362426758,
+          14.33619213104248,
+          20.759775161743164,
+          14.766592025756836
+        ],
+        "peak_cuda_allocated_bytes": 4894202368,
+        "timing": "CUDA events",
+        "warmup": 3,
+        "repeats": 9
+      },
+      {
+        "kind": "prefill",
+        "batch": 1,
+        "sequence_length": 512,
+        "model_tensor_bytes": 4826956032,
+        "median_forward_ms": 28.393312454223633,
+        "min_forward_ms": 21.733503341674805,
+        "max_forward_ms": 35.415103912353516,
+        "repeat_ms": [
+          35.231903076171875,
+          26.09929656982422,
+          28.393312454223633,
+          35.1984977722168,
+          28.391712188720703,
+          26.177824020385742,
+          35.415103912353516,
+          21.733503341674805,
+          34.88969421386719
+        ],
+        "peak_cuda_allocated_bytes": 4938650112,
+        "timing": "CUDA events",
+        "warmup": 3,
+        "repeats": 9
+      },
+      {
+        "kind": "prefill",
+        "batch": 4,
+        "sequence_length": 128,
+        "model_tensor_bytes": 4826956032,
+        "median_forward_ms": 27.532800674438477,
+        "min_forward_ms": 20.969024658203125,
+        "max_forward_ms": 34.31001663208008,
+        "repeat_ms": [
+          25.327327728271484,
+          27.619871139526367,
+          34.31001663208008,
+          25.45622444152832,
+          27.532800674438477,
+          34.11503982543945,
+          23.090272903442383,
+          29.46028709411621,
+          20.969024658203125
+        ],
+        "peak_cuda_allocated_bytes": 4918083072,
+        "timing": "CUDA events",
+        "warmup": 3,
+        "repeats": 9
+      },
+      {
+        "kind": "decode",
+        "batch": 1,
+        "context_length": 128,
+        "model_tensor_bytes": 4826956032,
+        "median_forward_ms": 14.516256332397461,
+        "min_forward_ms": 12.673088073730469,
+        "max_forward_ms": 16.754911422729492,
+        "repeat_ms": [
+          13.305824279785156,
+          14.516256332397461,
+          15.543231964111328,
+          13.652607917785645,
+          16.744447708129883,
+          12.673088073730469,
+          16.276447296142578,
+          13.274592399597168,
+          16.754911422729492
+        ],
+        "peak_cuda_allocated_bytes": 4901729280,
+        "timing": "CUDA events",
+        "warmup": 3,
+        "repeats": 9
+      }
+    ],
+    "conditions": "Repeated guide tokens; final-token LM head; no full-test score; shared GPU possible"
+  },
+  "evaluation_complete": true,
+  "attention_backends": {
+    "0": {
+      "efficient": 22330
+    },
+    "1": {
+      "flash": 4425,
+      "efficient": 17793
+    },
+    "2": {
+      "flash": 4297,
+      "efficient": 17793
+    },
+    "3": {
+      "efficient": 21962
+    },
+    "4": {
+      "flash": 4041,
+      "efficient": 17793
+    },
+    "5": {
+      "flash": 3913,
+      "efficient": 17793
+    },
+    "6": {
+      "flash": 3785,
+      "efficient": 17793
+    },
+    "7": {
+      "efficient": 21450
+    },
+    "8": {
+      "efficient": 21330
+    },
+    "9": {
+      "efficient": 21194
+    },
+    "10": {
+      "efficient": 21066
+    },
+    "11": {
+      "efficient": 20938
+    },
+    "12": {
+      "efficient": 20818
+    },
+    "13": {
+      "efficient": 20682
+    },
+    "14": {
+      "flash": 2769,
+      "efficient": 17793
+    },
+    "15": {
+      "efficient": 20426
+    },
+    "16": {
+      "efficient": 20298
+    },
+    "17": {
+      "efficient": 20170
+    },
+    "18": {
+      "efficient": 20042
+    },
+    "19": {
+      "efficient": 19914
+    },
+    "20": {
+      "efficient": 19786
+    },
+    "21": {
+      "efficient": 19658
+    },
+    "22": {
+      "efficient": 19530
+    },
+    "23": {
+      "efficient": 19402
+    },
+    "24": {
+      "efficient": 19274
+    },
+    "25": {
+      "efficient": 19146
+    },
+    "26": {
+      "efficient": 19018
+    },
+    "27": {
+      "efficient": 18890
+    },
+    "28": {
+      "efficient": 18762
+    },
+    "29": {
+      "efficient": 18634
+    },
+    "30": {
+      "efficient": 18506
+    },
+    "31": {
+      "efficient": 18378
+    },
+    "32": {
+      "efficient": 18250
+    },
+    "33": {
+      "efficient": 18106
+    },
+    "34": {
+      "flash": 209,
+      "efficient": 17793
+    },
+    "35": {
+      "efficient": 17850
+    }
+  }
+}

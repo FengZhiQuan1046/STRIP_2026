@@ -1,0 +1,104 @@
+{
+  "version": "stripv14",
+  "run": "v14_qwen3_history_20261218_010407",
+  "gpu": 0,
+  "models": [
+    "Qwen/Qwen3-4B",
+    "Qwen/Qwen3-8B",
+    "Qwen/Qwen3-14B"
+  ],
+  "savings_order": [
+    0.2,
+    0.3,
+    0.4,
+    0.5
+  ],
+  "model_lanes": "concurrent",
+  "ratio_order": "sequential within each model",
+  "baselines": "Read-only historical BF16/INT8/INT4 and available V13 mixed-precision data",
+  "baseline_history_run": "v13_gisp_accel_20261217_153430",
+  "baseline_official_evaluation_reexecuted": false,
+  "training_teacher_forward": "Required on V14 training-only search/verify splits; not a baseline official-test rerun",
+  "resource_measurements": "Warm prefill/decode forward plus full likelihood-loop time and GPU peaks",
+  "timing_conditions": "GPU0 model lanes concurrent; historical timings have different contention/compilation",
+  "commands": [
+    {
+      "model": "Qwen/Qwen3-4B",
+      "session": "stripv14_qwen3_4b_gpu0",
+      "command": [
+        "/dataspace/P78123011/miniconda3/envs/py31014/bin/python",
+        "-u",
+        "run_stripv14.py",
+        "--model",
+        "Qwen/Qwen3-4B",
+        "--savings",
+        "0.2",
+        "0.3",
+        "0.4",
+        "0.5",
+        "--run",
+        "v14_qwen3_history_20261218_010407",
+        "--device",
+        "cuda",
+        "--batch",
+        "4",
+        "--baseline-history-run",
+        "v13_gisp_accel_20261217_153430"
+      ],
+      "log": "logs/launches/stripv14/v14_qwen3_history_20261218_010407/qwen3_4b.log",
+      "summary": "logs/summaries/stripv14/Qwen3-4B/structural/v14_qwen3_history_20261218_010407"
+    },
+    {
+      "model": "Qwen/Qwen3-8B",
+      "session": "stripv14_qwen3_8b_gpu0",
+      "command": [
+        "/dataspace/P78123011/miniconda3/envs/py31014/bin/python",
+        "-u",
+        "run_stripv14.py",
+        "--model",
+        "Qwen/Qwen3-8B",
+        "--savings",
+        "0.2",
+        "0.3",
+        "0.4",
+        "0.5",
+        "--run",
+        "v14_qwen3_history_20261218_010407",
+        "--device",
+        "cuda",
+        "--batch",
+        "4",
+        "--baseline-history-run",
+        "v13_gisp_accel_20261217_153430"
+      ],
+      "log": "logs/launches/stripv14/v14_qwen3_history_20261218_010407/qwen3_8b.log",
+      "summary": "logs/summaries/stripv14/Qwen3-8B/structural/v14_qwen3_history_20261218_010407"
+    },
+    {
+      "model": "Qwen/Qwen3-14B",
+      "session": "stripv14_qwen3_14b_gpu0",
+      "command": [
+        "/dataspace/P78123011/miniconda3/envs/py31014/bin/python",
+        "-u",
+        "run_stripv14.py",
+        "--model",
+        "Qwen/Qwen3-14B",
+        "--savings",
+        "0.2",
+        "0.3",
+        "0.4",
+        "0.5",
+        "--run",
+        "v14_qwen3_history_20261218_010407",
+        "--device",
+        "cuda",
+        "--batch",
+        "4",
+        "--baseline-history-run",
+        "v13_gisp_accel_20261217_153430"
+      ],
+      "log": "logs/launches/stripv14/v14_qwen3_history_20261218_010407/qwen3_14b.log",
+      "summary": "logs/summaries/stripv14/Qwen3-14B/structural/v14_qwen3_history_20261218_010407"
+    }
+  ]
+}

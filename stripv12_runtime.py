@@ -256,7 +256,7 @@ def run(model, guide, official, args, logger, *, tokenizer, symbols, **kwargs):
     budget = sum(p.weight.shape[0]*math.ceil(p.weight.shape[1]/64)*36
                  for layer in layers for p in [getattr(layer.mlp,n) for n in PROJS])
     from stripv12_step_report import write as write_steps
-    version = 'v12-v5_global_thirds | complete-model 16 > 8 > 4'
+    version = getattr(args, 'experiment_version', 'v12-v5_global_thirds') + ' | complete-model 16 > 8 > 4'
     total_components=sum(min(getattr(layer.mlp,n).weight.shape) for layer in layers for n in PROJS)
     original_mlp_bytes=sum(tensor_bytes(layer.mlp) for layer in layers)
     def measure():
