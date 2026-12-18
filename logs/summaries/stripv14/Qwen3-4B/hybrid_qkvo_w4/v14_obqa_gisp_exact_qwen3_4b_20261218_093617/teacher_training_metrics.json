@@ -1,0 +1,72 @@
+{
+  "search": {
+    "obqa": {
+      "acc": 0.34375,
+      "acc_norm": 0.375,
+      "accuracy": 0.34375,
+      "primary_metric": "acc",
+      "samples": 64,
+      "margin": -4.360003471374512,
+      "evaluation_seconds": 1.9767439300194383,
+      "evaluation_ms_per_example": 30.886623906553723,
+      "evaluation_examples_per_second": 32.376474781622655,
+      "evaluation_batch_size": 4,
+      "registered_model_tensor_bytes": 8044936448,
+      "accelerated_model_tensor_bytes": 8044936448,
+      "cuda_allocated_before_evaluation_bytes": 8101709312,
+      "evaluation_extra_peak_cuda_bytes": 182560768,
+      "peak_cuda_allocated_bytes": 8284270080,
+      "peak_cuda_reserved_bytes": 8327790592,
+      "evaluation_protocol": "stripv14_gisp_zero_shot_siqa_rendered_v1",
+      "request_sha256": "487936ff058882551e8413602d9e96c3c4ce279cc26501f0e163099321a92f05",
+      "harness_path": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness",
+      "acceleration": {
+        "enabled": false,
+        "w4_backend": "tile_dequant",
+        "split_mlps": 0,
+        "packed_linears": 0,
+        "int8_linears": 0,
+        "svd_projections": 0,
+        "dense_bf16": "PyTorch GEMM",
+        "int8_baseline": "fused packed INT8 dequantization and GEMM"
+      },
+      "timing_scope": "HFLM loglikelihood including first-use kernel compilation; concurrent GPU workloads",
+      "source_harness": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness"
+    }
+  },
+  "verify": {
+    "obqa": {
+      "acc": 0.34375,
+      "acc_norm": 0.4375,
+      "accuracy": 0.34375,
+      "primary_metric": "acc",
+      "samples": 32,
+      "margin": -5.4603776931762695,
+      "evaluation_seconds": 0.703990938141942,
+      "evaluation_ms_per_example": 21.99971681693569,
+      "evaluation_examples_per_second": 45.45513055105264,
+      "evaluation_batch_size": 4,
+      "registered_model_tensor_bytes": 8044936448,
+      "accelerated_model_tensor_bytes": 8044936448,
+      "cuda_allocated_before_evaluation_bytes": 8135263744,
+      "evaluation_extra_peak_cuda_bytes": 105753088,
+      "peak_cuda_allocated_bytes": 8241016832,
+      "peak_cuda_reserved_bytes": 8327790592,
+      "evaluation_protocol": "stripv14_gisp_zero_shot_siqa_rendered_v1",
+      "request_sha256": "f24b2e188e89e0172642cf9cae73e9dd362f305a883b5957311da0de7bc694d8",
+      "harness_path": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness",
+      "acceleration": {
+        "enabled": false,
+        "w4_backend": "tile_dequant",
+        "split_mlps": 0,
+        "packed_linears": 0,
+        "int8_linears": 0,
+        "svd_projections": 0,
+        "dense_bf16": "PyTorch GEMM",
+        "int8_baseline": "fused packed INT8 dequantization and GEMM"
+      },
+      "timing_scope": "HFLM loglikelihood including first-use kernel compilation; concurrent GPU workloads",
+      "source_harness": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness"
+    }
+  }
+}

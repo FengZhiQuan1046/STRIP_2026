@@ -29,7 +29,7 @@ class HybridTests(unittest.TestCase):
             with self.subTest(rho=rho):
                 model=make().bfloat16();data=guide();events=[]
                 b=compress(model,data,self.settings(rho),progress=events.append)
-                self.assertEqual(b['algorithm'],'hybrid_qkvo_prune_mlp_w4_v1')
+                self.assertEqual(b['algorithm'],'hybrid_deu_projection_action_kl_v2')
                 self.assertGreaterEqual(b['actual_savings'],rho)
                 self.assertLessEqual(b['actual_savings'],rho+.005)
                 self.assertEqual(b['after']['total_bytes'],tensor_bytes(model))

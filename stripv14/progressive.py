@@ -38,7 +38,7 @@ def fit_attention_output(layer,record,ridge,max_positions):
     xs=[];ys=[];current=[];device=next(layer.parameters()).device
     handle=layer.self_attn.o_proj.register_forward_pre_hook(lambda m,a:current.append(a[0].detach()))
     try:
-        fit=record['probes'][:max(1,len(record['probes'])//2)]
+        fit=record.get('fit_probes',record['probes'][:max(1,len(record['probes'])//2)])
         for probe in fit:
             current.clear()
             layer(*move(probe['args'],device),**move(probe['kwargs'],device))
@@ -63,7 +63,7 @@ def fit_block_down(layer,record,ridge,max_positions):
     handles=[layer.mlp.down_proj.register_forward_pre_hook(lambda m,a:values.update(z=a[0].detach())),
         layer.post_attention_layernorm.register_forward_pre_hook(lambda m,a:values.update(u=a[0].detach()))]
     try:
-        fit=record['probes'][:max(1,len(record['probes'])//2)]
+        fit=record.get('fit_probes',record['probes'][:max(1,len(record['probes'])//2)])
         for probe in fit:
             layer(*move(probe['args'],device),**move(probe['kwargs'],device))
             x=values['z'].reshape(-1,values['z'].shape[-1]).float()

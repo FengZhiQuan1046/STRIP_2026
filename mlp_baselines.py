@@ -1,4 +1,4 @@
-"""Evaluation only. Same prompt files and frozen answer scoring as STRIPv11."""
+"""Frozen MLP baselines: native GISP scoring by default; explicit legacy answer-letter mode."""
 import argparse
 import json
 import traceback
@@ -47,7 +47,26 @@ def convert(base, mode):
     return base.eval()
 
 
+@torch.no_grad()
+def evaluate_gisp_task(base,tokenizer,args,task,output):
+    from stripv14.evaluation import Loader,evaluate as gisp_evaluate
+    dest=output/task/args.run
+    if (dest/'metrics.json').exists():raise FileExistsError('Use a fresh baseline run: '+str(dest))
+    loader=Loader(task,tokenizer,batch=args.batch);score,_=gisp_evaluate(base,loader,'cuda')
+    result=dict(run=args.run,mode=args.mode,model=args.model,task=task,optimization_steps=0,
+        mlp_weight_bits=BITS[args.mode],model_tensor_bytes=tensor_bytes(base),attention_modified=False,
+        execution_backend='Reference PyTorch dequantization/GEMM',**score)
+    dest.mkdir(parents=True,exist_ok=True)
+    with (dest/'predictions.jsonl').open('w') as f:
+        for row in loader.last_predictions:f.write(json.dumps(row,ensure_ascii=False)+'\n')
+    formatted=json.dumps(result,indent=2,ensure_ascii=False)+'\n'
+    (dest/'metrics.json').write_text(formatted)
+    with args.task_log.open('a') as f:f.write(formatted)
+    print(formatted,flush=True)
+
+
 def evaluate_task(base, tokenizer, args, task, output):
+    if args.evaluation_protocol=='gisp':return evaluate_gisp_task(base,tokenizer,args,task,output)
     path = Path('cache/stripv6_reasoning_matched_raw') / f'{task}-eval.jsonl'
     rows = [json.loads(line) for line in path.read_text().splitlines()]
     choices = [['no','yes'] if task == 'boolq' else choice_labels(r['prompt']) for r in rows]
@@ -95,6 +114,7 @@ def main():
     p.add_argument('--model', required=True)
     p.add_argument('--run', required=True)
     p.add_argument('--batch', type=int, default=16)
+    p.add_argument('--evaluation-protocol',choices=['gisp','legacy_answer_letter'],default='gisp')
     p.add_argument('--tasks', nargs='+', choices=LENGTH, default=list(LENGTH))
     args = p.parse_args()
     output = Path('outputs/baselines') / args.mode / args.model.split('/')[-1]
@@ -109,6 +129,7 @@ def main():
     failed = []
     for task in args.tasks:
         log_dir = Path('logs/baselines') / args.mode / args.model.split('/')[-1] / task
+        if args.evaluation_protocol=='gisp':log_dir=log_dir/args.run
         log_dir.mkdir(parents=True, exist_ok=True)
         args.task_log = log_dir / f'logging_{args.mode}.log'
         with args.task_log.open('a') as log:

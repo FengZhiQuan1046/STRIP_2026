@@ -19,7 +19,7 @@ def table(path,rows):
         w=csv.DictWriter(f,fieldnames=fields);w.writeheader();w.writerows(rows)
 
 
-def update(run,compression='structural'):
+def update(run,compression='structural',scores_only=False):
     dest=ROOT/'logs/summaries/stripv14'/run;dest.mkdir(parents=True,exist_ok=True)
     allrows=[];groups=[];complete=0
     for model in MODELS:
@@ -54,7 +54,7 @@ def update(run,compression='structural'):
                     likelihood_ms=score['evaluation_ms_per_example'],model_memory_GiB=b['after']['total_bytes']/2**30,
                     peak_memory_GiB=score['peak_cuda_allocated_bytes']/2**30 if score.get('peak_cuda_allocated_bytes') else '',
                     source=str(root/('save_'+str(b['requested_savings']).replace('.','p'))/'metrics.json'),
-                    accuracy_comparable=True,measurement_conditions='V14 concurrent GPU0 lanes; full likelihood-loop timing')
+                    accuracy_comparable=True,measurement_conditions='Resource measurements disabled' if scores_only else 'V14 concurrent lanes; full likelihood-loop timing')
                 local.append(row)
                 for old in history['baselines']:
                     if old.get('dataset')!=task or not old.get('available'):continue
@@ -76,6 +76,7 @@ def update(run,compression='structural'):
         table(root/'resources_vs_historical.csv',deltas)
         for metric,name,label in [('peak_memory_GiB','peak_memory_comparison','Peak allocated GPU memory (GiB)'),
                                   ('likelihood_ms','latency_bar_comparison','Likelihood latency (ms/example)')]:
+            if scores_only:continue
             fig=Figure(figsize=(18,10));axes=fig.subplots(2,4).flatten()
             methods=['baselinebf16','baseline8bit','baseline4bit','ratio_0.5']+['V14 save '+format(v,'.0%') for v in [.2,.3,.4,.5]]
             for ax,task in zip(axes,TASKS):
@@ -94,6 +95,7 @@ def update(run,compression='structural'):
             ('likelihood_ms','latency_comparison','Likelihood ms/example'),
             ('model_memory_GiB','model_memory_comparison','Model tensor storage (GiB)'),
             ('peak_memory_GiB','peak_memory_comparison','Peak allocated CUDA memory (GiB)')]:
+        if scores_only and field!='accuracy_pct':continue
         values=np.full((len(groups),len(TASKS)),np.nan)
         for i,(model,method) in enumerate(groups):
             for j,task in enumerate(TASKS):
@@ -106,7 +108,7 @@ def update(run,compression='structural'):
         for (i,j),value in np.ndenumerate(values):
             ax.text(j,i,'—' if np.isnan(value) else f'{value:.2f}',ha='center',va='center',fontsize=8,
                 color='white' if value>.6*maximum else 'black')
-        ax.set_title('STRIPv14 | '+title+'\nHistorical timings differ; incompatible historical scores omitted; — = missing/pending')
+        ax.set_title('STRIPv14 | '+title+'\n'+('Reasoning scores only; — = missing/pending' if scores_only else 'Historical timings differ; incompatible historical scores omitted; — = missing/pending'))
         fig.tight_layout();fig.savefig(dest/(name+'.png'),dpi=160)
     status=dict(run=run,updated_at=datetime.now(timezone.utc).isoformat(),completed_targets=complete,expected_targets=12,
         source_only='reads prior baselines and new V14 outputs; no inference executed')
@@ -115,7 +117,7 @@ def update(run,compression='structural'):
 
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--run',required=True);p.add_argument('--compression',choices=['structural','mixed_w4a16','hybrid_qkvo_w4'],default='hybrid_qkvo_w4');p.add_argument('--interval',type=int,default=30);p.add_argument('--once',action='store_true')
+    p=argparse.ArgumentParser();p.add_argument('--run',required=True);p.add_argument('--compression',choices=['structural','mixed_w4a16','hybrid_qkvo_w4'],default='hybrid_qkvo_w4');p.add_argument('--scores-only',action='store_true');p.add_argument('--interval',type=int,default=30);p.add_argument('--once',action='store_true')
     args=p.parse_args();last=None
     while True:
         files=[]
@@ -124,7 +126,7 @@ def main():
             files+=list(root.glob('save_*/metrics.json'))+list(root.glob('historical_baselines.json'))
         signature=tuple((str(f),f.stat().st_mtime_ns,f.stat().st_size) for f in sorted(files) if f.exists())
         if signature!=last:
-            complete=update(args.run,args.compression);last=signature
+            complete=update(args.run,args.compression,args.scores_only);last=signature
             print(json.dumps(dict(event='plot_update',completed_targets=complete),indent=2),flush=True)
             if complete==12:return
         if args.once:return

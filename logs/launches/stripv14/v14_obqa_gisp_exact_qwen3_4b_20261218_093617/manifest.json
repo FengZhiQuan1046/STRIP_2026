@@ -1,0 +1,29 @@
+{
+  "run": "v14_obqa_gisp_exact_qwen3_4b_20261218_093617",
+  "gpu": 0,
+  "model": "Qwen/Qwen3-4B",
+  "datasets": [
+    "obqa"
+  ],
+  "baselines": [
+    "baselinebf16",
+    "baseline8bit",
+    "baseline4bit"
+  ],
+  "v14_savings": [
+    0.2,
+    0.3
+  ],
+  "calibration": "Native GISP get_openbookqa; all four options; all returned records consumed",
+  "seed": 0,
+  "max_tokens": 73142,
+  "token_budget_reference": "512000 / 7, matching OBQA share of GISP cmqa_no_pad reference config",
+  "baseline_reuse": false,
+  "official_test_samples": 500,
+  "metrics": [
+    "acc",
+    "acc_norm"
+  ],
+  "resources": true,
+  "layer_dimension_plots": true
+}

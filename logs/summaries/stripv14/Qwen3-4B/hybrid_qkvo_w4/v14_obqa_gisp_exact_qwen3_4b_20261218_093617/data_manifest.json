@@ -1,0 +1,35 @@
+{
+  "protocol": "GISP get_openbookqa unmodified source definitions",
+  "source": "/workspace/P78123011/GISP/modules/data/data_prune_ds.py",
+  "source_sha256": "acd3b5cccecc3c1e65ba29baf173810b53ef4e298fed1c6ccad5058601d4ea0e",
+  "seed": 0,
+  "max_tokens": 73142,
+  "used_tokens": 73124,
+  "reference_budget": "GISP cmqa_no_pad: total_budget=512000 / 7 tasks",
+  "questions": 1211,
+  "option_sequences": 4844,
+  "positive_sequences": 1211,
+  "negative_sequences": 3633,
+  "sequence_length": 39,
+  "actual_length_min": 39,
+  "actual_length_max": 42,
+  "tensor_sha256": "c344442734e9eed62c092733aecd09811136f9e2a49b35dc785fd6296e3ce85c",
+  "cache_alias": {
+    "requested": "allenai/openbookqa",
+    "cached": "openbookqa",
+    "config": "main"
+  },
+  "all_options_consumed_by_capture": true,
+  "labels_and_positive_flags_preserved": true,
+  "search_question_range": [
+    1211,
+    1275
+  ],
+  "verify_question_range": [
+    1275,
+    1307
+  ],
+  "evaluation": "GISP lm_eval zero-shot openbookqa test, all 500 examples; acc and acc_norm",
+  "calibration_objective": "V14 block reconstruction; GISP preprocessing reused, not its pruning optimizer",
+  "tensor_artifact": "npz_artifacts/stripv14/Qwen3-4B/hybrid_qkvo_w4/v14_obqa_gisp_exact_qwen3_4b_20261218_093617/calibration/gisp_obqa_calibration.npz"
+}

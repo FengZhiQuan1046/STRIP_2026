@@ -1,0 +1,200 @@
+{
+  "arcc": {
+    "native_builder": true,
+    "source": "get_arc_challenge",
+    "options": [
+      {
+        "context": "Question: Which is true about reproduction for both an amoeba and a paramecium?\nAnswer:",
+        "continuation": "Both can conjugate.",
+        "is_positive": false,
+        "padding_tokens": 70
+      },
+      {
+        "context": "Question: Which is true about reproduction for both an amoeba and a paramecium?\nAnswer:",
+        "continuation": "Neither can conjugate.",
+        "is_positive": false,
+        "padding_tokens": 70
+      },
+      {
+        "context": "Question: Which is true about reproduction for both an amoeba and a paramecium?\nAnswer:",
+        "continuation": "An amoeba can conjugate, but a paramecium cannot.",
+        "is_positive": false,
+        "padding_tokens": 60
+      },
+      {
+        "context": "Question: Which is true about reproduction for both an amoeba and a paramecium?\nAnswer:",
+        "continuation": "A paramecium can conjugate, but an amoeba cannot.",
+        "is_positive": true,
+        "padding_tokens": 60
+      }
+    ]
+  },
+  "arce": {
+    "native_builder": true,
+    "source": "get_arc_easy",
+    "options": [
+      {
+        "context": "Question: Which structure surrounds and protects an animal cell?\nAnswer:",
+        "continuation": "Nucleus",
+        "is_positive": false,
+        "padding_tokens": 65
+      },
+      {
+        "context": "Question: Which structure surrounds and protects an animal cell?\nAnswer:",
+        "continuation": "Vacuole",
+        "is_positive": false,
+        "padding_tokens": 65
+      },
+      {
+        "context": "Question: Which structure surrounds and protects an animal cell?\nAnswer:",
+        "continuation": "Cytoplasm",
+        "is_positive": false,
+        "padding_tokens": 65
+      },
+      {
+        "context": "Question: Which structure surrounds and protects an animal cell?\nAnswer:",
+        "continuation": "Cell membrane",
+        "is_positive": true,
+        "padding_tokens": 66
+      }
+    ]
+  },
+  "boolq": {
+    "native_builder": true,
+    "source": "get_boolq",
+    "options": [
+      {
+        "context": "Agonist-antagonist -- In pharmacology the term agonist-antagonist or mixed agonist/antagonist is used to refer to a drug which under some conditions behaves as an agonist (a substance that fully activates the receptor that it binds to) while under other conditions, behaves as an antagonist (a substance that binds to a receptor but does not activate and can block the activity of other agonists).\nQuestion: can a drug be an agonist and antagonist?\nAnswer:",
+        "continuation": "Yes",
+        "is_positive": true,
+        "padding_tokens": 263
+      },
+      {
+        "context": "Agonist-antagonist -- In pharmacology the term agonist-antagonist or mixed agonist/antagonist is used to refer to a drug which under some conditions behaves as an agonist (a substance that fully activates the receptor that it binds to) while under other conditions, behaves as an antagonist (a substance that binds to a receptor but does not activate and can block the activity of other agonists).\nQuestion: can a drug be an agonist and antagonist?\nAnswer:",
+        "continuation": "No",
+        "is_positive": false,
+        "padding_tokens": 263
+      }
+    ]
+  },
+  "hellaswag": {
+    "native_builder": true,
+    "source": "get_hellaswag",
+    "options": [
+      {
+        "context": "Tango: The three continue to dance until the man in the black tank top picks the woman up and throws her to the ground and leaves the dance floor. The man in the suit and the woman",
+        "continuation": "take a bow before leaving.",
+        "is_positive": false,
+        "padding_tokens": 79
+      },
+      {
+        "context": "Tango: The three continue to dance until the man in the black tank top picks the woman up and throws her to the ground and leaves the dance floor. The man in the suit and the woman",
+        "continuation": "on the dance floor begin still dancing and ends by just walking away letting the woman who is clapping clap.",
+        "is_positive": false,
+        "padding_tokens": 63
+      },
+      {
+        "context": "Tango: The three continue to dance until the man in the black tank top picks the woman up and throws her to the ground and leaves the dance floor. The man in the suit and the woman",
+        "continuation": "continue to dance alone.",
+        "is_positive": true,
+        "padding_tokens": 80
+      },
+      {
+        "context": "Tango: The three continue to dance until the man in the black tank top picks the woman up and throws her to the ground and leaves the dance floor. The man in the suit and the woman",
+        "continuation": "use their hands to throw a laugh and the man wearing the suit unfolds and throws the woman onto a couch in the back and knocks her down, they laugh, and all the people around them clap.",
+        "is_positive": false,
+        "padding_tokens": 45
+      }
+    ]
+  },
+  "obqa": {
+    "native_builder": true,
+    "source": "get_openbookqa",
+    "options": [
+      {
+        "context": "If a person wants to move heat quickly, they could use the sun's warmth. The best thing for absorbing it would be",
+        "continuation": "a brass sheet",
+        "is_positive": true,
+        "padding_tokens": 11
+      },
+      {
+        "context": "If a person wants to move heat quickly, they could use the sun's warmth. The best thing for absorbing it would be",
+        "continuation": "a wool cap",
+        "is_positive": false,
+        "padding_tokens": 11
+      },
+      {
+        "context": "If a person wants to move heat quickly, they could use the sun's warmth. The best thing for absorbing it would be",
+        "continuation": "a rubber duck",
+        "is_positive": false,
+        "padding_tokens": 11
+      },
+      {
+        "context": "If a person wants to move heat quickly, they could use the sun's warmth. The best thing for absorbing it would be",
+        "continuation": "a plastic ball",
+        "is_positive": false,
+        "padding_tokens": 11
+      }
+    ]
+  },
+  "piqa": {
+    "native_builder": true,
+    "source": "get_piqa",
+    "options": [
+      {
+        "context": "Question: How can I eat chinese take out without getting a paper plate or eating out of the package directly?\nAnswer:",
+        "continuation": "Chinese takeout boxes have a unique design, if you unfold the package it will fold out into a stylized sort of plate that you can eat off of.",
+        "is_positive": true,
+        "padding_tokens": 78
+      },
+      {
+        "context": "Question: How can I eat chinese take out without getting a paper plate or eating out of the package directly?\nAnswer:",
+        "continuation": "Chinese takeout boxes have a unique design, if you unfold the package it will fold out into a stylized sort of box that you can eat off of.",
+        "is_positive": false,
+        "padding_tokens": 78
+      }
+    ]
+  },
+  "siqa": {
+    "native_builder": false,
+    "source": "GISP social_iqa task-derived extension",
+    "options": [
+      {
+        "context": "Q: Tracy protected Austin's flowers from the sun because the sun was too hot and would kill them. What will happen to Tracy?\nA:",
+        "continuation": " be happy that Tracy took care of the flowers",
+        "is_positive": false,
+        "padding_tokens": 10
+      },
+      {
+        "context": "Q: Tracy protected Austin's flowers from the sun because the sun was too hot and would kill them. What will happen to Tracy?\nA:",
+        "continuation": " be needed",
+        "is_positive": false,
+        "padding_tokens": 17
+      },
+      {
+        "context": "Q: Tracy protected Austin's flowers from the sun because the sun was too hot and would kill them. What will happen to Tracy?\nA:",
+        "continuation": " be glad their flowers survived",
+        "is_positive": true,
+        "padding_tokens": 14
+      }
+    ]
+  },
+  "winogrande": {
+    "native_builder": true,
+    "source": "get_winogrande",
+    "options": [
+      {
+        "context": "Katrina wanted rosehip tea but Samantha did not because Katrina",
+        "continuation": "hated the smell when it boiled.",
+        "is_positive": false,
+        "padding_tokens": 13
+      },
+      {
+        "context": "Katrina wanted rosehip tea but Samantha did not because Samantha",
+        "continuation": "hated the smell when it boiled.",
+        "is_positive": true,
+        "padding_tokens": 13
+      }
+    ]
+  }
+}

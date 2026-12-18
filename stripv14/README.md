@@ -1,8 +1,22 @@
 # STRIPv14 implementation
 
-V14 constructs a single structural BF16 student per model and global byte target. Its revised default jointly selects independent QK/VO dimensions and MLP channels one complete layer at a time using block-output reconstruction at matched bytes. Existing V13 modes are unchanged.
+V14 constructs one compressed student per model and global byte target. Its revised default jointly selects independent QK/VO dimensions and MLP precision assignments one complete layer at a time. Candidate actions compete on incremental original-teacher response KL; saved bytes constrain the target and do not divide the selection score. Existing V13 modes are unchanged.
 
 The current CLI/launcher default is `hybrid_qkvo_w4`: QK and VO are structurally reduced in BF16; MLP channels are retained and partitioned into coupled Gate/Up/Down BF16/INT4 branches. `--compression structural` and `--compression mixed_w4a16` preserve the earlier methods.
+
+The revised hybrid default uses `--hybrid-attention-policy protected` and reports `hybrid_deu_projection_action_kl_v2`. Both Attention coordinates and MLP channels are proposed from projected SVD-DEU importance. Attention removes original row/column coordinates; MLP proposal risk additionally measures actual quantization perturbation. Finalists run through the same remaining model and compete on incremental original-teacher response KL, with storage used only as a hard constraint. Separate attention-output/map and MLP-quantization checks remain visible. The original source singular components are not deleted.
+
+Attention width removal is capped at 25% per layer. Its global storage-saving allowance is the minimum needed after maximum MLP quantization plus 2% of original Attention bytes, bounded by available widths. These are protective experimental defaults, not proven optimal values. `--hybrid-attention-policy legacy` reproduces the previous action-selection path. Existing active runs are not modified.
+
+## Dataset protocol defaults
+
+`--calibration-protocol gisp` and public `data.prepare` now use native all-option GISP builders for all seven available tasks. SIQA is an explicitly labeled task-derived three-choice extension; the native source has no SIQA calibration builder. BoolQ retains its passage; HellaSwag keeps the native cleaning; Winogrande normalizes its string answer for the native integer comparison. Variable ARC choices, two/three-option tasks and whole-question fit/selection splits are supported.
+
+Default seed is 0 and total token budget is 512000 across selected tasks; `--gisp-max-tokens` is a per-task override. The historical positive-only sampler requires `--calibration-protocol balanced`. `mlp_baselines.py` defaults to GISP evaluation, with explicit legacy answer-letter mode. Native metric availability, YAML/source hashes, corrections and actual split/sample counts are recorded. Both acc and acc_norm are retained when the native task defines them; the display-primary metric is identified separately.
+
+Audit all official inputs/labels and sample scoring with `python tests/check_stripv14_gisp_all.py`. Results are in `logs/verification/stripv14/gisp_all_datasets/dataset_protocol_audit.csv`. These checks do not launch pretrained experiments or rewrite historical results.
+
+Run `python tests/check_stripv14_gisp_calibration_all.py` to check all eight tasks together through calibration, feature capture, whole-question fit/selection splitting and compression with a small random model. Readable calibration and evaluation input examples are saved beside the audit CSV; token arrays are stored under `npz_artifacts`.
 
 ## Run
 

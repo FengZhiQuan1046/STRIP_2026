@@ -8,9 +8,119 @@ The primary structural V14 path is implemented in [stripv14/](stripv14/README.md
 
 The earlier `structural` variant uses BF16 structural compression in both attention and MLPs. The current hybrid default uses dense BF16 structural attention and BF16/INT4 MLP channel branches. V13-style BF16/INT4 MLPs are a matched-storage control and an optional hybrid variant, identified separately. A reduced bit width and a physically reduced dimension are different operations even when their storage savings match.
 
-### 1.1 Current default: QK/VO pruning with MLP BF16/INT4
+### 1.1 Current default: DEU-projected structural units with action-specific risk
 
-The current implemented default is `--compression hybrid_qkvo_w4`, algorithm `hybrid_qkvo_prune_mlp_w4_v1`, in [stripv14/hybrid.py](../stripv14/hybrid.py). This method addresses both dimension-pruning accuracy loss in MLPs and the overhead of mixed-precision attention projections. Historical runs are preserved in their existing method/run directories.
+The current default remains named V14, using `--compression hybrid_qkvo_w4 --hybrid-attention-policy protected`. Its algorithm identifier is `hybrid_deu_projection_action_kl_v2`. Existing v1 runs are not modified or reinterpreted. The implementation is in [deu_projection.py](../stripv14/deu_projection.py), [hybrid_policy.py](../stripv14/hybrid_policy.py), and [hybrid.py](../stripv14/hybrid.py).
+
+The shared principle for Attention and MLP is:
+
+1. Score SVD DEUs using calibration-dependent output contribution.
+2. Project those scores back onto original matrix coordinates / intermediate channels.
+3. Propose physically executable structural or precision actions.
+4. Evaluate the **actual action**, using separate deletion and quantization diagnostics.
+5. Compare feasible joint candidates in a common final-model response space, at measured matched storage saving.
+
+This is **DEU-guided coordinate/channel selection**, not direct deletion of singular components. Every source SVD component remains available when choosing the original coordinate subset. There is no source-DEU truncation followed by a second dimension reduction.
+
+#### DEU importance and projection
+
+For a local matrix $W=U\Sigma V^T$, a basic component score is
+
+$$
+s_i=\mathbb E_w\left[\left(\sigma_i v_i^Tx\right)^2\right].
+$$
+
+V component scores additionally include their effect through the corresponding O blocks. MLP Up scores include the original gate activity and Down-column gains; MLP Down scores use actual gated activations. These are contribution proxies, not independent nonlinear task losses. In particular, gating and downstream transformations can introduce interactions between components.
+
+Normalize the component scores within each source block. The projected importance of an **output row** is
+
+$$
+I_j^{\mathrm{out}}=\sum_i\bar s_i U_{ji}^2,
+$$
+
+and that of an **input column** is
+
+$$
+I_j^{\mathrm{in}}=\sum_i\bar s_i V_{ji}^2.
+$$
+
+Diagnostics separately retain contributions from the highest-scoring DEUs covering 80% of normalized component energy and the remaining DEUs. This high/low split is diagnostic: neither set is deleted as a set of singular components. The sum of their projected contributions determines the proposal importance.
+
+Attention uses output-row projections for Q/K/V and input-column projections for O. Q and K coordinate importances are aggregated across heads; rotary-pair members are kept or deleted together, preserving original frequencies. For each KV group, V importance and the corresponding query-head O importance select the same value coordinates. V rows and matching O columns are physically sliced, without an arbitrary eigenbasis rotation. O still maps back to the original residual width.
+
+MLP uses the same projection principle: Up's left singular vectors and Down's right singular vectors map scored DEUs onto intermediate channels. Their normalized projected importances are averaged. Gate/Up rows and Down columns share the resulting channel membership. Original activations are not assumed to be individual DEUs.
+
+#### Deletion and quantization have different perturbations
+
+Deleting a contribution removes it in full; quantization retains an approximation. Their weight perturbations differ:
+
+$$
+\Delta W_{\mathrm{delete}}=-W_{\mathrm{unit}},
+\qquad
+\Delta W_{\mathrm{quant}}=\mathcal D(Q_4(W_{\mathrm{unit}}))-W_{\mathrm{unit}}.
+$$
+
+Consequently, a high-importance DEU/channel need not incur high quantization error. An exactly representable high-importance weight can have zero quantization perturbation. Conversely, a low-activity channel is not automatically a safe quantization choice.
+
+For an MLP channel, the proposal computes the actual Gate/Up quantized activation $\widehat z_j$ and a quantized Down-vector reference. Its perturbation proxy is
+
+$$
+e_j=\mathbb E_w\left[\|D[:,j]z_j-\widehat D[:,j]\widehat z_j\|_2^2\right].
+$$
+
+With original contribution energy $c_j$, the ordering score is
+
+$$
+q_j=I_j\frac{e_j}{c_j+\epsilon}.
+$$
+
+Lower scores are proposed for INT4 first. This is a DEU-weighted **relative quantization-noise proposal**, not deletion energy. Full-matrix Down grouping is used for this cheap proposal; actual selected-column packing changes scale/padding groups, so the assembled narrow MLP is separately evaluated in its real representation.
+
+Attention deletion diagnostics measure attention-map KL and relative attention-output error. MLP diagnostics measure actual relative MLP-output error after packed quantization. The defaults are attention-map KL 0.01, attention-output error 0.02, and MLP quantization-output error 0.05. These are distinct, configurable checks; their raw scores are not added as though they shared a physical unit. They are experimental thresholds rather than established optimal constants.
+
+#### Common outcome for a fair tradeoff
+
+For each finalist, execute its current compressed block and the **same unchanged remaining decoder, final normalization and LM head**. The fixed target is the original complete BF16 model, cached from the initial calibration pass. Also measure the no-current-action baseline: the original current block on the already compressed prefix, passed through that same suffix. On complete multiple-choice GISP calibration groups (including 2/3/4/5 choices), use the resulting answer-token loglikelihoods to form teacher and candidate choice posteriors.
+
+The shared loss is
+
+$$
+L(a)=\mathbb E_x\left[D_{\mathrm{KL}}\left(p_T(\cdot\mid x)\|p_a(\cdot\mid x)\right)\right],
+\qquad
+R(a)=L(a)-L(\mathrm{no\ current\ action}).
+$$
+
+Candidates must satisfy the allocated storage target, including actual codes/scales/padding/index costs. Storage is used only to determine feasibility; it is not a divisor, reward, penalty or tie breaker in the selection score. Small storage differences inside the configured rounding tolerance receive no score bonus. Where full option groups are unavailable, the explicitly recorded fallback is KL of a full next-token distribution at a matched prediction position. Choice-posterior KL and next-token KL are different modes and must not be silently pooled across experiments.
+
+Among candidates inside the hard structural/storage bounds, choose the smallest incremental original-teacher response KL. The separate action thresholds are diagnostic quality checks, not asymmetric weights or precedence rules in this ranking. The score can be negative if an action partially compensates previous compression drift; absolute cumulative KL is reported separately. Correct-answer margin drop and local block error are tie breakers. If the selected candidate fails any action threshold, retain its measured score **within the hard structural/budget bounds** and mark quality failure. No quality failure is labeled as a pass. If no structurally/byte-feasible candidate exists, raise an explicit infeasibility error.
+
+Local block MSE remains a cheap pilot screen, not the final cross-operation objective. The shortlist contains at most three candidates and retains an Attention-intact / MLP-only anchor whenever feasible. Therefore this procedure is a bounded search with a common measured objective, not exhaustive or globally optimal allocation. The revised default requests up to 64 probes and retains whole question groups. Fit and selection alternate complete questions within each dataset; a question is never divided between the two. A single-group test fixture is explicitly marked as shared rather than called disjoint. All probes are training-side data; official scores never choose actions. Preserving teacher posteriors is not a proof of higher test accuracy, especially when the teacher itself answers incorrectly.
+
+#### Attention protection at high total savings
+
+Each layer may remove at most 25% of its original QK width and 25% of its VO width. An original width of 128 therefore retains at least 96; layer allocations remain adaptive, not fixed at 25%.
+
+Let $S$ be the required whole-model saved bytes and $C_M$ the sum of exact achievable all-INT4 MLP savings. Define
+
+$$
+S_{A,\min}=\max(0,S-C_M),
+\qquad
+S_{A,\max}=\min\left(C_A,S_{A,\min}+0.02B_{A,0}\right).
+$$
+
+Here $C_A$ includes the per-layer width bounds. The extra 2% is a fraction of original **Attention storage**, not of all model weights. The allocator reserves future MLP capacity and remaining Attention budget and accounts for actual attainable width steps. It never silently relaxes these protections to satisfy an aggressive target.
+
+For the existing Qwen3-4B layout, all-INT4 MLP weights save approximately 48.06% of original whole-model storage. Thus a 50% target needs at least approximately 8.27% Attention-storage reduction; the default global Attention limit is approximately 10.27%, compared with about 38% in the earlier failed 50% run. At 40% total saving, the default global Attention limit is 2%, compared with about 16% previously. These are capacity calculations and configured bounds, not measured accuracy improvements of this revision.
+
+#### Reproducibility and diagnostics
+
+New runs record algorithm identity, protection capacities/usage, both action-specific errors, absolute/incremental original-teacher response KL, the unnormalized selection score, and threshold status. Per-layer `compression_action_risks.csv` / `.png` display deletion and quantization diagnostics separately. Detailed SVD scores, high/low projections, selected coordinate memberships and MLP proposal errors are saved under `npz_artifacts`, not expanded into human-facing JSON.
+
+The prior `legacy` policy remains available for controlled ablations. Source-validated resume requires an unchanged source fingerprint. A run already executing the earlier policy keeps that loaded implementation; these source changes apply to fresh runs and must not be retroactively mixed into its results.
+
+### 1.2 Historical hybrid v1: QK/VO pruning with MLP BF16/INT4
+
+The earlier hybrid method is available with `--compression hybrid_qkvo_w4 --hybrid-attention-policy legacy`, algorithm `hybrid_qkvo_prune_mlp_w4_v1`, in [stripv14/hybrid.py](../stripv14/hybrid.py). This method addresses both dimension-pruning accuracy loss in MLPs and the overhead of mixed-precision attention projections. Historical runs are preserved in their existing method/run directories.
 
 | Object | Compression action | Deployment |
 | --- | --- | --- |
@@ -88,7 +198,7 @@ npz_artifacts/stripv14/{model}/save_{target}/hybrid_qkvo_w4/{run}/
 
 In addition to accuracy and resource comparisons, each target exports attention dimensions, MLP INT4 fractions, `hybrid_budget_allocation.png` / `.csv`, and precision-allocation plots. Numeric search traces and memberships are stored in NPZ artifacts. Local reconstruction scores and functional tests do not establish improved pretrained-model accuracy or speed; the official experiments determine those outcomes.
 
-### 1.2 Full-width mixed-precision alternative
+### 1.3 Full-width mixed-precision alternative
 
 The implemented `--compression mixed_w4a16` alternative addresses the accuracy loss caused by structural dimension deletion. It keeps **all original attention heads, Q/K/V dimensions, rotary frequencies, Q/K normalization and MLP channels**. Each Q/K/V/O and Gate/Up/Down matrix can independently store selected output rows as packed INT4 and the other rows as original BF16. It uses the same whole-model 20/30/40/50% byte-saving targets. This is a separate V14 method, not an overwrite of structural results.
 
@@ -560,13 +670,15 @@ The teacher is the original model for cumulative task comparison. A local refere
 
 For an attention candidate, recompute its output after the current compressed MLP. For an MLP candidate, use inputs produced by the current compressed attention. This is the concrete coupling between the two modules.
 
-Candidate priority may use
+Candidate selection minimizes the measured loss within the feasible storage set:
 
 $$
-\frac{\Delta\mathcal L(a)}{\Delta B(a)}
+a^\star=\arg\min_{a\in\mathcal A_{\mathrm{feasible}}}\Delta\mathcal L(a),
+\qquad
+B(a)\le B_{\mathrm{target}}.
 $$
 
-for positive byte-saving actions, subject to the whole-model byte target and legal shapes. Before finalizing shape choices, measure their kernel latency and eliminate candidates with unacceptable execution regressions. Byte-only greedy priority is an approximation, not a proof of a globally optimal accuracy/latency allocation.
+Storage defines feasibility only. Do not divide the loss by saved bytes/MiB or reward a candidate merely for saving more storage. Before finalizing shape choices, measure kernel latency and record execution regressions separately. The limited candidate search is not a proof of a globally optimal accuracy/latency allocation.
 
 ## 11. Implemented joint progressive construction and budget closure
 
@@ -857,3 +969,46 @@ Historical baselines and new model lanes have different GPU contention, warmup, 
 The hybrid experiment emits `layer_compression.csv` and line plots immediately after constructing the final compressed model, before official evaluation. `attention_dimensions_by_layer.png` reports original/retained/removed per-head widths and total Q/K/V output and O input dimensions. O output remains the original residual hidden width. `mlp_dimensions_by_layer.png` reports original/retained intermediate width, BF16 channels, INT4 channels and actual removed channels. INT4 channels remain present; the hybrid MLP has zero removed channels. `layer_compression_dimensions.png` combines the dimension views, and `layer_storage_savings.png` compares attention and MLP saved bytes by layer. All use zero-based layer indices.
 
 These files live with the other per-target figures in `logs/summaries/stripv14/{model}/hybrid_qkvo_w4/{run}/save_{target}/`. The underlying data are actual committed layer metadata, not nominal requested percentages.
+
+
+## Dedicated OBQA experiment with native GISP preprocessing
+
+The dedicated Qwen3-4B run uses `--tasks obqa --calibration-protocol gisp_obqa --seed 0 --gisp-max-tokens 73142`, with only V14 saving targets 0.2 and 0.3. `73142 = 512000 // 7` is the OBQA token share of the checked GISP `cmqa_no_pad` reference configuration; it is explicitly recorded, not inferred from a fixed question count. Fresh `baselinebf16`, `baseline8bit` and `baseline4bit` control runs quantize MLP weights only, preserve attention, and evaluate the same complete 500-question OBQA test split. No historical baseline score is substituted.
+
+`stripv14/gisp_obqa.py` executes the original `get_openbookqa`, sequence-length estimator and wrapper definitions from the local GISP source. Only the HF cache alias (`allenai/openbookqa` to its cached `openbookqa` alias) and cache directory are adapted; the function bodies and returned token IDs, labels, option order, positive flags and padding are unchanged. Native tensor hashes and GISP source hashes are recorded. All four options are used, including the three negative options. Any variable actual input lengths produced by the original builder are retained; artifacts store flattened arrays plus offsets without adding a new truncation/padding policy.
+
+The input adapter derives attention visibility from the final supervised answer token and retains the original padded token IDs. V14 capture consumes every returned option sequence, with one sampled visible feature position per sequence. Thus no 128-position early exit silently discards most of the GISP token-budget sample. This aligns input construction and source sample selection; V14 still uses its own reconstruction objective and feature-position statistics, rather than pretending to execute GISP's pruning optimizer. Positive flags and labels are preserved in NPZ artifacts. Additional V14 search/verification questions are disjoint training questions after the source-builder selection; the test set never selects pruning candidates.
+
+An exact host activation-prefix cache avoids rerunning the full decoder for every layer. After the original allocation pass, each finalized block propagates cached hidden states to the next block. Regression checks compare these cached features and probe targets against a complete model forward after modifying the upstream layer. No model checkpoint or activation cache is persisted as weights.
+
+V14-only packed kernels in `accel/v14_w4a16.py` use runtime token counts, avoiding separate Triton compilation for every sequence length. INT4/INT8 numerical checks cover padding, odd matrix widths and multiple token counts. The original GPU1 execution backend is unchanged. Model scores still use the GISP local zero-shot lm-evaluation-harness; both `acc` and `acc_norm` are reported. The fresh BF16 control additionally checks both metrics against GISP's native evaluator on all 500 test questions.
+
+Launcher: `cmd/stripv14_reasoning/obqa_gisp.py`. It starts a baseline lane, one V14 lane (0.2 then 0.3), and a read-only comparison watcher on GPU0. Baseline results are under `outputs/baselines/{mode}/Qwen3-4B/obqa/{run}/`; V14 results retain their method/target directories. The common five-method score table, two-metric accuracy curves, resource plots and progress JSON are in `logs/summaries/stripv14/{run}/`. Original per-layer dimension plots are retained alongside each V14 target.
+
+
+## All-dataset GISP protocol contract
+
+The default public `stripv14.data.prepare` and CLI `--calibration-protocol gisp` now use the common adapter in `stripv14/gisp_data.py`. `prepare_balanced` / `--calibration-protocol balanced` explicitly retain the historical positive-answer-only sampler. The OBQA compatibility entry delegates to the same adapter. Default seed is 0; total calibration budget is 512000 split across selected tasks, unless `--gisp-max-tokens` explicitly overrides the per-task budget. The older dedicated OBQA command still explicitly selects its 73142-token reference share. Exact budgets, source hashes and cache aliases are recorded.
+
+| Dataset | Calibration source | Formal evaluation split | Native reported metrics |
+| --- | --- | --- | --- |
+| ARC-Challenge | GISP `get_arc_challenge` | test | acc, acc_norm |
+| ARC-Easy | GISP `get_arc_easy` | test | acc, acc_norm |
+| BoolQ | GISP `get_boolq` | validation | acc |
+| HellaSwag | GISP `get_hellaswag` and its preprocessing | validation | acc, acc_norm |
+| OpenBookQA | GISP `get_openbookqa` | test | acc, acc_norm |
+| PIQA | GISP `get_piqa` | validation | acc, acc_norm |
+| SIQA | Explicit three-option extension derived from GISP task requests; no native calibration builder exists | validation | acc |
+| Winogrande | GISP `get_winogrande` with answer-type normalization | validation | acc |
+
+The seven native source function bodies are executed unchanged against the task's cached corpus. Dataset source signatures are checked before loading. BoolQ's standalone dataset schema is bridged to the cached SuperGLUE BoolQ corpus by exposing its label as a boolean `answer`, with passage content retained. Winogrande's native builder compares `answer` against integer 1 while the cached dataset stores strings; convert this field in the builder view so the positive option is correct. The formal Winogrande evaluator retains its original string-label schema. Literal/native token IDs and answer-label tensors remain identical; the known incorrect positive flags are intentionally corrected and counted.
+
+SIQA is not labeled native-builder parity: its extension uses corrected GISP task prompt/choice requests, every option, separate context/continuation tokenization, a 99th-percentile length estimate, token-budget sampling and padding. Its existing literal-placeholder choice-template bug is corrected and recorded in evaluation metadata. Neither exception is silently described as complete literal equivalence.
+
+Every native builder returns all positive and negative option sequences. ARC questions can have three or five options; BoolQ/PIQA/Winogrande have two, SIQA has three, and HellaSwag/OBQA have four. Question IDs, option counts, original ordering and positive flags accompany each sequence. Calibration interleaves **whole questions** across tasks; feature/probe capture must not assume four options. Semantic comparisons normalize over each question's actual option count. Fit/selection splitting preserves complete questions and records any single-group fixture overlap. All returned option inputs are consumed. V14 still samples one visible feature position per option and uses its own DEU/action objective; this is distinct from GISP's pruning statistics.
+
+Formal evaluation reuses GISP zero-shot task contexts, multiple-input handling, answer indexing, HFLM likelihood and `task.process_results`. It validates resolved nonempty choices and gold indices, catches missing BoolQ passages and unresolved SIQA templates, records exact sample count/split/task-YAML hash and retains every metric the task actually reports. `acc_norm` is not fabricated for tasks that only report `acc`. Choosing a primary display metric is a project presentation policy, not a claim that GISP requires that metric.
+
+The public `mlp_baselines.py` now defaults to `--evaluation-protocol gisp` for all eight tasks, writes each fresh run separately and shares the V14 evaluator. The old answer-letter path requires explicit `--evaluation-protocol legacy_answer_letter`. No historical metric or prediction is overwritten or silently relabeled as compatible.
+
+Validation artifacts are in `logs/verification/stripv14/gisp_all_datasets/`: `dataset_protocol_audit.csv` summarizes every dataset; its JSON records native source/correction provenance; `evaluation_examples.json` shows actual input contexts and continuations. The audit compares every official evaluation request and gold label against a separately instantiated GISP task, validates all training labels/choice counts, checks native calibration tensors and separately compares model scoring on two official examples per task. This does **not** claim to have rerun a pretrained model on every official example. SIQA uses its documented rendering correction in the reference comparison.

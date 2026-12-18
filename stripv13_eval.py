@@ -71,20 +71,21 @@ def evaluate(model, loader, device, reference=None):
             gold=choices.index(gold) if gold in choices else int(gold)
         golds.append(int(gold))
         digest.update(json.dumps([r.args for r in req],ensure_ascii=False).encode())
-    model_bytes=tensor_bytes(base)
+    resources=getattr(loader,"collect_resources",True)
+    model_bytes=tensor_bytes(base) if resources else None
     cuda = torch.device(device).type == 'cuda'
     with accelerated(base, enabled=getattr(loader,'accel',True), w4_backend=getattr(loader,'w4_backend','tile_dequant')) as report:
-        active_bytes=tensor_bytes(base)
-        allocated_before=torch.cuda.memory_allocated(device) if cuda else None
-        if cuda:
+        active_bytes=tensor_bytes(base) if resources else None
+        allocated_before=torch.cuda.memory_allocated(device) if cuda and resources else None
+        if cuda and resources:
             torch.cuda.synchronize(device)
             torch.cuda.reset_peak_memory_stats(device)
-        start = time.perf_counter()
+        start = time.perf_counter() if resources else None
         results = wrapped.loglikelihood(requests, disable_tqdm=True)
-        if cuda: torch.cuda.synchronize(device)
-        elapsed = time.perf_counter()-start
-        allocated = torch.cuda.max_memory_allocated(device) if cuda else None
-        reserved = torch.cuda.max_memory_reserved(device) if cuda else None
+        if cuda and resources: torch.cuda.synchronize(device)
+        elapsed = time.perf_counter()-start if resources else None
+        allocated = torch.cuda.max_memory_allocated(device) if cuda and resources else None
+        reserved = torch.cuda.max_memory_reserved(device) if cuda and resources else None
     values = torch.full((len(golds),max(lengths)), -1e30, dtype=torch.float32)
     normalized = values.clone()
     metric_values = {}
@@ -102,15 +103,16 @@ def evaluate(model, loader, device, reference=None):
     assert len(results)==sum(lengths) and torch.isfinite(logits).all()
     score=dict(**metrics,accuracy=metrics[primary],primary_metric=primary,samples=len(targets),
         margin=float((logits.gather(1,targets[:,None]).squeeze(1)-logits.scatter(1,targets[:,None],-torch.inf).logsumexp(1)).mean()),
-        evaluation_seconds=elapsed,evaluation_ms_per_example=1000*elapsed/len(targets),
-        evaluation_examples_per_second=len(targets)/elapsed,evaluation_batch_size=loader.batch_size,
+        evaluation_seconds=elapsed,evaluation_ms_per_example=1000*elapsed/len(targets) if resources else None,
+        evaluation_examples_per_second=len(targets)/elapsed if resources else None,evaluation_batch_size=loader.batch_size,
         registered_model_tensor_bytes=model_bytes,accelerated_model_tensor_bytes=active_bytes,
         cuda_allocated_before_evaluation_bytes=allocated_before,
-        evaluation_extra_peak_cuda_bytes=allocated-allocated_before if cuda else None,
+        evaluation_extra_peak_cuda_bytes=allocated-allocated_before if cuda and resources else None,
         peak_cuda_allocated_bytes=allocated,peak_cuda_reserved_bytes=reserved,
         evaluation_protocol='GISP local lm-eval 0.4.2; zero-shot; no chat template',
         request_sha256=digest.hexdigest(),harness_path=str(HARNESS),acceleration=report,
-        timing_scope='HFLM loglikelihood including first-use kernel compilation; concurrent GPU workloads')
+        resource_measurement_enabled=resources,
+        timing_scope='HFLM loglikelihood including first-use kernel compilation; concurrent GPU workloads' if resources else 'disabled')
     loader.calls += 1
     loader.last_score=score
     loader.last_predictions=[dict(id=i,prediction=int(logits[i].argmax()),reference=int(targets[i]),

@@ -1,0 +1,371 @@
+{
+  "version": "stripv14",
+  "model": "synthetic-qwen3",
+  "run": "v14_deu_projection_action_kl_smoke_20261218_102500",
+  "method": "hybrid_qkvo_w4",
+  "budget": {
+    "version": "stripv14",
+    "algorithm": "hybrid_deu_projection_action_kl_v2",
+    "settings": {
+      "savings": 0.55,
+      "tolerance": 0.005,
+      "min_head_dim": 4,
+      "head_alignment": 4,
+      "min_deu_rank": 2,
+      "couple_score_value": false,
+      "joint_progressive": true,
+      "mixed_precision": false,
+      "hybrid_precision": true,
+      "hybrid_attention_policy": "protected",
+      "deu_high_energy_coverage": 0.8,
+      "attention_max_prune_fraction": 0.25,
+      "attention_extra_budget_fraction": 0.15,
+      "attention_max_output_error": 0.02,
+      "attention_max_map_kl": 0.01,
+      "mlp_max_quantization_error": 0.05,
+      "quant_group_size": 64,
+      "quant_fused": true,
+      "width_alignment": 8,
+      "min_mlp_fraction": 0.25,
+      "max_positions": 16,
+      "probe_examples": 16,
+      "refresh_calibration": false,
+      "refit_down": true,
+      "ridge": 0.0001,
+      "temperature": true,
+      "block_error_threshold": 0.05,
+      "strict_bf16": true,
+      "coupled_refinement": true,
+      "require_fused": false
+    },
+    "before": {
+      "total_bytes": 262928,
+      "attention_bytes": 49280,
+      "mlp_bytes": 196608,
+      "fixed_bytes": 17040
+    },
+    "after": {
+      "total_bytes": 118048,
+      "attention_bytes": 43216,
+      "mlp_bytes": 57792,
+      "fixed_bytes": 17040
+    },
+    "after_attention": {
+      "total_bytes": 256864,
+      "attention_bytes": 43216,
+      "mlp_bytes": 196608,
+      "fixed_bytes": 17040
+    },
+    "requested_savings": 0.55,
+    "actual_savings": 0.5510253757682712,
+    "target_bytes": 118317,
+    "budget_met": true,
+    "layers": [
+      {
+        "layer": 0,
+        "original_head_dim": 16,
+        "score_dim": 16,
+        "value_dim": 16,
+        "original_q_heads": 4,
+        "original_kv_heads": 2,
+        "mlp_int4_channels": 248,
+        "pilot_error": 0.000981642777333036,
+        "saved_bytes": 68160,
+        "attention_output_error": 0.0,
+        "attention_map_kl": 0.0,
+        "teacher_response_kl": 1.8508784705772996e-05,
+        "semantic_metric": "suffix next-token distribution KL",
+        "mlp_quantization_error": 0.029381828382611275,
+        "action_quality_accepted": true,
+        "semantic_kl_per_saved_MiB": 0.00028473983907923453,
+        "mlp_selector": "DEU projected importance times relative actual quantization perturbation",
+        "progressive": true,
+        "residual_hidden_size": 64,
+        "mlp_original_width": 256,
+        "mlp_width": 256,
+        "mlp_int4_fraction": 0.96875,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 15872,
+            "total_weight_count": 16384,
+            "int4_rows": 248,
+            "total_rows": 256,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 15872,
+            "total_weight_count": 16384,
+            "int4_rows": 248,
+            "total_rows": 256,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 15872,
+            "total_weight_count": 16384,
+            "int4_rows": null,
+            "total_rows": 64,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 4096,
+            "int4_rows": 0,
+            "total_rows": 64,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2048,
+            "int4_rows": 0,
+            "total_rows": 32,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2048,
+            "int4_rows": 0,
+            "total_rows": 32,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 4096,
+            "int4_rows": 0,
+            "total_rows": 64,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 0,
+        "mlp_saved_bytes": 68160,
+        "block_probe_relative_squared_error": 0.0009526627254672348,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 3,
+        "skipped_backends": [],
+        "validation_probe_examples": 1
+      },
+      {
+        "layer": 1,
+        "original_head_dim": 16,
+        "score_dim": 12,
+        "value_dim": 12,
+        "original_q_heads": 4,
+        "original_kv_heads": 2,
+        "temperature_gain": 0.9448804259300232,
+        "value_projection_relative_squared_errors": [
+          0.2225646823644638,
+          0.20840324461460114
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 64,
+            "removed": 0
+          },
+          "k": {
+            "original": 32,
+            "removed": 0
+          },
+          "v": {
+            "original": 32,
+            "removed": 0
+          },
+          "o": {
+            "original": 64,
+            "removed": 0
+          }
+        },
+        "coordinate_selection": "DEU energy projected onto original rows/columns; no source-DEU deletion",
+        "deu_high_energy_coverage": 0.8,
+        "mlp_int4_channels": 256,
+        "pilot_error": 0.076911311596632,
+        "saved_bytes": 76720,
+        "attention_output_error": 0.2582246661186218,
+        "attention_map_kl": 0.08833476155996323,
+        "teacher_response_kl": 0.0008666571229696274,
+        "semantic_metric": "suffix next-token distribution KL",
+        "mlp_quantization_error": 0.036072418093681335,
+        "action_quality_accepted": false,
+        "semantic_kl_per_saved_MiB": 0.011845097228558393,
+        "mlp_selector": "DEU projected importance times relative actual quantization perturbation",
+        "progressive": true,
+        "residual_hidden_size": 64,
+        "mlp_original_width": 256,
+        "mlp_width": 256,
+        "mlp_int4_fraction": 1.0,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 16384,
+            "total_weight_count": 16384,
+            "int4_rows": 256,
+            "total_rows": 256,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 16384,
+            "total_weight_count": 16384,
+            "int4_rows": 256,
+            "total_rows": 256,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 16384,
+            "total_weight_count": 16384,
+            "int4_rows": null,
+            "total_rows": 64,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 3072,
+            "int4_rows": 0,
+            "total_rows": 48,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 1536,
+            "int4_rows": 0,
+            "total_rows": 24,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 1536,
+            "int4_rows": 0,
+            "total_rows": 24,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 3072,
+            "int4_rows": 0,
+            "total_rows": 64,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 6064,
+        "mlp_saved_bytes": 70656,
+        "block_probe_relative_squared_error": 0.07815183699131012,
+        "local_quality_accepted": false,
+        "mlp_local_quality_accepted": false,
+        "candidate_count": 1,
+        "skipped_backends": [],
+        "validation_probe_examples": 1
+      }
+    ],
+    "source_deus": {
+      "original": 384,
+      "removed": 48,
+      "by_projection": {
+        "q": {
+          "original": 128,
+          "removed": 16
+        },
+        "k": {
+          "original": 64,
+          "removed": 8
+        },
+        "v": {
+          "original": 64,
+          "removed": 8
+        },
+        "o": {
+          "original": 128,
+          "removed": 16
+        }
+      },
+      "definition": "Executable removed coordinates; DEUs guide selection but are not deleted"
+    },
+    "source_deu_components_removed": 0,
+    "attention_coordinates_removed": 48,
+    "attention_protection": {
+      "required_saved_bytes": 144611,
+      "mlp_capacity_saved_bytes": 141312,
+      "minimum_attention_saved_bytes": 3299,
+      "maximum_attention_saved_bytes": 10691,
+      "max_per_layer_prune_fraction": 0.25,
+      "extra_attention_budget_fraction": 0.15,
+      "actual_attention_saved_bytes": 6064
+    },
+    "mlp_plan": {
+      "removed_channels": [
+        0,
+        0
+      ]
+    },
+    "quality_accepted": false,
+    "mlp_dimensions_preserved": true,
+    "quality_scope": "Training-only pilot/selection; official GISP evaluation unchanged",
+    "compression_seconds": 0.04593753535300493,
+    "membership_artifact": "npz_artifacts/stripv14/synthetic-qwen3/save_0p55/hybrid_qkvo_w4/v14_deu_projection_action_kl_smoke_20261218_102500/memberships.npz"
+  },
+  "quality_accepted": false,
+  "quality_verified": false,
+  "heldout_quality": null,
+  "synthetic_smoke": true,
+  "datasets": {},
+  "forward_profile": {
+    "measurements": [
+      {
+        "kind": "prefill",
+        "batch": 1,
+        "sequence_length": 16,
+        "model_tensor_bytes": 118048,
+        "median_forward_ms": 1.0404707863926888,
+        "min_forward_ms": 1.028132624924183,
+        "max_forward_ms": 1.0528089478611946,
+        "repeat_ms": [
+          1.0528089478611946,
+          1.028132624924183
+        ],
+        "peak_cuda_allocated_bytes": null,
+        "timing": "CPU wall time",
+        "warmup": 1,
+        "repeats": 2
+      },
+      {
+        "kind": "decode",
+        "batch": 1,
+        "context_length": 8,
+        "model_tensor_bytes": 118048,
+        "median_forward_ms": 0.8647735230624676,
+        "min_forward_ms": 0.838729552924633,
+        "max_forward_ms": 0.8908174932003021,
+        "repeat_ms": [
+          0.8908174932003021,
+          0.838729552924633
+        ],
+        "peak_cuda_allocated_bytes": null,
+        "timing": "CPU wall time",
+        "warmup": 1,
+        "repeats": 2
+      }
+    ],
+    "conditions": "Repeated guide tokens; final-token LM head; no full-test score; shared GPU possible"
+  },
+  "attention_backends": {
+    "1": {
+      "cpu_sdpa": 12
+    }
+  },
+  "evaluation_complete": true
+}

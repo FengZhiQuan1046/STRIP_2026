@@ -1,11 +1,11 @@
-"""Balanced disjoint training roles, shared across every evaluated dataset."""
+"""GISP data by default; the original positive-only sampler is explicit legacy code."""
 import hashlib,json
 import torch
 from torch.utils.data import DataLoader
 from .evaluation import task_for,Loader
 
 
-def prepare(tokenizer,tasks,*,seed=25252,guide_size=16,search_size=64,verify_size=32,max_length=256,batch=4):
+def prepare_balanced(tokenizer,tasks,*,seed=25252,guide_size=16,search_size=64,verify_size=32,max_length=256,batch=4):
     if min(guide_size,search_size,verify_size,max_length,batch)<1:raise ValueError('Data sizes and batch must be positive')
     rows=[];search={};verify={};manifest={}
     for name in tasks:
@@ -34,3 +34,7 @@ def prepare(tokenizer,tasks,*,seed=25252,guide_size=16,search_size=64,verify_siz
     encoded=json.dumps(manifest,sort_keys=True).encode()
     return loader,search,verify,dict(tasks=manifest,seed=seed,sha256=hashlib.sha256(encoded).hexdigest(),
         split_policy='seeded original training indices; disjoint guide/search/verify; round-robin tasks')
+
+
+# Public default: every supported task uses the audited all-option GISP adapter.
+from .gisp_data import prepare

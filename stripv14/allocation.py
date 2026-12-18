@@ -60,7 +60,7 @@ def width_for(value,original,alignment=16,minimum=32):
 
 
 @torch.no_grad()
-def compile_attention(attn,record,specs,*,alignment=16,min_dim=32,couple=True,temperature=True,value_policy='weighted',score_dim=None,value_dim=None,decomposition_cache=None):
+def compile_attention(attn,record,specs,*,alignment=16,min_dim=32,couple=True,temperature=True,value_policy='weighted',score_dim=None,value_dim=None,decomposition_cache=None,coordinate_selection=None):
     dim,nq,nkv=geometry(attn);d=attn.q_proj.in_features;device=attn.q_proj.weight.device;dtype=attn.q_proj.weight.dtype
     lookup={(s['projection'],s['head']):s for s in specs}
     qk=[len(s['keep']) for s in specs if s['projection'] in 'qk']
@@ -78,7 +78,10 @@ def compile_attention(attn,record,specs,*,alignment=16,min_dim=32,couple=True,te
         if decomposition_cache is not None and key in decomposition_cache:
             return decomposition_cache[key]
         ids=spec['keep']
-        if proj!='v' and len(ids)==min(block.shape):
+        if coordinate_selection is not None:
+            if len(ids)!=min(block.shape):raise ValueError('DEU-projected coordinate pruning must not also truncate source DEUs')
+            result,u=block.float(),None
+        elif proj!='v' and len(ids)==min(block.shape):
             # Full source masks need no Q/K/O SVD; only V uses its left basis.
             result,u=block.float(),None
         else:
@@ -97,6 +100,7 @@ def compile_attention(attn,record,specs,*,alignment=16,min_dim=32,couple=True,te
     energy=torch.zeros(dim,device=device)
     for proj in ['q','k']:
         for weight in matrices[proj]:energy+=((x@weight.T).square()*w[:,None]).sum(0)
+    if coordinate_selection is not None:energy=coordinate_selection['qk_scores'].to(device)
     pair_energy=energy[:dim//2]+energy[dim//2:]
     pairs=sorted(torch.argsort(pair_energy,descending=True,stable=True)[:rq//2].tolist())
     coords=pairs+[i+dim//2 for i in pairs]
@@ -107,6 +111,9 @@ def compile_attention(attn,record,specs,*,alignment=16,min_dim=32,couple=True,te
     for group in range(nkv):
         v=matrices['v'][group];keep=lookup[('v',group)]['keep']
         if rv==dim:P=torch.eye(dim,device=device)
+        elif coordinate_selection is not None:
+            ids=torch.argsort(coordinate_selection['vo_scores'][group],descending=True,stable=True)[:rv].sort().values
+            P=torch.eye(dim,device=device)[:,ids]
         elif len(keep)<=rv:
             extra=[j for j in range(dim) if j not in keep][:rv-len(keep)]
             P=bases[group][:,keep+extra]
@@ -143,7 +150,8 @@ def compile_attention(attn,record,specs,*,alignment=16,min_dim=32,couple=True,te
             unit=selected*torch.rsqrt(selected.square().mean(-1,keepdim=True)+eps)
             weights=w[:,None,None]
             fitted=(weights*unit*target).sum((0,1))/(weights*unit.square()).sum((0,1)).clamp_min(1e-20)
-            ratio=(fitted/gain.float().clamp_min(1e-12)).clamp(.5,2.)
+            denominator=torch.where(gain.float().abs()>1e-12,gain.float(),torch.ones_like(gain.float()))
+            ratio=(fitted/denominator).clamp(.5,2.)
             gain=(gain.float()*ratio).to(dtype)
         return HeadNorm(gain,eps)
     result=ReducedAttention(frozen_linear(qweights,selected_bias('q',nq)),
@@ -180,6 +188,10 @@ def compile_attention(attn,record,specs,*,alignment=16,min_dim=32,couple=True,te
         value_projection_relative_squared_errors=value_errors,projection_policy=value_policy,
         source_deus={p:dict(original=sum(s['rank'] for s in specs if s['projection']==p),
             removed=sum(s['rank']-len(s['keep']) for s in specs if s['projection']==p)) for p in 'qkvo'})
+    if coordinate_selection is not None:
+        metadata.update(coordinate_selection='DEU energy projected onto original rows/columns; no source-DEU deletion',
+            retained_qk_coordinates=coords,retained_vo_coordinates=[p.abs().argmax(0).cpu().tolist() for p in pv],
+            deu_high_energy_coverage=coordinate_selection['coverage'])
     return result,metadata
 
 

@@ -13,6 +13,8 @@ def move(value,device):
 
 @torch.no_grad()
 def capture(model,guide,tokenizer=None,indices=None,max_positions=128,probes=1):
+    gisp_all=getattr(guide,'gisp_all_options',False)
+    selected_probes=guide.probe_indices(probes) if gisp_all else None
     layers=model.model.layers;indices=list(range(len(layers))) if indices is None else list(indices)
     records={i:dict(x=[],h=[],u=[],z=[],mlp_x=[],mlp_y=[],format=[],weights=[],cos=[],sin=[],example=[],positions=[],probes=[]) for i in indices}
     counters={i:0 for i in indices};chosen={};handles=[];context={};example=0
@@ -30,7 +32,7 @@ def capture(model,guide,tokenizer=None,indices=None,max_positions=128,probes=1):
         if i not in chosen:
             mask=context['attention_mask'][0].bool();visible=mask.nonzero().flatten()
             flags=torch.isin(context['input_ids'][0],fmt_ids)
-            limit=min(8,max(1,max_positions//len(guide)),max_positions-counters[i])
+            limit=1 if gisp_all else min(8,max(1,max_positions//len(guide)),max_positions-counters[i])
             if limit==1 and len(visible):
                 pos=visible[[(example*2654435761+104729)%len(visible)]]
                 w=torch.ones(1,device=device)
@@ -69,15 +71,20 @@ def capture(model,guide,tokenizer=None,indices=None,max_positions=128,probes=1):
         return hook
     def layer_pre(i):
         def hook(module,args,kwargs):
-            if len(records[i]['probes'])<probes:
+            if (example in selected_probes) if gisp_all else (len(records[i]['probes'])<probes):
                 probe_inputs[i]=(move(args,'cpu'),move({k:v for k,v in kwargs.items() if k!='past_key_values'},'cpu'))
         return hook
     def layer_post(i):
         def hook(module,args,output):
             if i in probe_inputs:
                 a,k=probe_inputs.pop(i);target=output[0] if isinstance(output,tuple) else output
-                records[i]['probes'].append(dict(args=a,kwargs=k,target=target.detach().cpu(),attention_target=attention_targets.pop(i)))
+                records[i]['probes'].append(dict(args=a,kwargs=k,target=target.detach().cpu(),attention_target=attention_targets.pop(i),visible_queries=context['attention_mask'].detach().cpu().bool()))
+                if gisp_all:
+                    records[i]['probes'][-1].update(answer_labels=guide.records[example][1].detach().cpu(),
+                        **guide.sample_metadata(example))
         return hook
+    initialize_prefix=gisp_all and guide.cache_layer is None
+    if initialize_prefix:handles.append(layers[0].register_forward_pre_hook(guide.cache_first,with_kwargs=True))
     try:
         for i in indices:
             l=layers[i]
@@ -92,10 +99,13 @@ def capture(model,guide,tokenizer=None,indices=None,max_positions=128,probes=1):
         for example,batch in enumerate(guide):
             if batch['input_ids'].shape[0]!=1:raise ValueError('V14 guide loader must use batch size one')
             context={k:v.to(device) for k,v in batch.items()};chosen.clear()
-            model.model(**context,use_cache=False,return_dict=True)
-            if all(v>=max_positions for v in counters.values()):break
+            if gisp_all and len(indices)==1 and guide.cache_layer==indices[0]:
+                guide.run_cached(model,indices[0],example)
+            else:model.model(**context,use_cache=False,return_dict=True)
+            if not gisp_all and all(v>=max_positions for v in counters.values()):break
     finally:
         for h in handles:h.remove()
+    if initialize_prefix:guide.cache_layer=0
     for i,record in records.items():
         for key in list(record):
             if key!='probes':
@@ -114,3 +124,29 @@ def probe_error(layer,record):
         target=item['target'].to(device).float()
         errors.append(float((value.float()-target).square().sum()/target.square().sum().clamp_min(1e-30)))
     return sum(errors)/len(errors) if errors else None
+
+
+def split_probes(record):
+    """Keep complete questions; alternate each task's questions between fit and selection."""
+    groups={}
+    for item in record['probes']:
+        if item.get('option_group') is None:
+            n=max(1,len(record['probes'])//2);fit=record['probes'][:n];selection=record['probes'][n:] or fit
+            record['fit_probes']=fit
+            return dict(record,probes=selection),dict(mode='example halves',fit_examples=len(fit),selection_examples=len(selection))
+        groups.setdefault(item['option_group'],[]).append(item)
+    fit=[];selection=[];counts={}
+    for items in groups.values():
+        n=items[0].get('option_count',4)
+        if {i['option_index'] for i in items}!=set(range(n)):raise ValueError('Probe selection split an option group')
+        task=items[0].get('dataset','unknown');count=counts.get(task,0);counts[task]=count+1
+        (fit if count%2==0 else selection).extend(items)
+    shared=False
+    if not selection:
+        if len(groups)>1:
+            values=list(groups.values());cut=max(1,len(values)//2);fit=[x for v in values[:cut] for x in v];selection=[x for v in values[cut:] for x in v]
+        else:selection=list(fit);shared=True
+    record['fit_probes']=fit
+    return dict(record,probes=selection),dict(mode='whole question groups',shared_single_group=shared,
+        fit_examples=len(fit),selection_examples=len(selection),fit_datasets=sorted({i.get('dataset','unknown') for i in fit}),
+        selection_datasets=sorted({i.get('dataset','unknown') for i in selection}))

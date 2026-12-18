@@ -6,7 +6,7 @@ from torch import nn
 from transformers.activations import ACT2FN
 from stripv11_layers import SmallMLP,PackedW4Linear,tensor_bytes
 from .allocation import geometry,compile_attention
-from .calibration import capture,probe_error
+from .calibration import capture,probe_error,split_probes
 from .progressive import widths,full_specs,channel_order,fit_attention_output
 
 
@@ -28,7 +28,7 @@ class HybridMLP(nn.Module):
 
     def projection(self,module,x):
         if isinstance(module,PackedW4Linear) and x.is_cuda and self.fused:
-            from accel.w4a16 import linear
+            from accel.v14_w4a16 import linear
             return linear(x,module.packed,module.scales,module.in_features,module.group_size)
         return module(x)
 
@@ -89,47 +89,78 @@ def count_for(table,required):
 def compress_hybrid(model,guide,settings,*,tokenizer=None,progress=None):
     from .runtime import sections
     if any(isinstance(m,HybridMLP) for m in model.modules()):raise ValueError('Use a fresh checkpoint per hybrid target')
+    protected=settings.hybrid_attention_policy=='protected'
+    algorithm='hybrid_deu_projection_action_kl_v2' if protected else 'hybrid_qkvo_prune_mlp_w4_v1'
+    if protected:
+        from .hybrid_policy import protected_widths,attention_budget,layer_budget,quantization_order,attention_damage,mlp_damage,semantic_reference,semantic_damage,action_key
+        from .deu_projection import attention_projection,mlp_projection
     start=time.perf_counter();layers=model.model.layers;before=sections(model)
     target=math.floor((1-settings.savings)*before['total_bytes'])
     def emit(event,**fields):
-        if progress:progress(dict(event=event,algorithm='hybrid_qkvo_prune_mlp_w4_v1',**fields))
+        if progress:progress(dict(event=event,algorithm=algorithm,**fields))
+    if getattr(guide,'gisp_all_options',False):guide.reset_cache()
     emit('capture_layer_allocation_guide')
     initial=capture(model,guide,tokenizer,max_positions=settings.max_positions,probes=settings.probe_examples)
-    weights=[];capacities=[];tables=[]
+    weights=[];capacities=[];tables=[];mlp_caps=[];attention_caps=[];attention_options=[]
     for i,layer in enumerate(layers):
         table=savings_table(layer.mlp,settings.quant_group_size);tables.append(table)
-        low=min(widths(layer.self_attn.head_dim,settings))
-        capacities.append(tensor_bytes(layer.self_attn)-attention_bytes(layer.self_attn,low,low)+max(table))
+        low=min(protected_widths(layer.self_attn.head_dim,settings) if protected else widths(layer.self_attn.head_dim,settings))
+        agrid=protected_widths(layer.self_attn.head_dim,settings) if protected else widths(layer.self_attn.head_dim,settings)
+        attention_options.append(sorted(set(max(0,tensor_bytes(layer.self_attn)-attention_bytes(layer.self_attn,q,v)) for q in agrid for v in agrid)))
+        acap=max(0,tensor_bytes(layer.self_attn)-attention_bytes(layer.self_attn,low,low))
+        attention_caps.append(acap);mlp_caps.append(max(table));capacities.append(acap+max(table))
         _,energy=channel_order(layer.mlp,initial[i]);n=max(1,len(energy)//3)
         block_energy=sum(float(p['target'].float().square().mean()) for p in initial[i]['probes'])/max(1,len(initial[i]['probes']))
         risk=float(energy.sort().values[:n].sum())/(block_energy*layer.mlp.down_proj.out_features+1e-30)
         weights.append(max(1e-12,risk))
     if before['total_bytes']-target>sum(capacities):raise ValueError('Hybrid global byte target is infeasible')
+    protection=attention_budget(before,before['total_bytes']-target,mlp_caps,attention_caps,settings) if protected else None
+    attention_used=0
     median=sorted(weights)[len(weights)//2]
     weights=[(tensor_bytes(l.self_attn)+tensor_bytes(l.mlp))*max(.5,min(2.,math.sqrt(median/v))) for l,v in zip(layers,weights)]
+    full_teacher=None
+    if protected:
+        teacher_record,_=split_probes(initial[len(layers)-1])
+        full_teacher=semantic_reference(model,len(layers)-1,teacher_record)
+        del teacher_record
     del initial
-    metadata=[];memberships=[];deus={p:dict(original=0,removed=0) for p in 'qkvo'}
+    metadata=[];memberships=[];deu_diagnostics=[];channel_diagnostics=[];deus={p:dict(original=0,removed=0) for p in 'qkvo'}
     for i,layer in enumerate(layers):
         emit('capture_progressive_hybrid_layer',layer=i)
         record=capture(model,guide,tokenizer,indices=[i],max_positions=settings.max_positions,probes=settings.probe_examples)[i]
-        selection=dict(record)
-        if len(record['probes'])>=2:selection['probes']=record['probes'][max(1,len(record['probes'])//2):]
+        selection,probe_split=split_probes(record)
         pilot=dict(record,probes=record['probes'][:min(2,len(record['probes']))])
         attn,mlp=layer.self_attn,layer.mlp;dim,nq,nkv=geometry(attn);table=tables[i]
         remaining=max(0,tensor_bytes(model)-target)
-        required=max(remaining-sum(capacities[i+1:]),min(capacities[i],math.ceil(remaining*weights[i]/sum(weights[i:]))))
+        if protected:
+            required,attention_allowance=layer_budget(remaining,weights,i,mlp_caps,attention_caps,protection['maximum_attention_saved_bytes']-attention_used,attention_options)
+        else:required=max(remaining-sum(capacities[i+1:]),min(capacities[i],math.ceil(remaining*weights[i]/sum(weights[i:]))))
         required=max(0,required)
-        original=tensor_bytes(attn)+tensor_bytes(mlp);order,_=channel_order(mlp,record)
+        original=tensor_bytes(attn)+tensor_bytes(mlp)
+        selector=None
+        if protected:
+            importance,md=mlp_projection(mlp,record,settings.deu_high_energy_coverage)
+            _,noise=quantization_order(mlp,record,settings.quant_group_size)
+            _,contribution=channel_order(mlp,record)
+            proposal=importance*noise/contribution.to(importance.device).clamp_min(1e-30)
+            order=torch.argsort(proposal,descending=True,stable=True)
+            channel_diagnostics.append(dict(layer=i,importance=importance.cpu(),quantization_error=noise.cpu(),proposal_score=proposal.cpu()))
+            deu_diagnostics.extend(dict(layer=i,**d) for d in md)
+        else:order,_=channel_order(mlp,record)
         # At most five hardware-aligned widths per axis; pilot-screen then fully
         # validate the best three. No official-task evaluation inside this search.
-        grid=widths(dim,settings)
+        grid=protected_widths(dim,settings) if protected else widths(dim,settings)
         if len(grid)>5:grid=sorted(set([grid[0],grid[1],grid[len(grid)//2],grid[-2],grid[-1]]),reverse=True)
-        specs=full_specs(attn,i);cache={};best=[];traces=[];skipped=[]
+        if protected and any(tensor_bytes(attn)-attention_bytes(attn,q,v)>0 and tensor_bytes(attn)-attention_bytes(attn,q,v)<=attention_allowance for q in grid for v in grid):
+            selector=attention_projection(attn,record,settings.deu_high_energy_coverage)
+            deu_diagnostics.extend(dict(layer=i,**d) for d in selector['diagnostics'])
+        specs=full_specs(attn,i);cache={};best=[];traces=[];skipped=[];full_anchor=None
         try:
             for rq in grid:
                 for rv in grid:
                     if settings.couple_score_value and rq!=rv:continue
                     asaving=tensor_bytes(attn)-attention_bytes(attn,rq,rv)
+                    if protected and asaving>attention_allowance:continue
                     # Exclude severe overcompression when MLP cannot add bytes back.
                     if asaving>required+max(1,before['total_bytes']*settings.tolerance/len(layers)):continue
                     count=count_for(table,max(0,required-asaving))
@@ -142,7 +173,7 @@ def compress_hybrid(model,guide,settings,*,tokenizer=None,progress=None):
                     else:
                         candidate,detail=compile_attention(attn,record,specs,alignment=settings.head_alignment,
                             min_dim=settings.min_head_dim,couple=False,temperature=settings.temperature,
-                            score_dim=rq,value_dim=rv,decomposition_cache=cache)
+                            score_dim=rq,value_dim=rv,decomposition_cache=cache,coordinate_selection=selector)
                         # Avoid silently deploying the slow math fallback.
                         candidate.require_fused=next(model.parameters()).is_cuda
                     low=HybridMLP(mlp,keep,settings.quant_group_size,settings.quant_fused) if count else mlp
@@ -157,24 +188,46 @@ def compress_hybrid(model,guide,settings,*,tokenizer=None,progress=None):
                     if error is None or not math.isfinite(error):continue
                     detail.update(mlp_int4_channels=count,pilot_error=error,saved_bytes=original-size)
                     traces.append(dict(score_dim=rq,value_dim=rv,int4_channels=count,pilot_error=error,saved_bytes=original-size))
-                    best.append((error,candidate,low,detail,keep));best.sort(key=lambda r:r[0]);best=best[:3]
+                    entry=(error,candidate,low,detail,keep)
+                    if rq==rv==dim:full_anchor=entry
+                    best.append(entry);best.sort(key=lambda r:r[0]);best=best[:3]
                     emit('hybrid_candidate',layer=i,**traces[-1])
             if not best:raise ValueError(f'No fused/budget-feasible hybrid candidate at layer {i}')
+            if protected and full_anchor is not None and not any(r is full_anchor for r in best):best=best[:2]+[full_anchor]
             finalists=[]
+            reference=semantic_reference(model,i,selection,teacher=full_teacher) if protected else None
+            quant_errors={}
+            def assess_action(candidate,low,detail,error):
+                if not protected:return dict(detail)
+                count=detail['mlp_int4_channels']
+                if count not in quant_errors:quant_errors[count]=mlp_damage(low,record)
+                am=dict(attention_output_error=0.,attention_map_kl=0.) if detail['score_dim']==detail['value_dim']==dim else attention_damage(layer,attn,candidate,selection)
+                sm=semantic_damage(model,i,selection,reference)
+                safe=(am['attention_output_error']<=settings.attention_max_output_error and am['attention_map_kl']<=settings.attention_max_map_kl and quant_errors[count]<=settings.mlp_max_quantization_error)
+                return dict(detail,**am,**sm,mlp_quantization_error=quant_errors[count],action_quality_accepted=safe,
+                    selection_score=sm['teacher_response_kl_increase'],
+                    mlp_selector='DEU projected importance times relative actual quantization perturbation')
             for _,candidate,low,detail,keep in best:
                 layer.self_attn,layer.mlp=candidate,low
                 error=probe_error(layer,selection)
-                if error is not None and math.isfinite(error):finalists.append((error,candidate,low,dict(detail),keep,False))
+                if error is not None and math.isfinite(error):finalists.append((error,candidate,low,assess_action(candidate,low,detail,error),keep,False))
                 if settings.refit_down and hasattr(candidate,'rope_indices'):
                     fitted=copy.deepcopy(candidate);layer.self_attn=fitted
                     fit_attention_output(layer,record,settings.ridge,settings.max_positions)
                     error=probe_error(layer,selection)
-                    if error is not None and math.isfinite(error):finalists.append((error,fitted,low,dict(detail),keep,True))
+                    if error is not None and math.isfinite(error):finalists.append((error,fitted,low,assess_action(fitted,low,detail,error),keep,True))
             if not finalists:raise ValueError('No finite hybrid finalist')
-            error,chosen,low,detail,keep,refitted=min(finalists,key=lambda r:r[0]);layer.self_attn,layer.mlp=chosen,low
+            key=(lambda r:action_key(r[3],r[0])) if protected else (lambda r:r[0])
+            error,chosen,low,detail,keep,refitted=min(finalists,key=key);layer.self_attn,layer.mlp=chosen,low
+            if protected:
+                detail['action_finalists']=[dict(score_dim=r[3]['score_dim'],value_dim=r[3]['value_dim'],int4_channels=r[3]['mlp_int4_channels'],
+                    output_refit=r[5],teacher_response_kl=r[3]['teacher_response_kl'],teacher_response_kl_increase=r[3]['teacher_response_kl_increase'],
+                    selection_score=r[3]['selection_score'],block_error=r[0],action_quality_accepted=r[3]['action_quality_accepted']) for r in finalists]
         except BaseException:
             layer.self_attn,layer.mlp=attn,mlp
             raise
+        attention_used+=tensor_bytes(attn)-tensor_bytes(chosen)
+        if protected and attention_used>protection['maximum_attention_saved_bytes']:raise AssertionError('Attention global protection budget exceeded')
         m=mlp.up_proj.out_features;d=mlp.up_proj.in_features
         allocations=[]
         for name,width in [('gate_proj',d),('up_proj',d),('down_proj',d)]:
@@ -193,20 +246,29 @@ def compress_hybrid(model,guide,settings,*,tokenizer=None,progress=None):
             mlp_int4_fraction=len(keep)/m,retained_mlp_channels=list(range(m)),
             attention_weight_bits=16,attention_output_refit=refitted,precision_allocation=allocations,
             attention_saved_bytes=tensor_bytes(attn)-tensor_bytes(chosen),mlp_saved_bytes=tensor_bytes(mlp)-tensor_bytes(low),
-            block_probe_relative_squared_error=error,local_quality_accepted=error<=settings.block_error_threshold,
-            mlp_local_quality_accepted=error<=settings.block_error_threshold,hybrid_candidates=traces,
-            candidate_count=len(traces),skipped_backends=skipped,validation_probe_examples=len(selection['probes']))
+            block_probe_relative_squared_error=error,local_quality_accepted=error<=settings.block_error_threshold and detail.get('action_quality_accepted',True),
+            mlp_local_quality_accepted=error<=settings.block_error_threshold and detail.get('action_quality_accepted',True),hybrid_candidates=traces,
+            candidate_count=len(traces),skipped_backends=skipped,validation_probe_examples=len(selection['probes']),probe_split=probe_split)
+        if protected:detail['attention_local_quality_accepted']=(detail['attention_output_error']<=settings.attention_max_output_error and detail['attention_map_kl']<=settings.attention_max_map_kl)
         metadata.append(detail);memberships.append(dict(layer=i,projection='mlp.channels',indices=keep))
-        emit('commit_hybrid_layer',layer=i,score_dim=rq,value_dim=rv,mlp_int4_fraction=len(keep)/m,block_error=error)
+        emit('commit_hybrid_layer',layer=i,score_dim=rq,value_dim=rv,mlp_int4_fraction=len(keep)/m,block_error=error,
+            teacher_response_kl=detail.get('teacher_response_kl'),attention_output_error=detail.get('attention_output_error'),
+            attention_map_kl=detail.get('attention_map_kl'),mlp_quantization_error=detail.get('mlp_quantization_error'))
+        if getattr(guide,'gisp_all_options',False):
+            emit('advance_cached_prefix',layer=i)
+            guide.advance(model,i)
         del cache,record,selection,pilot,best,finalists,attn,mlp
+    if getattr(guide,'gisp_all_options',False):guide.reset_cache()
     after=sections(model);actual=1-after['total_bytes']/before['total_bytes']
     if after['total_bytes']>target or actual>settings.savings+settings.tolerance+1e-12:
         raise ValueError(f'Hybrid budget mismatch: requested {settings.savings}, actual {actual}')
     total=sum(v['original'] for v in deus.values());removed=sum(v['removed'] for v in deus.values())
-    return dict(version='stripv14',algorithm='hybrid_qkvo_prune_mlp_w4_v1',settings=asdict(settings),
+    return dict(version='stripv14',algorithm=algorithm,settings=asdict(settings),
         before=before,after=after,after_attention=dict(after,mlp_bytes=before['mlp_bytes'],total_bytes=after['total_bytes']+before['mlp_bytes']-after['mlp_bytes']),
         requested_savings=settings.savings,actual_savings=actual,target_bytes=target,budget_met=True,layers=metadata,
-        source_deus=dict(original=total,removed=removed,by_projection=deus,definition='Executable removed dimensions'),
-        source_deu_masks=[],mixed_memberships=memberships,mlp_plan=dict(removed_channels=[0]*len(layers)),
+        source_deus=dict(original=total,removed=removed,by_projection=deus,definition='Executable removed coordinates; DEUs guide selection but are not deleted'),
+        source_deu_components_removed=0,attention_coordinates_removed=removed,source_deu_masks=[],mixed_memberships=memberships,deu_projection_diagnostics=deu_diagnostics,channel_proposal_diagnostics=channel_diagnostics,
+        attention_protection=dict(protection,actual_attention_saved_bytes=attention_used) if protected else None,mlp_plan=dict(removed_channels=[0]*len(layers)),
         quality_accepted=all(r['local_quality_accepted'] for r in metadata),mlp_dimensions_preserved=True,
+        selection_criterion='incremental original-full-teacher response KL; storage is a hard constraint only' if protected else 'local block reconstruction error',
         quality_scope='Training-only pilot/selection; official GISP evaluation unchanged',compression_seconds=time.perf_counter()-start)

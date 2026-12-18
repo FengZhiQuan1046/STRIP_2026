@@ -1,0 +1,65 @@
+{
+  "run": "v14_obqa_gisp_exact_qwen3_4b_20261218_093617",
+  "completed_scores": 5,
+  "expected_scores": 5,
+  "methods": [
+    {
+      "method": "baselinebf16",
+      "source": "outputs/baselines/baselinebf16/Qwen3-4B/obqa/v14_obqa_gisp_exact_qwen3_4b_20261218_093617/metrics.json",
+      "complete": true,
+      "acc": 29.2,
+      "acc_norm": 40.2,
+      "actual_savings": 0.0,
+      "weight_GiB": 7.492430925369263,
+      "latency_ms": 14.236463213339448,
+      "peak_GiB": 7.806999683380127
+    },
+    {
+      "method": "baseline8bit",
+      "source": "outputs/baselines/baseline8bit/Qwen3-4B/obqa/v14_obqa_gisp_exact_qwen3_4b_20261218_093617/metrics.json",
+      "complete": true,
+      "acc": 29.799999999999997,
+      "acc_norm": 40.400000000000006,
+      "actual_savings": 0.3134266648715234,
+      "weight_GiB": 5.144103288650513,
+      "latency_ms": 23.76755903288722,
+      "peak_GiB": 5.433330059051514
+    },
+    {
+      "method": "baseline4bit",
+      "source": "outputs/baselines/baseline4bit/Qwen3-4B/obqa/v14_obqa_gisp_exact_qwen3_4b_20261218_093617/metrics.json",
+      "complete": true,
+      "acc": 28.199999999999996,
+      "acc_norm": 38.800000000000004,
+      "actual_savings": 0.4805875528030026,
+      "weight_GiB": 3.8916618824005127,
+      "latency_ms": 88.67179786041379,
+      "peak_GiB": 4.168193340301514
+    },
+    {
+      "method": "V14 0.2",
+      "source": "outputs/stripv14/Qwen3-4B/save_0p2/hybrid_qkvo_w4/v14_obqa_gisp_exact_qwen3_4b_20261218_093617/obqa/metrics.json",
+      "complete": true,
+      "acc": 29.599999999999998,
+      "acc_norm": 39.4,
+      "actual_savings": 0.20000150037232467,
+      "weight_GiB": 5.9939334988594055,
+      "latency_ms": 41.27707879245281,
+      "peak_GiB": 6.2810821533203125
+    },
+    {
+      "method": "V14 0.3",
+      "source": "outputs/stripv14/Qwen3-4B/save_0p3/hybrid_qkvo_w4/v14_obqa_gisp_exact_qwen3_4b_20261218_093617/obqa/metrics.json",
+      "complete": true,
+      "acc": 31.2,
+      "acc_norm": 39.2,
+      "actual_savings": 0.30000056800945907,
+      "weight_GiB": 5.244697391986847,
+      "latency_ms": 52.95943356119096,
+      "peak_GiB": 5.5404534339904785
+    }
+  ],
+  "dataset": "obqa",
+  "model": "Qwen/Qwen3-4B",
+  "updated_at": "2026-12-18T10:08:51.848094+08:00"
+}

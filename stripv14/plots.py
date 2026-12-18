@@ -22,7 +22,8 @@ def plot(root):
         b=r['budget']
         for task,score in r.get('datasets',{}).items():
             rows.append(dict(model=r['model'],method=r['method'],target_savings=b['requested_savings'],actual_savings=b['actual_savings'],
-                dataset=task,accuracy=score['accuracy'],latency_ms_per_example=score['evaluation_ms_per_example'],
+                dataset=task,accuracy=score['accuracy'],acc=score.get('acc',''),acc_norm=score.get('acc_norm',''),
+                primary_metric=score.get('primary_metric',''),samples=score.get('samples',''),latency_ms_per_example=score['evaluation_ms_per_example'],
                 model_memory_GiB=b['after']['total_bytes']/2**30,peak_memory_GiB=score['peak_cuda_allocated_bytes']/2**30
                 if score.get('peak_cuda_allocated_bytes') is not None else '',quality_accepted=r['quality_accepted']))
     if rows:
@@ -32,15 +33,26 @@ def plot(root):
         for field,filename,label in [('accuracy','accuracy_vs_total_savings','Accuracy (%)'),
                 ('latency_ms_per_example','latency_vs_total_savings','Likelihood latency (ms/example)'),
                 ('peak_memory_GiB','peak_memory_vs_total_savings','Peak CUDA allocated (GiB)')]:
+            if runs[0].get('scores_only') and field!='accuracy':continue
             fig=Figure(figsize=(10,6));ax=fig.subplots()
             for task in tasks:
-                values=[r for r in rows if r['dataset']==task and r[field]!='']
+                values=[r for r in rows if r['dataset']==task and r[field] not in ('',None)]
                 if values:ax.plot([100*r['actual_savings'] for r in values],
                     [(100 if field=='accuracy' else 1)*r[field] for r in values],'o-',label=task.upper())
             ax.set(xlabel='Actual whole-model weight savings (%)',ylabel=label,title='STRIPv14 | '+runs[0]['model'])
             ax.grid(alpha=.25)
             if ax.lines:ax.legend()
             fig.tight_layout();fig.savefig(root/(filename+'.png'),dpi=160)
+    if rows:
+        fig=Figure(figsize=(16,8));axes=fig.subplots(2,4,squeeze=False).ravel()
+        for ax,task in zip(axes,tasks):
+            for field,style in [('acc','o-'),('acc_norm','s--')]:
+                vals=[r for r in rows if r['dataset']==task and r.get(field,'')!='']
+                if vals:ax.plot([100*r['actual_savings'] for r in vals],[100*r[field] for r in vals],style,label=field)
+            ax.set(title=task.upper(),xlabel='Whole-model savings (%)',ylabel='Accuracy (%)',ylim=(0,100));ax.grid(alpha=.25)
+            if ax.lines:ax.legend(fontsize=8)
+        for ax in axes[len(tasks):]:ax.set_visible(False)
+        fig.suptitle('Native GISP metrics | acc and acc_norm retained separately');fig.tight_layout();fig.savefig(root/'accuracy_metrics_by_dataset.png',dpi=160)
     fig=Figure(figsize=(10,6));ax=fig.subplots()
     ax.plot([100*r['budget']['actual_savings'] for r in runs],[r['budget']['after']['total_bytes']/2**30 for r in runs],'o-')
     ax.set(xlabel='Actual whole-model weight savings (%)',ylabel='Deployed tensor storage (GiB)',title='STRIPv14 | Model weight memory')
@@ -87,6 +99,22 @@ def plot(root):
             ax.bar(x,av,label='Attention structural pruning');ax.bar(x,mv,bottom=av,label='MLP INT4')
             ax.set(xlabel='Layer',ylabel='Weight storage saved (MiB)',title='Hybrid | Adaptive compression budget')
             ax.legend();fig.tight_layout();fig.savefig(dest/'hybrid_budget_allocation.png',dpi=160)
+        if all('teacher_response_kl' in l for l in layers):
+            action_rows=[dict(layer=l['layer'],attention_output_error=l['attention_output_error'],
+                attention_map_kl=l['attention_map_kl'],mlp_quantization_error=l['mlp_quantization_error'],
+                teacher_response_kl=l['teacher_response_kl'],teacher_response_kl_increase=l['teacher_response_kl_increase'],selection_score=l.get('selection_score',l['teacher_response_kl_increase']),
+                action_quality_accepted=l['action_quality_accepted'],semantic_metric=l['semantic_metric']) for l in layers]
+            with (dest/'compression_action_risks.csv').open('w') as f:
+                writer=csv.DictWriter(f,fieldnames=list(action_rows[0]));writer.writeheader();writer.writerows(action_rows)
+            fig=Figure(figsize=(13,12));axes=fig.subplots(4,1,sharex=True)
+            for ax,key,title,threshold in zip(axes,
+                    ('attention_output_error','attention_map_kl','mlp_quantization_error','teacher_response_kl'),
+                    ('Attention deletion | relative output error','Attention deletion | attention-map KL',
+                     'MLP INT4 | actual relative output error','Joint action | final-model teacher response KL'),
+                    (b['settings']['attention_max_output_error'],b['settings']['attention_max_map_kl'],b['settings']['mlp_max_quantization_error'],None)):
+                ax.plot(x,[r[key] for r in action_rows],'o-',markersize=3);ax.set(ylabel=key,title=title);ax.grid(alpha=.25)
+                if threshold is not None:ax.axhline(threshold,color='red',linestyle='--',label='Action-specific threshold');ax.legend(fontsize=8)
+            axes[-1].set_xlabel('Layer');fig.tight_layout();fig.savefig(dest/'compression_action_risks.png',dpi=160)
         precision=[dict(layer=l['layer'],**entry) for l in layers for entry in l.get('precision_allocation',[])]
         if precision:
             with (dest/'precision_allocation.csv').open('w') as f:
@@ -110,8 +138,8 @@ def plot(root):
             ax.grid(alpha=.25);ax.legend();fig.tight_layout();fig.savefig(dest/'precision_allocation_by_layer.png',dpi=160)
         fig=Figure(figsize=(9,5));ax=fig.subplots()
         q=b['source_deus']['by_projection'];ax.bar(list('QKVO'),[100*q[p]['removed']/q[p]['original'] for p in 'qkvo'])
-        ax.set(ylabel='Source DEUs removed (%)',title='Adaptive source-DEU allocation');fig.tight_layout()
-        fig.savefig(dest/'attention_deu_allocation_by_projection.png',dpi=160)
+        ax.set(ylabel='Executable attention dimensions removed (%)',title='Adaptive attention dimension allocation');fig.tight_layout()
+        fig.savefig(dest/'attention_dimension_allocation_by_projection.png',dpi=160)
         fig=Figure(figsize=(9,5));ax=fig.subplots()
         labels=['Original','Compressed'];bottom=np.zeros(2)
         for field,label in [('fixed_bytes','Fixed'),('attention_bytes','Attention'),('mlp_bytes','MLP')]:

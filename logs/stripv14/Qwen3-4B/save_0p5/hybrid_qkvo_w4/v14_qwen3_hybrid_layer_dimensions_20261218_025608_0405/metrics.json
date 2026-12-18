@@ -1,0 +1,4343 @@
+{
+  "version": "stripv14",
+  "model": "Qwen/Qwen3-4B",
+  "run": "v14_qwen3_hybrid_layer_dimensions_20261218_025608_0405",
+  "method": "hybrid_qkvo_w4",
+  "budget": {
+    "version": "stripv14",
+    "algorithm": "hybrid_qkvo_prune_mlp_w4_v1",
+    "settings": {
+      "savings": 0.5,
+      "tolerance": 0.005,
+      "min_head_dim": 32,
+      "head_alignment": 16,
+      "min_deu_rank": 16,
+      "couple_score_value": false,
+      "joint_progressive": true,
+      "mixed_precision": false,
+      "hybrid_precision": true,
+      "quant_group_size": 64,
+      "quant_fused": true,
+      "width_alignment": 128,
+      "min_mlp_fraction": 0.25,
+      "max_positions": 128,
+      "probe_examples": 16,
+      "refresh_calibration": true,
+      "refit_down": true,
+      "ridge": 0.0001,
+      "temperature": true,
+      "block_error_threshold": 0.05,
+      "strict_bf16": true,
+      "coupled_refinement": true,
+      "require_fused": false
+    },
+    "before": {
+      "total_bytes": 8044936448,
+      "attention_bytes": 1887455232,
+      "mlp_bytes": 5379194880,
+      "fixed_bytes": 778286336
+    },
+    "after": {
+      "total_bytes": 4022463616,
+      "attention_bytes": 1169836160,
+      "mlp_bytes": 2074341120,
+      "fixed_bytes": 778286336
+    },
+    "after_attention": {
+      "total_bytes": 7327317376,
+      "attention_bytes": 1169836160,
+      "mlp_bytes": 5379194880,
+      "fixed_bytes": 778286336
+    },
+    "requested_savings": 0.5,
+    "actual_savings": 0.5000005727826478,
+    "target_bytes": 4022468224,
+    "budget_met": true,
+    "layers": [
+      {
+        "layer": 0,
+        "original_head_dim": 128,
+        "score_dim": 128,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "mlp_int4_channels": 5052,
+        "pilot_error": 0.001733623561449349,
+        "saved_bytes": 55768320,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 0.5193256578947368,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 12933120,
+            "total_weight_count": 24903680,
+            "int4_rows": 5052,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 12933120,
+            "total_weight_count": 24903680,
+            "int4_rows": 5052,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 12933120,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 4096,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 0,
+        "mlp_saved_bytes": 55768320,
+        "block_probe_relative_squared_error": 0.0015304158587241545,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 25,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 1,
+        "original_head_dim": 128,
+        "score_dim": 32,
+        "value_dim": 32,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 2.0,
+        "value_projection_relative_squared_errors": [
+          0.2301216572523117,
+          0.189365416765213,
+          0.2372785061597824,
+          0.2426813840866089,
+          0.12814103066921234,
+          0.21488957107067108,
+          0.16508601605892181,
+          0.15148794651031494
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_int4_channels": 9728,
+        "pilot_error": 0.042713843286037445,
+        "saved_bytes": 146718848,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 1.0,
+        "attention_weight_bits": 16,
+        "attention_output_refit": true,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": 9728,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": 9728,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 39321728,
+        "mlp_saved_bytes": 107397120,
+        "block_probe_relative_squared_error": 0.06060181115753949,
+        "local_quality_accepted": false,
+        "mlp_local_quality_accepted": false,
+        "candidate_count": 1,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 2,
+        "original_head_dim": 128,
+        "score_dim": 32,
+        "value_dim": 32,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.725344181060791,
+        "value_projection_relative_squared_errors": [
+          0.20055794715881348,
+          0.18165531754493713,
+          0.25016486644744873,
+          0.1810804009437561,
+          0.23213079571723938,
+          0.2338818907737732,
+          0.2003394067287445,
+          0.14617864787578583
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_int4_channels": 9728,
+        "pilot_error": 0.014107326976954937,
+        "saved_bytes": 146718848,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 1.0,
+        "attention_weight_bits": 16,
+        "attention_output_refit": true,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": 9728,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": 9728,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 39321728,
+        "mlp_saved_bytes": 107397120,
+        "block_probe_relative_squared_error": 0.014884647447615862,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 1,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 3,
+        "original_head_dim": 128,
+        "score_dim": 128,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "mlp_int4_channels": 8129,
+        "pilot_error": 0.0005944808654021472,
+        "saved_bytes": 89653440,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 0.8356291118421053,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 20810240,
+            "total_weight_count": 24903680,
+            "int4_rows": 8129,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 20810240,
+            "total_weight_count": 24903680,
+            "int4_rows": 8129,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 20810240,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 4096,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 0,
+        "mlp_saved_bytes": 89653440,
+        "block_probe_relative_squared_error": 0.0006413192077161511,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 25,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 4,
+        "original_head_dim": 128,
+        "score_dim": 128,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "mlp_int4_channels": 5275,
+        "pilot_error": 0.0004984408733434975,
+        "saved_bytes": 58182720,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 0.542249177631579,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 13504000,
+            "total_weight_count": 24903680,
+            "int4_rows": 5275,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 13504000,
+            "total_weight_count": 24903680,
+            "int4_rows": 5275,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 13504000,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 4096,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 0,
+        "mlp_saved_bytes": 58182720,
+        "block_probe_relative_squared_error": 0.00046383303742913995,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 25,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 5,
+        "original_head_dim": 128,
+        "score_dim": 128,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "mlp_int4_channels": 5275,
+        "pilot_error": 0.0010816925205290318,
+        "saved_bytes": 58182720,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 0.542249177631579,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 13504000,
+            "total_weight_count": 24903680,
+            "int4_rows": 5275,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 13504000,
+            "total_weight_count": 24903680,
+            "int4_rows": 5275,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 13504000,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 4096,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 0,
+        "mlp_saved_bytes": 58182720,
+        "block_probe_relative_squared_error": 0.00107109979580855,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 25,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 6,
+        "original_head_dim": 128,
+        "score_dim": 32,
+        "value_dim": 32,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.7807190418243408,
+        "value_projection_relative_squared_errors": [
+          0.24273918569087982,
+          0.24522799253463745,
+          0.18723799288272858,
+          0.27264532446861267,
+          0.24209384620189667,
+          0.22730296850204468,
+          0.22288985550403595,
+          0.26232174038887024
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_int4_channels": 9728,
+        "pilot_error": 0.004413598449900746,
+        "saved_bytes": 146718848,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 1.0,
+        "attention_weight_bits": 16,
+        "attention_output_refit": true,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": 9728,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": 9728,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 39321728,
+        "mlp_saved_bytes": 107397120,
+        "block_probe_relative_squared_error": 0.0031450411879632156,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 1,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 7,
+        "original_head_dim": 128,
+        "score_dim": 32,
+        "value_dim": 32,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.4153642654418945,
+        "value_projection_relative_squared_errors": [
+          0.26630058884620667,
+          0.08973360806703568,
+          0.20683938264846802,
+          0.23570209741592407,
+          0.2904724180698395,
+          0.26370003819465637,
+          0.2541530132293701,
+          0.2692803144454956
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_int4_channels": 9728,
+        "pilot_error": 3.355800436111167e-05,
+        "saved_bytes": 146718848,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 1.0,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": 9728,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": 9728,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 39321728,
+        "mlp_saved_bytes": 107397120,
+        "block_probe_relative_squared_error": 0.0001079481830856821,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 1,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 8,
+        "original_head_dim": 128,
+        "score_dim": 48,
+        "value_dim": 32,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.333362102508545,
+        "value_projection_relative_squared_errors": [
+          0.2734575867652893,
+          0.2246190756559372,
+          0.2258491963148117,
+          0.25092723965644836,
+          0.2555209696292877,
+          0.22449547052383423,
+          0.233963742852211,
+          0.25797080993652344
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_int4_channels": 9551,
+        "pilot_error": 7.444987568305805e-05,
+        "saved_bytes": 141417216,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 0.9818050986842105,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 24450560,
+            "total_weight_count": 24903680,
+            "int4_rows": 9551,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 24450560,
+            "total_weight_count": 24903680,
+            "int4_rows": 9551,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 24450560,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 3932160,
+            "int4_rows": 0,
+            "total_rows": 1536,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 983040,
+            "int4_rows": 0,
+            "total_rows": 384,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 36044736,
+        "mlp_saved_bytes": 105372480,
+        "block_probe_relative_squared_error": 0.000171422523635556,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 3,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 9,
+        "original_head_dim": 128,
+        "score_dim": 80,
+        "value_dim": 32,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.2147681713104248,
+        "value_projection_relative_squared_errors": [
+          0.23189374804496765,
+          0.2583783268928528,
+          0.2616340219974518,
+          0.2519545555114746,
+          0.1957976222038269,
+          0.2551705539226532,
+          0.25254300236701965,
+          0.21976254880428314
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_int4_channels": 9648,
+        "pilot_error": 5.7119663324556313e-05,
+        "saved_bytes": 135981632,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 0.9917763157894737,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 24698880,
+            "total_weight_count": 24903680,
+            "int4_rows": 9648,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 24698880,
+            "total_weight_count": 24903680,
+            "int4_rows": 9648,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 24698880,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 6553600,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 1638400,
+            "int4_rows": 0,
+            "total_rows": 640,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 29490752,
+        "mlp_saved_bytes": 106490880,
+        "block_probe_relative_squared_error": 0.00012388962886689114,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 6,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 10,
+        "original_head_dim": 128,
+        "score_dim": 48,
+        "value_dim": 48,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.3713923692703247,
+        "value_projection_relative_squared_errors": [
+          0.11430787295103073,
+          0.1300230622291565,
+          0.12789003551006317,
+          0.12731456756591797,
+          0.11429800093173981,
+          0.1156773641705513,
+          0.13771936297416687,
+          0.09890850633382797
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_int4_channels": 9682,
+        "pilot_error": 0.00016067540855146945,
+        "saved_bytes": 139590976,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 0.9952713815789473,
+        "attention_weight_bits": 16,
+        "attention_output_refit": true,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 24785920,
+            "total_weight_count": 24903680,
+            "int4_rows": 9682,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 24785920,
+            "total_weight_count": 24903680,
+            "int4_rows": 9682,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 24785920,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 3932160,
+            "int4_rows": 0,
+            "total_rows": 1536,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 983040,
+            "int4_rows": 0,
+            "total_rows": 384,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 983040,
+            "int4_rows": 0,
+            "total_rows": 384,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 3932160,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 32767936,
+        "mlp_saved_bytes": 106823040,
+        "block_probe_relative_squared_error": 0.00032010473569243914,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 4,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 11,
+        "original_head_dim": 128,
+        "score_dim": 48,
+        "value_dim": 32,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.6093147993087769,
+        "value_projection_relative_squared_errors": [
+          0.19710186123847961,
+          0.2634734511375427,
+          0.1944200098514557,
+          0.2081626057624817,
+          0.24774903059005737,
+          0.2816373109817505,
+          0.230662003159523,
+          0.25949954986572266
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_int4_channels": 9616,
+        "pilot_error": 9.591108391759917e-05,
+        "saved_bytes": 142136256,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 0.9884868421052632,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 24616960,
+            "total_weight_count": 24903680,
+            "int4_rows": 9616,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 24616960,
+            "total_weight_count": 24903680,
+            "int4_rows": 9616,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 24616960,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 3932160,
+            "int4_rows": 0,
+            "total_rows": 1536,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 983040,
+            "int4_rows": 0,
+            "total_rows": 384,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 36044736,
+        "mlp_saved_bytes": 106091520,
+        "block_probe_relative_squared_error": 0.00035910071346734185,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 3,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 12,
+        "original_head_dim": 128,
+        "score_dim": 32,
+        "value_dim": 32,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.7756863832473755,
+        "value_projection_relative_squared_errors": [
+          0.19510334730148315,
+          0.23171770572662354,
+          0.18094442784786224,
+          0.24373404681682587,
+          0.16292594373226166,
+          0.2326360046863556,
+          0.20317146182060242,
+          0.2559290826320648
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_int4_channels": 9512,
+        "pilot_error": 0.0001379325804009568,
+        "saved_bytes": 144299648,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 0.977796052631579,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 24350720,
+            "total_weight_count": 24903680,
+            "int4_rows": 9512,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 24350720,
+            "total_weight_count": 24903680,
+            "int4_rows": 9512,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 24350720,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 39321728,
+        "mlp_saved_bytes": 104977920,
+        "block_probe_relative_squared_error": 0.0004043105709570227,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 1,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 13,
+        "original_head_dim": 128,
+        "score_dim": 32,
+        "value_dim": 32,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.6999986171722412,
+        "value_projection_relative_squared_errors": [
+          0.14058445394039154,
+          0.17053978145122528,
+          0.13493318855762482,
+          0.17410652339458466,
+          0.16098955273628235,
+          0.2461327165365219,
+          0.20430363714694977,
+          0.19215843081474304
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_int4_channels": 9583,
+        "pilot_error": 9.396719178766944e-05,
+        "saved_bytes": 145093568,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 0.985094572368421,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 24532480,
+            "total_weight_count": 24903680,
+            "int4_rows": 9583,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 24532480,
+            "total_weight_count": 24903680,
+            "int4_rows": 9583,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 24532480,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 39321728,
+        "mlp_saved_bytes": 105771840,
+        "block_probe_relative_squared_error": 0.0002647570290719159,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 1,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 14,
+        "original_head_dim": 128,
+        "score_dim": 32,
+        "value_dim": 32,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.7607908248901367,
+        "value_projection_relative_squared_errors": [
+          0.20094014704227448,
+          0.18251071870326996,
+          0.21457363665103912,
+          0.214163139462471,
+          0.17768053710460663,
+          0.21433842182159424,
+          0.2479584515094757,
+          0.1807035356760025
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_int4_channels": 9728,
+        "pilot_error": 0.00014009721053298563,
+        "saved_bytes": 146718848,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 1.0,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": 9728,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": 9728,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 39321728,
+        "mlp_saved_bytes": 107397120,
+        "block_probe_relative_squared_error": 0.0003860348297166638,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 1,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 15,
+        "original_head_dim": 128,
+        "score_dim": 32,
+        "value_dim": 32,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.7642091512680054,
+        "value_projection_relative_squared_errors": [
+          0.0843198373913765,
+          0.22078828513622284,
+          0.09946112334728241,
+          0.22628465294837952,
+          0.22225378453731537,
+          0.2441764920949936,
+          0.22252798080444336,
+          0.10445645451545715
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_int4_channels": 9728,
+        "pilot_error": 0.00014623002789448947,
+        "saved_bytes": 146718848,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 1.0,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": 9728,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": 9728,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 39321728,
+        "mlp_saved_bytes": 107397120,
+        "block_probe_relative_squared_error": 0.0006975643391342601,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 1,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 16,
+        "original_head_dim": 128,
+        "score_dim": 32,
+        "value_dim": 32,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.7773197889328003,
+        "value_projection_relative_squared_errors": [
+          0.24522273242473602,
+          0.06328489631414413,
+          0.24392154812812805,
+          0.24249954521656036,
+          0.10836844891309738,
+          0.1668105572462082,
+          0.0838141068816185,
+          0.043747272342443466
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_int4_channels": 9728,
+        "pilot_error": 0.00032674318936187774,
+        "saved_bytes": 146718848,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 1.0,
+        "attention_weight_bits": 16,
+        "attention_output_refit": true,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": 9728,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": 9728,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 39321728,
+        "mlp_saved_bytes": 107397120,
+        "block_probe_relative_squared_error": 0.006643938544584671,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 1,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 17,
+        "original_head_dim": 128,
+        "score_dim": 32,
+        "value_dim": 32,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.3499082326889038,
+        "value_projection_relative_squared_errors": [
+          0.04156637191772461,
+          0.1653219759464264,
+          0.18514840304851532,
+          0.09459424763917923,
+          0.18767046928405762,
+          0.17706310749053955,
+          0.10029303282499313,
+          0.22587932646274567
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_int4_channels": 9728,
+        "pilot_error": 0.0001628870886634104,
+        "saved_bytes": 146718848,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 1.0,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": 9728,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": 9728,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 39321728,
+        "mlp_saved_bytes": 107397120,
+        "block_probe_relative_squared_error": 0.0005875692804693244,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 1,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 18,
+        "original_head_dim": 128,
+        "score_dim": 32,
+        "value_dim": 32,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.644542932510376,
+        "value_projection_relative_squared_errors": [
+          0.1848772019147873,
+          0.2650911211967468,
+          0.07065579295158386,
+          0.07571490854024887,
+          0.2889009714126587,
+          0.06169619783759117,
+          0.12321793287992477,
+          0.23706908524036407
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_int4_channels": 9728,
+        "pilot_error": 0.00018660961359273642,
+        "saved_bytes": 146718848,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 1.0,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": 9728,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": 9728,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 39321728,
+        "mlp_saved_bytes": 107397120,
+        "block_probe_relative_squared_error": 0.0003795188131334726,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 1,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 19,
+        "original_head_dim": 128,
+        "score_dim": 32,
+        "value_dim": 32,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 2.0,
+        "value_projection_relative_squared_errors": [
+          0.24803055822849274,
+          0.2345830351114273,
+          0.24137385189533234,
+          0.24144721031188965,
+          0.23067104816436768,
+          0.22992482781410217,
+          0.21185064315795898,
+          0.281533807516098
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_int4_channels": 9728,
+        "pilot_error": 0.00022373006504494697,
+        "saved_bytes": 146718848,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 1.0,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": 9728,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": 9728,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 39321728,
+        "mlp_saved_bytes": 107397120,
+        "block_probe_relative_squared_error": 0.0005453899320855271,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 1,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 20,
+        "original_head_dim": 128,
+        "score_dim": 32,
+        "value_dim": 32,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.4526337385177612,
+        "value_projection_relative_squared_errors": [
+          0.24461904168128967,
+          0.20123344659805298,
+          0.24714304506778717,
+          0.23957209289073944,
+          0.2557867169380188,
+          0.21808567643165588,
+          0.21267569065093994,
+          0.24964460730552673
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_int4_channels": 9728,
+        "pilot_error": 0.00016721588326618075,
+        "saved_bytes": 146718848,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 1.0,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": 9728,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": 9728,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 39321728,
+        "mlp_saved_bytes": 107397120,
+        "block_probe_relative_squared_error": 0.0004353003878350137,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 1,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 21,
+        "original_head_dim": 128,
+        "score_dim": 32,
+        "value_dim": 32,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.7897138595581055,
+        "value_projection_relative_squared_errors": [
+          0.20740826427936554,
+          0.24324268102645874,
+          0.21598367393016815,
+          0.22222648561000824,
+          0.2774811089038849,
+          0.24015314877033234,
+          0.23642006516456604,
+          0.2553046643733978
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_int4_channels": 9728,
+        "pilot_error": 0.0002302467983099632,
+        "saved_bytes": 146718848,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 1.0,
+        "attention_weight_bits": 16,
+        "attention_output_refit": true,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": 9728,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": 9728,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 24903680,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 655360,
+            "int4_rows": 0,
+            "total_rows": 256,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 39321728,
+        "mlp_saved_bytes": 107397120,
+        "block_probe_relative_squared_error": 0.00047306430678872857,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 1,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 22,
+        "original_head_dim": 128,
+        "score_dim": 80,
+        "value_dim": 48,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.094835877418518,
+        "value_projection_relative_squared_errors": [
+          0.12386767566204071,
+          0.14191173017024994,
+          0.13267236948013306,
+          0.11147091537714005,
+          0.12997615337371826,
+          0.11722994595766068,
+          0.12781868875026703,
+          0.1317014843225479
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_int4_channels": 9553,
+        "pilot_error": 0.00019620003149611875,
+        "saved_bytes": 131611392,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 0.9820106907894737,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 24455680,
+            "total_weight_count": 24903680,
+            "int4_rows": 9553,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 24455680,
+            "total_weight_count": 24903680,
+            "int4_rows": 9553,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 24455680,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 6553600,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 1638400,
+            "int4_rows": 0,
+            "total_rows": 640,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 983040,
+            "int4_rows": 0,
+            "total_rows": 384,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 3932160,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 26213952,
+        "mlp_saved_bytes": 105397440,
+        "block_probe_relative_squared_error": 0.0004785321834788192,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 8,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 23,
+        "original_head_dim": 128,
+        "score_dim": 112,
+        "value_dim": 112,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "temperature_gain": 1.0093910694122314,
+        "value_projection_relative_squared_errors": [
+          0.0006153854774311185,
+          0.00032034129253588617,
+          0.00039774199831299484,
+          0.0004686937900260091,
+          0.00041604062425903976,
+          0.00040946670924313366,
+          0.0005741725908592343,
+          0.00044630811316892505
+        ],
+        "projection_policy": "weighted",
+        "source_deus": {
+          "q": {
+            "original": 4096,
+            "removed": 0
+          },
+          "k": {
+            "original": 1024,
+            "removed": 0
+          },
+          "v": {
+            "original": 1024,
+            "removed": 0
+          },
+          "o": {
+            "original": 4096,
+            "removed": 0
+          }
+        },
+        "mlp_int4_channels": 9465,
+        "pilot_error": 5.975548083370086e-05,
+        "saved_bytes": 111036288,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 0.9729646381578947,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 24230400,
+            "total_weight_count": 24903680,
+            "int4_rows": 9465,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 24230400,
+            "total_weight_count": 24903680,
+            "int4_rows": 9465,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 24230400,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 9175040,
+            "int4_rows": 0,
+            "total_rows": 3584,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2293760,
+            "int4_rows": 0,
+            "total_rows": 896,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2293760,
+            "int4_rows": 0,
+            "total_rows": 896,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 9175040,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 6552768,
+        "mlp_saved_bytes": 104483520,
+        "block_probe_relative_squared_error": 0.00015215896291920217,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 22,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 24,
+        "original_head_dim": 128,
+        "score_dim": 128,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "mlp_int4_channels": 9280,
+        "pilot_error": 1.7776405002223328e-05,
+        "saved_bytes": 102451200,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 0.9539473684210527,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 23756800,
+            "total_weight_count": 24903680,
+            "int4_rows": 9280,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 23756800,
+            "total_weight_count": 24903680,
+            "int4_rows": 9280,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 23756800,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 4096,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 0,
+        "mlp_saved_bytes": 102451200,
+        "block_probe_relative_squared_error": 3.871455464832252e-05,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 25,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 25,
+        "original_head_dim": 128,
+        "score_dim": 128,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "mlp_int4_channels": 8705,
+        "pilot_error": 1.9560245164029766e-05,
+        "saved_bytes": 96012480,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 0.8948396381578947,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 22284800,
+            "total_weight_count": 24903680,
+            "int4_rows": 8705,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 22284800,
+            "total_weight_count": 24903680,
+            "int4_rows": 8705,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 22284800,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 4096,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 0,
+        "mlp_saved_bytes": 96012480,
+        "block_probe_relative_squared_error": 3.806865970545914e-05,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 25,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 26,
+        "original_head_dim": 128,
+        "score_dim": 128,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "mlp_int4_channels": 8030,
+        "pilot_error": 1.978448108275188e-05,
+        "saved_bytes": 88602240,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 0.825452302631579,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 20556800,
+            "total_weight_count": 24903680,
+            "int4_rows": 8030,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 20556800,
+            "total_weight_count": 24903680,
+            "int4_rows": 8030,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 20556800,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 4096,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 0,
+        "mlp_saved_bytes": 88602240,
+        "block_probe_relative_squared_error": 3.510191481836955e-05,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 25,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 27,
+        "original_head_dim": 128,
+        "score_dim": 128,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "mlp_int4_channels": 7512,
+        "pilot_error": 2.1433900656120386e-05,
+        "saved_bytes": 82874880,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 0.772203947368421,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 19230720,
+            "total_weight_count": 24903680,
+            "int4_rows": 7512,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 19230720,
+            "total_weight_count": 24903680,
+            "int4_rows": 7512,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 19230720,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 4096,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 0,
+        "mlp_saved_bytes": 82874880,
+        "block_probe_relative_squared_error": 3.797676208705525e-05,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 25,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 28,
+        "original_head_dim": 128,
+        "score_dim": 128,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "mlp_int4_channels": 6771,
+        "pilot_error": 2.263277019665111e-05,
+        "saved_bytes": 74733120,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 0.696032072368421,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 17333760,
+            "total_weight_count": 24903680,
+            "int4_rows": 6771,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 17333760,
+            "total_weight_count": 24903680,
+            "int4_rows": 6771,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 17333760,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 4096,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 0,
+        "mlp_saved_bytes": 74733120,
+        "block_probe_relative_squared_error": 3.848940809803025e-05,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 25,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 29,
+        "original_head_dim": 128,
+        "score_dim": 128,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "mlp_int4_channels": 6294,
+        "pilot_error": 2.5902311790559907e-05,
+        "saved_bytes": 69425280,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 0.6469983552631579,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 16112640,
+            "total_weight_count": 24903680,
+            "int4_rows": 6294,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 16112640,
+            "total_weight_count": 24903680,
+            "int4_rows": 6294,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 16112640,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 4096,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 0,
+        "mlp_saved_bytes": 69425280,
+        "block_probe_relative_squared_error": 3.979394296038663e-05,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 25,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 30,
+        "original_head_dim": 128,
+        "score_dim": 128,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "mlp_int4_channels": 5967,
+        "pilot_error": 2.5867811928037554e-05,
+        "saved_bytes": 65805120,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 0.6133840460526315,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 15275520,
+            "total_weight_count": 24903680,
+            "int4_rows": 5967,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 15275520,
+            "total_weight_count": 24903680,
+            "int4_rows": 5967,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 15275520,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 4096,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 0,
+        "mlp_saved_bytes": 65805120,
+        "block_probe_relative_squared_error": 4.1974445593950804e-05,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 25,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 31,
+        "original_head_dim": 128,
+        "score_dim": 128,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "mlp_int4_channels": 5967,
+        "pilot_error": 2.919408325396944e-05,
+        "saved_bytes": 65805120,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 0.6133840460526315,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 15275520,
+            "total_weight_count": 24903680,
+            "int4_rows": 5967,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 15275520,
+            "total_weight_count": 24903680,
+            "int4_rows": 5967,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 15275520,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 4096,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 0,
+        "mlp_saved_bytes": 65805120,
+        "block_probe_relative_squared_error": 4.572430202642863e-05,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 25,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 32,
+        "original_head_dim": 128,
+        "score_dim": 128,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "mlp_int4_channels": 5967,
+        "pilot_error": 3.477269638096914e-05,
+        "saved_bytes": 65805120,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 0.6133840460526315,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 15275520,
+            "total_weight_count": 24903680,
+            "int4_rows": 5967,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 15275520,
+            "total_weight_count": 24903680,
+            "int4_rows": 5967,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 15275520,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 4096,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 0,
+        "mlp_saved_bytes": 65805120,
+        "block_probe_relative_squared_error": 5.341926657820295e-05,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 25,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 33,
+        "original_head_dim": 128,
+        "score_dim": 128,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "mlp_int4_channels": 5966,
+        "pilot_error": 4.550747144094203e-05,
+        "saved_bytes": 65792640,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 0.61328125,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 15272960,
+            "total_weight_count": 24903680,
+            "int4_rows": 5966,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 15272960,
+            "total_weight_count": 24903680,
+            "int4_rows": 5966,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 15272960,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 4096,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 0,
+        "mlp_saved_bytes": 65792640,
+        "block_probe_relative_squared_error": 6.433647558878874e-05,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 25,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 34,
+        "original_head_dim": 128,
+        "score_dim": 128,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "mlp_int4_channels": 5966,
+        "pilot_error": 8.107719258987345e-05,
+        "saved_bytes": 65792640,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 0.61328125,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 15272960,
+            "total_weight_count": 24903680,
+            "int4_rows": 5966,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 15272960,
+            "total_weight_count": 24903680,
+            "int4_rows": 5966,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 15272960,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 4096,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 0,
+        "mlp_saved_bytes": 65792640,
+        "block_probe_relative_squared_error": 0.00011827848493339843,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 25,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      },
+      {
+        "layer": 35,
+        "original_head_dim": 128,
+        "score_dim": 128,
+        "value_dim": 128,
+        "original_q_heads": 32,
+        "original_kv_heads": 8,
+        "mlp_int4_channels": 5966,
+        "pilot_error": 0.000142533281177748,
+        "saved_bytes": 65792640,
+        "progressive": true,
+        "residual_hidden_size": 2560,
+        "mlp_original_width": 9728,
+        "mlp_width": 9728,
+        "mlp_int4_fraction": 0.61328125,
+        "attention_weight_bits": 16,
+        "attention_output_refit": false,
+        "precision_allocation": [
+          {
+            "projection": "mlp.gate_proj",
+            "int4_weight_count": 15272960,
+            "total_weight_count": 24903680,
+            "int4_rows": 5966,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.up_proj",
+            "int4_weight_count": 15272960,
+            "total_weight_count": 24903680,
+            "int4_rows": 5966,
+            "total_rows": 9728,
+            "partition": "intermediate channels (rows)"
+          },
+          {
+            "projection": "mlp.down_proj",
+            "int4_weight_count": 15272960,
+            "total_weight_count": 24903680,
+            "int4_rows": null,
+            "total_rows": 2560,
+            "partition": "intermediate channels (Down columns)"
+          },
+          {
+            "projection": "self_attn.q_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 4096,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.k_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.v_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 2621440,
+            "int4_rows": 0,
+            "total_rows": 1024,
+            "partition": "BF16 structural projection"
+          },
+          {
+            "projection": "self_attn.o_proj",
+            "int4_weight_count": 0,
+            "total_weight_count": 10485760,
+            "int4_rows": 0,
+            "total_rows": 2560,
+            "partition": "BF16 structural projection"
+          }
+        ],
+        "attention_saved_bytes": 0,
+        "mlp_saved_bytes": 65792640,
+        "block_probe_relative_squared_error": 0.00012976544530829415,
+        "local_quality_accepted": true,
+        "mlp_local_quality_accepted": true,
+        "candidate_count": 25,
+        "skipped_backends": [],
+        "validation_probe_examples": 8
+      }
+    ],
+    "source_deus": {
+      "original": 368640,
+      "removed": 140160,
+      "by_projection": {
+        "q": {
+          "original": 147456,
+          "removed": 54272
+        },
+        "k": {
+          "original": 36864,
+          "removed": 13568
+        },
+        "v": {
+          "original": 36864,
+          "removed": 14464
+        },
+        "o": {
+          "original": 147456,
+          "removed": 57856
+        }
+      },
+      "definition": "Executable removed dimensions"
+    },
+    "mlp_plan": {
+      "removed_channels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "quality_accepted": false,
+    "mlp_dimensions_preserved": true,
+    "quality_scope": "Training-only pilot/selection; official GISP evaluation unchanged",
+    "compression_seconds": 799.0657514026389,
+    "membership_artifact": "npz_artifacts/stripv14/Qwen3-4B/save_0p5/hybrid_qkvo_w4/v14_qwen3_hybrid_layer_dimensions_20261218_025608_0405/memberships.npz"
+  },
+  "quality_accepted": false,
+  "quality_verified": true,
+  "heldout_quality": {
+    "search": {
+      "accepted": false,
+      "macro_accuracy": 0.40625,
+      "teacher_macro_accuracy": 0.62109375,
+      "mean_choice_kl": 1.2935863917227834,
+      "by_task": {
+        "arcc": {
+          "accuracy": 0.234375,
+          "teacher_accuracy": 0.59375,
+          "teacher_choice_kl": 3.7046282291412354
+        },
+        "arce": {
+          "accuracy": 0.484375,
+          "teacher_accuracy": 0.78125,
+          "teacher_choice_kl": 1.6595087051391602
+        },
+        "boolq": {
+          "accuracy": 0.53125,
+          "teacher_accuracy": 0.84375,
+          "teacher_choice_kl": 0.8640692830085754
+        },
+        "hellaswag": {
+          "accuracy": 0.34375,
+          "teacher_accuracy": 0.625,
+          "teacher_choice_kl": 0.0068423133343458176
+        },
+        "obqa": {
+          "accuracy": 0.125,
+          "teacher_accuracy": 0.25,
+          "teacher_choice_kl": 0.674138605594635
+        },
+        "piqa": {
+          "accuracy": 0.515625,
+          "teacher_accuracy": 0.65625,
+          "teacher_choice_kl": 1.7586338520050049
+        },
+        "siqa": {
+          "accuracy": 0.40625,
+          "teacher_accuracy": 0.546875,
+          "teacher_choice_kl": 1.1922516822814941
+        },
+        "winogrande": {
+          "accuracy": 0.609375,
+          "teacher_accuracy": 0.671875,
+          "teacher_choice_kl": 0.4886184632778168
+        }
+      }
+    },
+    "verify": {
+      "accepted": false,
+      "macro_accuracy": 0.39453125,
+      "teacher_macro_accuracy": 0.6484375,
+      "mean_choice_kl": 1.372314207314048,
+      "by_task": {
+        "arcc": {
+          "accuracy": 0.34375,
+          "teacher_accuracy": 0.53125,
+          "teacher_choice_kl": 3.518339157104492
+        },
+        "arce": {
+          "accuracy": 0.5,
+          "teacher_accuracy": 0.84375,
+          "teacher_choice_kl": 2.7538907527923584
+        },
+        "boolq": {
+          "accuracy": 0.40625,
+          "teacher_accuracy": 0.875,
+          "teacher_choice_kl": 0.8689515590667725
+        },
+        "hellaswag": {
+          "accuracy": 0.375,
+          "teacher_accuracy": 0.625,
+          "teacher_choice_kl": 0.00611925171688199
+        },
+        "obqa": {
+          "accuracy": 0.15625,
+          "teacher_accuracy": 0.375,
+          "teacher_choice_kl": 1.3427804708480835
+        },
+        "piqa": {
+          "accuracy": 0.53125,
+          "teacher_accuracy": 0.71875,
+          "teacher_choice_kl": 1.059634804725647
+        },
+        "siqa": {
+          "accuracy": 0.4375,
+          "teacher_accuracy": 0.5,
+          "teacher_choice_kl": 0.8420786261558533
+        },
+        "winogrande": {
+          "accuracy": 0.40625,
+          "teacher_accuracy": 0.71875,
+          "teacher_choice_kl": 0.5867190361022949
+        }
+      }
+    }
+  },
+  "synthetic_smoke": false,
+  "datasets": {
+    "arcc": {
+      "acc": 0.20392491467576793,
+      "acc_norm": 0.23976109215017063,
+      "accuracy": 0.20392491467576793,
+      "primary_metric": "acc",
+      "samples": 1172,
+      "margin": -6.504007816314697,
+      "evaluation_seconds": 289.2790906857699,
+      "evaluation_ms_per_example": 246.82516270116886,
+      "evaluation_examples_per_second": 4.051450788308401,
+      "evaluation_batch_size": 4,
+      "registered_model_tensor_bytes": 4022463616,
+      "accelerated_model_tensor_bytes": 4022463616,
+      "cuda_allocated_before_evaluation_bytes": 4081293312,
+      "evaluation_extra_peak_cuda_bytes": 576268800,
+      "peak_cuda_allocated_bytes": 4657562112,
+      "peak_cuda_reserved_bytes": 5408555008,
+      "evaluation_protocol": "stripv14_gisp_zero_shot_siqa_rendered_v1",
+      "request_sha256": "ee432580ab6e26ba0191cc8f6df0cff10cbfeb5ccb6df2e652831804c7ef3710",
+      "harness_path": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness",
+      "acceleration": {
+        "enabled": false,
+        "w4_backend": "tile_dequant",
+        "split_mlps": 0,
+        "packed_linears": 0,
+        "int8_linears": 0,
+        "svd_projections": 0,
+        "dense_bf16": "PyTorch GEMM",
+        "int8_baseline": "fused packed INT8 dequantization and GEMM"
+      },
+      "timing_scope": "HFLM loglikelihood including first-use kernel compilation; concurrent GPU workloads",
+      "source_harness": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness",
+      "native_hybrid_precision": {
+        "mlps": 36,
+        "attention": "BF16 dense structural projections",
+        "mlp": "Channel-coupled BF16 / packed INT4",
+        "backend": "accel.w4a16"
+      }
+    },
+    "arce": {
+      "acc": 0.46380471380471383,
+      "acc_norm": 0.41414141414141414,
+      "accuracy": 0.46380471380471383,
+      "primary_metric": "acc",
+      "samples": 2376,
+      "margin": -1.6673295497894287,
+      "evaluation_seconds": 382.4803069466725,
+      "evaluation_ms_per_example": 160.97656016274095,
+      "evaluation_examples_per_second": 6.212084535717743,
+      "evaluation_batch_size": 4,
+      "registered_model_tensor_bytes": 4022463616,
+      "accelerated_model_tensor_bytes": 4022463616,
+      "cuda_allocated_before_evaluation_bytes": 4081293312,
+      "evaluation_extra_peak_cuda_bytes": 571294208,
+      "peak_cuda_allocated_bytes": 4652587520,
+      "peak_cuda_reserved_bytes": 5595201536,
+      "evaluation_protocol": "stripv14_gisp_zero_shot_siqa_rendered_v1",
+      "request_sha256": "17b927fa3248086429542ea7492878b56c3becd70f662245c85cc9674a5eb312",
+      "harness_path": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness",
+      "acceleration": {
+        "enabled": false,
+        "w4_backend": "tile_dequant",
+        "split_mlps": 0,
+        "packed_linears": 0,
+        "int8_linears": 0,
+        "svd_projections": 0,
+        "dense_bf16": "PyTorch GEMM",
+        "int8_baseline": "fused packed INT8 dequantization and GEMM"
+      },
+      "timing_scope": "HFLM loglikelihood including first-use kernel compilation; concurrent GPU workloads",
+      "source_harness": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness",
+      "native_hybrid_precision": {
+        "mlps": 36,
+        "attention": "BF16 dense structural projections",
+        "mlp": "Channel-coupled BF16 / packed INT4",
+        "backend": "accel.w4a16"
+      }
+    },
+    "boolq": {
+      "acc": 0.4954128440366973,
+      "accuracy": 0.4954128440366973,
+      "primary_metric": "acc",
+      "samples": 3270,
+      "margin": -0.011797592043876648,
+      "evaluation_seconds": 1661.6806591618806,
+      "evaluation_ms_per_example": 508.1592229852846,
+      "evaluation_examples_per_second": 1.9678871400292548,
+      "evaluation_batch_size": 4,
+      "registered_model_tensor_bytes": 4022463616,
+      "accelerated_model_tensor_bytes": 4022463616,
+      "cuda_allocated_before_evaluation_bytes": 4081293312,
+      "evaluation_extra_peak_cuda_bytes": 3087427072,
+      "peak_cuda_allocated_bytes": 7168720384,
+      "peak_cuda_reserved_bytes": 8686403584,
+      "evaluation_protocol": "stripv14_gisp_zero_shot_siqa_rendered_v1",
+      "request_sha256": "00e010c1cc5e836c1b4897233f5d557bc3fd870d383b04f34b9bf78819c7fce0",
+      "harness_path": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness",
+      "acceleration": {
+        "enabled": false,
+        "w4_backend": "tile_dequant",
+        "split_mlps": 0,
+        "packed_linears": 0,
+        "int8_linears": 0,
+        "svd_projections": 0,
+        "dense_bf16": "PyTorch GEMM",
+        "int8_baseline": "fused packed INT8 dequantization and GEMM"
+      },
+      "timing_scope": "HFLM loglikelihood including first-use kernel compilation; concurrent GPU workloads",
+      "source_harness": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness",
+      "native_hybrid_precision": {
+        "mlps": 36,
+        "attention": "BF16 dense structural projections",
+        "mlp": "Channel-coupled BF16 / packed INT4",
+        "backend": "accel.w4a16"
+      }
+    },
+    "hellaswag": {
+      "acc": 0.303823939454292,
+      "acc_norm": 0.34644493128858794,
+      "accuracy": 0.34644493128858794,
+      "primary_metric": "acc_norm",
+      "samples": 10042,
+      "margin": -1.0499712228775024,
+      "evaluation_seconds": 6638.937153193168,
+      "evaluation_ms_per_example": 661.1170238192759,
+      "evaluation_examples_per_second": 1.5125915140151673,
+      "evaluation_batch_size": 4,
+      "registered_model_tensor_bytes": 4022463616,
+      "accelerated_model_tensor_bytes": 4022463616,
+      "cuda_allocated_before_evaluation_bytes": 4081293312,
+      "evaluation_extra_peak_cuda_bytes": 516596736,
+      "peak_cuda_allocated_bytes": 4597890048,
+      "peak_cuda_reserved_bytes": 8686403584,
+      "evaluation_protocol": "stripv14_gisp_zero_shot_siqa_rendered_v1",
+      "request_sha256": "a034b75b7b85ccf3ba3bf3df2c60e179ca7e11f0e7cee1794cd47ac2cbc6b7a3",
+      "harness_path": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness",
+      "acceleration": {
+        "enabled": false,
+        "w4_backend": "tile_dequant",
+        "split_mlps": 0,
+        "packed_linears": 0,
+        "int8_linears": 0,
+        "svd_projections": 0,
+        "dense_bf16": "PyTorch GEMM",
+        "int8_baseline": "fused packed INT8 dequantization and GEMM"
+      },
+      "timing_scope": "HFLM loglikelihood including first-use kernel compilation; concurrent GPU workloads",
+      "source_harness": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness",
+      "native_hybrid_precision": {
+        "mlps": 36,
+        "attention": "BF16 dense structural projections",
+        "mlp": "Channel-coupled BF16 / packed INT4",
+        "backend": "accel.w4a16"
+      }
+    },
+    "obqa": {
+      "acc": 0.188,
+      "acc_norm": 0.3,
+      "accuracy": 0.188,
+      "primary_metric": "acc",
+      "samples": 500,
+      "margin": -7.140597820281982,
+      "evaluation_seconds": 33.841118277050555,
+      "evaluation_ms_per_example": 67.68223655410111,
+      "evaluation_examples_per_second": 14.774925459217947,
+      "evaluation_batch_size": 4,
+      "registered_model_tensor_bytes": 4022463616,
+      "accelerated_model_tensor_bytes": 4022463616,
+      "cuda_allocated_before_evaluation_bytes": 4081293312,
+      "evaluation_extra_peak_cuda_bytes": 246753280,
+      "peak_cuda_allocated_bytes": 4328046592,
+      "peak_cuda_reserved_bytes": 8686403584,
+      "evaluation_protocol": "stripv14_gisp_zero_shot_siqa_rendered_v1",
+      "request_sha256": "b165a2210a0799130419f2b82e17455835a5049e03929621dff011ab944e1d69",
+      "harness_path": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness",
+      "acceleration": {
+        "enabled": false,
+        "w4_backend": "tile_dequant",
+        "split_mlps": 0,
+        "packed_linears": 0,
+        "int8_linears": 0,
+        "svd_projections": 0,
+        "dense_bf16": "PyTorch GEMM",
+        "int8_baseline": "fused packed INT8 dequantization and GEMM"
+      },
+      "timing_scope": "HFLM loglikelihood including first-use kernel compilation; concurrent GPU workloads",
+      "source_harness": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness",
+      "native_hybrid_precision": {
+        "mlps": 36,
+        "attention": "BF16 dense structural projections",
+        "mlp": "Channel-coupled BF16 / packed INT4",
+        "backend": "accel.w4a16"
+      }
+    },
+    "piqa": {
+      "acc": 0.6229597388465724,
+      "acc_norm": 0.6196953210010882,
+      "accuracy": 0.6229597388465724,
+      "primary_metric": "acc",
+      "samples": 1838,
+      "margin": 2.202836036682129,
+      "evaluation_seconds": 159.32529701571912,
+      "evaluation_ms_per_example": 86.68405713586459,
+      "evaluation_examples_per_second": 11.536146703800979,
+      "evaluation_batch_size": 4,
+      "registered_model_tensor_bytes": 4022463616,
+      "accelerated_model_tensor_bytes": 4022463616,
+      "cuda_allocated_before_evaluation_bytes": 4081293312,
+      "evaluation_extra_peak_cuda_bytes": 808322048,
+      "peak_cuda_allocated_bytes": 4889615360,
+      "peak_cuda_reserved_bytes": 8686403584,
+      "evaluation_protocol": "stripv14_gisp_zero_shot_siqa_rendered_v1",
+      "request_sha256": "487e22bee160ebf9b47078fef76844f0c69c82c8921c6921dda6c582c0b97ec6",
+      "harness_path": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness",
+      "acceleration": {
+        "enabled": false,
+        "w4_backend": "tile_dequant",
+        "split_mlps": 0,
+        "packed_linears": 0,
+        "int8_linears": 0,
+        "svd_projections": 0,
+        "dense_bf16": "PyTorch GEMM",
+        "int8_baseline": "fused packed INT8 dequantization and GEMM"
+      },
+      "timing_scope": "HFLM loglikelihood including first-use kernel compilation; concurrent GPU workloads",
+      "source_harness": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness",
+      "native_hybrid_precision": {
+        "mlps": 36,
+        "attention": "BF16 dense structural projections",
+        "mlp": "Channel-coupled BF16 / packed INT4",
+        "backend": "accel.w4a16"
+      }
+    },
+    "siqa": {
+      "acc": 0.3669396110542477,
+      "accuracy": 0.3669396110542477,
+      "primary_metric": "acc",
+      "samples": 1954,
+      "margin": -3.588475227355957,
+      "evaluation_seconds": 199.34321088530123,
+      "evaluation_ms_per_example": 102.01801990035887,
+      "evaluation_examples_per_second": 9.802189857994708,
+      "evaluation_batch_size": 4,
+      "registered_model_tensor_bytes": 4022463616,
+      "accelerated_model_tensor_bytes": 4022463616,
+      "cuda_allocated_before_evaluation_bytes": 4081293312,
+      "evaluation_extra_peak_cuda_bytes": 228518400,
+      "peak_cuda_allocated_bytes": 4309811712,
+      "peak_cuda_reserved_bytes": 8686403584,
+      "evaluation_protocol": "stripv14_gisp_zero_shot_siqa_rendered_v1",
+      "request_sha256": "d67564478b48de0b15d713b68f68775c07097c0ac28a3bbef473f4fcb3de68fa",
+      "harness_path": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness",
+      "acceleration": {
+        "enabled": false,
+        "w4_backend": "tile_dequant",
+        "split_mlps": 0,
+        "packed_linears": 0,
+        "int8_linears": 0,
+        "svd_projections": 0,
+        "dense_bf16": "PyTorch GEMM",
+        "int8_baseline": "fused packed INT8 dequantization and GEMM"
+      },
+      "timing_scope": "HFLM loglikelihood including first-use kernel compilation; concurrent GPU workloads",
+      "source_harness": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness",
+      "native_hybrid_precision": {
+        "mlps": 36,
+        "attention": "BF16 dense structural projections",
+        "mlp": "Channel-coupled BF16 / packed INT4",
+        "backend": "accel.w4a16"
+      }
+    },
+    "winogrande": {
+      "acc": 0.5082872928176796,
+      "accuracy": 0.5082872928176796,
+      "primary_metric": "acc",
+      "samples": 1267,
+      "margin": 0.06532100588083267,
+      "evaluation_seconds": 71.86024785693735,
+      "evaluation_ms_per_example": 56.716849137282836,
+      "evaluation_examples_per_second": 17.631444891790537,
+      "evaluation_batch_size": 4,
+      "registered_model_tensor_bytes": 4022463616,
+      "accelerated_model_tensor_bytes": 4022463616,
+      "cuda_allocated_before_evaluation_bytes": 4081293312,
+      "evaluation_extra_peak_cuda_bytes": 126416384,
+      "peak_cuda_allocated_bytes": 4207709696,
+      "peak_cuda_reserved_bytes": 8686403584,
+      "evaluation_protocol": "stripv14_gisp_zero_shot_siqa_rendered_v1",
+      "request_sha256": "3dce4e0fa897417e98af80de29a1b22988e04405dd3b7356e20f457c7731132d",
+      "harness_path": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness",
+      "acceleration": {
+        "enabled": false,
+        "w4_backend": "tile_dequant",
+        "split_mlps": 0,
+        "packed_linears": 0,
+        "int8_linears": 0,
+        "svd_projections": 0,
+        "dense_bf16": "PyTorch GEMM",
+        "int8_baseline": "fused packed INT8 dequantization and GEMM"
+      },
+      "timing_scope": "HFLM loglikelihood including first-use kernel compilation; concurrent GPU workloads",
+      "source_harness": "/workspace/P78123011/GISP/modules/eval/lm-evaluation-harness",
+      "native_hybrid_precision": {
+        "mlps": 36,
+        "attention": "BF16 dense structural projections",
+        "mlp": "Channel-coupled BF16 / packed INT4",
+        "backend": "accel.w4a16"
+      }
+    }
+  },
+  "forward_profile": {
+    "measurements": [
+      {
+        "kind": "prefill",
+        "batch": 1,
+        "sequence_length": 128,
+        "model_tensor_bytes": 4022463616,
+        "median_forward_ms": 277.5313415527344,
+        "min_forward_ms": 269.0362854003906,
+        "max_forward_ms": 290.8939208984375,
+        "repeat_ms": [
+          290.7542724609375,
+          281.336669921875,
+          269.64569091796875,
+          277.5313415527344,
+          269.0362854003906,
+          290.8939208984375,
+          277.52392578125,
+          273.8114318847656,
+          282.9814147949219
+        ],
+        "peak_cuda_allocated_bytes": 4095215616,
+        "timing": "CUDA events",
+        "warmup": 3,
+        "repeats": 9
+      },
+      {
+        "kind": "prefill",
+        "batch": 1,
+        "sequence_length": 512,
+        "model_tensor_bytes": 4022463616,
+        "median_forward_ms": 1017.5330200195312,
+        "min_forward_ms": 1004.8699951171875,
+        "max_forward_ms": 1041.1055908203125,
+        "repeat_ms": [
+          1025.787841796875,
+          1004.8699951171875,
+          1017.5330200195312,
+          1037.3697509765625,
+          1018.154541015625,
+          1017.4063720703125,
+          1041.1055908203125,
+          1007.1854858398438,
+          1010.6231079101562
+        ],
+        "peak_cuda_allocated_bytes": 4134420480,
+        "timing": "CUDA events",
+        "warmup": 3,
+        "repeats": 9
+      },
+      {
+        "kind": "prefill",
+        "batch": 4,
+        "sequence_length": 128,
+        "model_tensor_bytes": 4022463616,
+        "median_forward_ms": 1018.1185913085938,
+        "min_forward_ms": 999.7384033203125,
+        "max_forward_ms": 1040.384033203125,
+        "repeat_ms": [
+          1006.5880737304688,
+          1031.9324951171875,
+          1038.57373046875,
+          999.7384033203125,
+          1032.1201171875,
+          1010.861572265625,
+          1009.9819946289062,
+          1040.384033203125,
+          1018.1185913085938
+        ],
+        "peak_cuda_allocated_bytes": 4134220800,
+        "timing": "CUDA events",
+        "warmup": 3,
+        "repeats": 9
+      },
+      {
+        "kind": "decode",
+        "batch": 1,
+        "context_length": 128,
+        "model_tensor_bytes": 4022463616,
+        "median_forward_ms": 70.25945281982422,
+        "min_forward_ms": 47.73187255859375,
+        "max_forward_ms": 72.40962982177734,
+        "repeat_ms": [
+          71.62515258789062,
+          47.73187255859375,
+          72.40962982177734,
+          71.62786865234375,
+          56.41049575805664,
+          70.136962890625,
+          71.67510223388672,
+          58.8100471496582,
+          70.25945281982422
+        ],
+        "peak_cuda_allocated_bytes": 4094315520,
+        "timing": "CUDA events",
+        "warmup": 3,
+        "repeats": 9
+      }
+    ],
+    "conditions": "Repeated guide tokens; final-token LM head; no full-test score; shared GPU possible"
+  },
+  "evaluation_complete": true,
+  "attention_backends": {
+    "1": {
+      "flash": 4427,
+      "efficient": 17793
+    },
+    "2": {
+      "flash": 4299,
+      "efficient": 17793
+    },
+    "6": {
+      "flash": 3787,
+      "efficient": 17793
+    },
+    "7": {
+      "flash": 3643,
+      "efficient": 17793
+    },
+    "8": {
+      "efficient": 21308
+    },
+    "9": {
+      "efficient": 21180
+    },
+    "10": {
+      "flash": 3275,
+      "efficient": 17793
+    },
+    "11": {
+      "efficient": 20924
+    },
+    "12": {
+      "flash": 3003,
+      "efficient": 17793
+    },
+    "13": {
+      "flash": 2875,
+      "efficient": 17793
+    },
+    "14": {
+      "flash": 2747,
+      "efficient": 17793
+    },
+    "15": {
+      "flash": 2619,
+      "efficient": 17793
+    },
+    "16": {
+      "flash": 2507,
+      "efficient": 17793
+    },
+    "17": {
+      "flash": 2363,
+      "efficient": 17793
+    },
+    "18": {
+      "flash": 2235,
+      "efficient": 17793
+    },
+    "19": {
+      "flash": 2107,
+      "efficient": 17793
+    },
+    "20": {
+      "flash": 1979,
+      "efficient": 17793
+    },
+    "21": {
+      "flash": 1867,
+      "efficient": 17793
+    },
+    "22": {
+      "efficient": 19516
+    },
+    "23": {
+      "flash": 1595,
+      "efficient": 17793
+    }
+  }
+}

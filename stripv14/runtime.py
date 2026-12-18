@@ -19,12 +19,19 @@ class CompressionSettings:
     joint_progressive: bool=True
     mixed_precision: bool=False
     hybrid_precision: bool=False
+    hybrid_attention_policy: str="protected"
+    deu_high_energy_coverage: float=.8
+    attention_max_prune_fraction: float=.25
+    attention_extra_budget_fraction: float=.02
+    attention_max_output_error: float=.02
+    attention_max_map_kl: float=.01
+    mlp_max_quantization_error: float=.05
     quant_group_size: int=64
     quant_fused: bool=True
     width_alignment: int=128
     min_mlp_fraction: float=.25
     max_positions: int=128
-    probe_examples: int=16
+    probe_examples: int=64
     refresh_calibration: bool=True
     refit_down: bool=True
     ridge: float=1e-4
@@ -40,6 +47,10 @@ class CompressionSettings:
         if min(self.min_head_dim,self.head_alignment,self.min_deu_rank,self.width_alignment,self.max_positions,self.probe_examples)<1:raise ValueError('Invalid dimension settings')
         if self.head_alignment%2:raise ValueError('RoPE alignment must be even')
         if self.quant_group_size<2 or self.quant_group_size%2:raise ValueError('INT4 group size must be positive and even')
+        if not 0<self.deu_high_energy_coverage<=1:raise ValueError('Invalid DEU coverage')
+        if self.hybrid_attention_policy not in ('protected','legacy'):raise ValueError('Unknown hybrid attention policy')
+        if not 0<=self.attention_max_prune_fraction<1 or not 0<=self.attention_extra_budget_fraction<=1:raise ValueError('Invalid attention protection bounds')
+        if min(self.attention_max_output_error,self.attention_max_map_kl,self.mlp_max_quantization_error)<=0:raise ValueError('Action risk thresholds must be positive')
         if not math.isfinite(self.ridge) or self.ridge<=0:raise ValueError('Ridge must be positive')
 
 
