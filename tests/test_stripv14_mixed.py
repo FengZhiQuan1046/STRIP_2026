@@ -4,10 +4,10 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import torch
 from test_stripv14 import make,guide
-from stripv14.runtime import compress,CompressionSettings
-from stripv14.mixed import MixedRowsLinear,NAMES
-from stripv14.checkpoint import save_student,load_student
-from stripv11_layers import tensor_bytes
+from methods.stripv14.runtime import compress, CompressionSettings
+from methods.stripv14.mixed import MixedRowsLinear, NAMES
+from methods.stripv14.checkpoint import save_student, load_student
+from methods.stripv11.stripv11_layers import tensor_bytes
 
 
 class MixedTests(unittest.TestCase):

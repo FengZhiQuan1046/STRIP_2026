@@ -34,7 +34,7 @@ Fine-tuning a 🤗 Transformers model on summarization.
 # You can also adapt this script on your own summarization task. Pointers for this are left as comments.
 
 import argparse
-import fisher_runtime as runtime
+import core.fisher_runtime as runtime
 import json
 import logging
 import math
@@ -49,7 +49,7 @@ import nltk
 import numpy as np
 import torch
 from accelerate import Accelerator
-from tools import get_logger
+from core.tools import get_logger
 from accelerate.utils import set_seed
 from datasets import load_dataset
 from filelock import FileLock
@@ -70,7 +70,7 @@ from transformers import (
 )
 from transformers.utils import check_min_version, is_offline_mode
 from transformers.utils.versions import require_version
-import tools
+import core.tools as tools
 import logging
 from models.modeling_qwen2 import Qwen2ForCausalLM, Qwen2Config
 from models.modeling_gemma import GemmaForCausalLM, GemmaConfig
@@ -418,12 +418,12 @@ def parse_args(argv=None):
     )
     parser.add_argument("--seed", type=int, help="A seed for reproducible training.")
     runtime.add_arguments(parser)
-    import stripv4_runtime
-    import stripv5_runtime
-    import stripv6_runtime
-    import stripv8_runtime
-    import stripv9_runtime
-    import stripv10_runtime
+    import methods.stripv4.stripv4_runtime as stripv4_runtime
+    import methods.stripv5.stripv5_runtime as stripv5_runtime
+    import methods.stripv6.stripv6_runtime as stripv6_runtime
+    import methods.stripv8.stripv8_runtime as stripv8_runtime
+    import methods.stripv9.stripv9_runtime as stripv9_runtime
+    import methods.stripv10.stripv10_runtime as stripv10_runtime
     stripv4_runtime.add_arguments(parser)
     stripv5_runtime.add_arguments(parser)
     stripv6_runtime.add_arguments(parser)
@@ -457,34 +457,34 @@ def main(argv=None):
     if args.mode == "stripv11":
         raise ValueError("This MLP-only STRIPv11 implementation uses run_reasoning.py; NLG support is not implemented")
     if args.mode == "stripv10":
-        from stripv10_generation import run
+        from methods.stripv10.stripv10_generation import run
         return run(args)
     if args.mode == "stripv9":
-        from stripv9_generation import run
+        from methods.stripv9.stripv9_generation import run
         return run(args)
     if args.mode == "stripv8":
-        from stripv8_generation import run
+        from methods.stripv8.stripv8_generation import run
         return run(args)
     if args.mode == "stripv4":
-        from stripv4_generation import run
+        from methods.stripv4.stripv4_generation import run
         return run(args)
     if args.mode == "stripv6_layer":
-        from strip_generation_common import run
-        import stripv6_layer_runtime
+        from core.strip_generation_common import run
+        import methods.stripv6.stripv6_layer_runtime as stripv6_layer_runtime
         return run(args, pruning_runtime=stripv6_layer_runtime, verify_pruning=True)
     if args.mode == "stripv6_prompt":
-        from strip_generation_common import run
-        import stripv6_prompt_runtime
+        from core.strip_generation_common import run
+        import methods.stripv6.stripv6_prompt_runtime as stripv6_prompt_runtime
         return run(args, pruning_runtime=stripv6_prompt_runtime, verify_pruning=True)
     if args.mode in ("stripv5", "stripv6"):
-        from strip_generation_common import run
+        from core.strip_generation_common import run
         if args.mode == "stripv5":
-            import stripv5_runtime
+            import methods.stripv5.stripv5_runtime as stripv5_runtime
             return run(args, pruning_runtime=stripv5_runtime, verify_pruning=True, labeled_calibration=True)
-        import stripv6_runtime
+        import methods.stripv6.stripv6_runtime as stripv6_runtime
         return run(args, pruning_runtime=stripv6_runtime, verify_pruning=True)
     if args.mode == "stripv3":
-        from stripv3_runtime import main as strip_main
+        from methods.stripv3.stripv3_runtime import main as strip_main
         return strip_main(args)
 
     dataset_name, subset, train_split, test_split = task_to_info[args.dataset_name]

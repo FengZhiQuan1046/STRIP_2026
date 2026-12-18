@@ -12,9 +12,9 @@ from torch.nn import functional as F
 from torch.utils.data import DataLoader
 from transformers import LlamaConfig, LlamaForCausalLM
 
-import fisher_runtime
-import stripv9_runtime as runtime
-from stripv9_packed import PackedLinear, quantize, swap_lanes, unpack
+import core.fisher_runtime as fisher_runtime
+import methods.stripv9.stripv9_runtime as runtime
+from methods.stripv9.stripv9_packed import PackedLinear, quantize, swap_lanes, unpack
 
 
 class StripV9Test(unittest.TestCase):
@@ -109,7 +109,7 @@ class StripV9Test(unittest.TestCase):
     def test_triton_projection_and_gradients(self):
         self.check_projection('cuda', 'triton')
         # Exhaustively check Triton decoding of every possible 16-bit word.
-        from stripv9_triton import packed_linear
+        from methods.stripv9.stripv9_triton import packed_linear
         words = torch.arange(65536, device='cuda', dtype=torch.int32).to(torch.int16).reshape(-1, 1)
         scale = torch.ones(131072, device='cuda')
         expected = unpack(words, 0, 131072).flatten().to(torch.bfloat16)

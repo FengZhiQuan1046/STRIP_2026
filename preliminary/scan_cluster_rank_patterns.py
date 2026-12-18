@@ -11,7 +11,7 @@ from transformers import AutoModelForCausalLM
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT),str(ROOT/'preliminary'),str(ROOT/'reference/NaNA_reproduce')]
 from deu_circuits import MODELS,TASKS,module_map,batch_inputs,forward,margins,save
-from npz_storage import npz_path
+from core.npz_storage import npz_path
 from deu_plot_layout import add_reading_guide
 import matplotlib
 matplotlib.use('Agg')

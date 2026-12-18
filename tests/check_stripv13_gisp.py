@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import torch
 from transformers import AutoTokenizer,GPT2Config,GPT2LMHeadModel
-from stripv13_eval import Loader,evaluate,CACHE,TASKS
+from methods.stripv13.stripv13_eval import Loader, evaluate, CACHE, TASKS
 from lm_eval.models.huggingface import HFLM
 from lm_eval.evaluator import evaluate as harness_evaluate
 

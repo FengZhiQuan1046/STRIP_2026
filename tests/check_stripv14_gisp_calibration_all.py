@@ -5,10 +5,10 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import numpy as np
 import torch
 from transformers import AutoTokenizer,Qwen3Config,Qwen3ForCausalLM
-from stripv14.data import prepare
-from stripv14.evaluation import CACHE,TASKS
-from stripv14.calibration import capture,split_probes
-from stripv14.runtime import compress,CompressionSettings
+from methods.stripv14.data import prepare
+from methods.stripv14.evaluation import CACHE, TASKS
+from methods.stripv14.calibration import capture, split_probes
+from methods.stripv14.runtime import compress, CompressionSettings
 
 torch.set_num_threads(4);torch.manual_seed(42)
 tok=AutoTokenizer.from_pretrained('Qwen/Qwen3-4B',cache_dir=str(CACHE),local_files_only=True)

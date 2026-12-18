@@ -7,7 +7,7 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader
 from transformers import AutoModelForCausalLM,AutoTokenizer,set_seed
-from stripv13_eval import Loader,evaluate,task_for,CACHE,TASKS
+from methods.stripv13.stripv13_eval import Loader, evaluate, task_for, CACHE, TASKS
 
 METHODS=['ratio','activation','semantic','sensitivity','baseline4bit','baseline8bit','baselinebf16']
 
@@ -98,17 +98,17 @@ def main():
         args.experiment_version='v13'
         from mlp_baselines import LENGTH
         guide=calibration(official.task,tokenizer,16,25252,LENGTH[opts.task])
-        from strip_common import make_logger
+        from core.strip_common import make_logger
         logger=make_logger(args,mode='stripv13')
         logger.info(json.dumps(config,indent=2))
         if opts.attention_prune_fraction:
             def before_final(current):
                 if getattr(official,'attention_pruning',None) is None:
-                    from stripv13_attention import prune
+                    from methods.stripv13.stripv13_attention import prune
                     official.attention_pruning=prune(current,guide,tokenizer,opts.attention_prune_fraction,out)
             official.before_evaluate=before_final
         if opts.method=='ratio':
-            import stripv11_runtime as runtime
+            import methods.stripv11.stripv11_runtime as runtime
             train=official.task.training_docs().shuffle(seed=25252)
             search=Loader(opts.task,tokenizer,opts.batch,role='search',size=512)
             verify=Loader(opts.task,tokenizer,opts.batch,role='verify',size=128)
@@ -126,7 +126,7 @@ def main():
             (out/'stripv11_metrics.json').unlink(missing_ok=True)
             result={**config,**result['selected'],'allocation_budget':result['global_int4_allocation']}
         else:
-            import stripv12_runtime as runtime
+            import methods.stripv12.stripv12_runtime as runtime
             runtime.evaluate=evaluate
             result=runtime.run(model,guide,official,args,logger,tokenizer=tokenizer,symbols=list('ABCDE'))
             result.update(config)
@@ -135,7 +135,7 @@ def main():
         result['attention_pruning']=official.attention_pruning
         result['attention_unchanged']=False
         result['attention_modified']=True
-    from stripv11_layers import tensor_bytes
+    from methods.stripv11.stripv11_layers import tensor_bytes
     result.setdefault('model_tensor_bytes',tensor_bytes(base))
     write(out/'metrics.json',result)
     with (out/'predictions.jsonl').open('w') as f:

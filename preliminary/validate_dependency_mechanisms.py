@@ -11,8 +11,8 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT),str(ROOT/'preliminary'),str(ROOT/'reference/NaNA_reproduce')]
 from deu_circuits import MODELS,TASKS,module_map,batch_inputs,forward,save
 from validate_graph_interpretability import get_factors
-from stripv3_data import get_rows,tokenize
-from npz_storage import npz_path
+from methods.stripv3.stripv3_data import get_rows, tokenize
+from core.npz_storage import npz_path
 from deu_plot_layout import add_reading_guide
 import matplotlib
 matplotlib.use('Agg')

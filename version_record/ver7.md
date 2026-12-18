@@ -1,5 +1,7 @@
 # STRIPv7 — Two-Stage Backbone DEU Pruning
 
+> Historical subversions: [v7.1–v7.1](revision_index.md#v7). This base document retains its original scope; related branches are recorded separately.
+
 **Project** MediaTek_2026_LoRA
 
 **Status** Reasoning implementation. The initial thresholds are proposed defaults.

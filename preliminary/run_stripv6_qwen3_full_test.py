@@ -7,7 +7,7 @@ import numpy as np
 import torch
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT),str(ROOT/'preliminary'),str(ROOT/'reference/NaNA_reproduce')]
-from npz_storage import npz_path
+from core.npz_storage import npz_path
 from deu_plot_layout import add_reading_guide as _reading_guide
 
 def add_reading_guide(fig,notes):
@@ -40,7 +40,7 @@ def fingerprint(data):
 
 def prepare():
     from huggingface_hub import snapshot_download
-    from task_data import REASONING
+    from data_processing.task_data import REASONING
     snapshot=Path(snapshot_download('Qwen/Qwen3-4B',cache_dir=ROOT.parent/'cache',local_files_only=True))
     tasks={}
     for task in TASKS:
@@ -155,8 +155,8 @@ def save_adapter(model,args,task):
 
 def run_task(task):
     import run_reasoning as rr
-    import stripv6_runtime as sv6
-    from strip_common import FactorizedLinear
+    import methods.stripv6.stripv6_runtime as sv6
+    from core.strip_common import FactorizedLinear
     manifest=read(OUT/'data_manifest.json'); meta=manifest['tasks'][task]; target=OUT/task; target.mkdir(exist_ok=True)
     if (target/'status.json').exists() and read(target/'status.json')['state']=='complete': print(task,'already complete',flush=True); return
     dataset=classification_data(task,manifest)
@@ -228,7 +228,7 @@ def preflight():
     import run_reasoning as rr
     from transformers import AutoConfig,AutoModelForSequenceClassification,AutoTokenizer
     from types import SimpleNamespace
-    from strip_common import FactorizedLinear
+    from core.strip_common import FactorizedLinear
     manifest=read(OUT/'data_manifest.json'); task='arcc'; dataset=classification_data(task,manifest)
     config=AutoConfig.from_pretrained(manifest['snapshot'],num_labels=manifest['tasks'][task]['num_labels'])
     model=AutoModelForSequenceClassification.from_pretrained(manifest['snapshot'],config=config,torch_dtype=torch.bfloat16).to('cuda')

@@ -1,5 +1,7 @@
 # STRIPv12 — Progressive Mixed-Precision SVD Components
 
+> Current detailed record: [v12.7](ver12.7.md). Historical revisions: [revision index](revision_index.md). Decimal IDs are documentation labels, not renamed experiment IDs.
+
 ## 1. Current implementation
 
 The active revision is **v12-v5**, recorded as `v12-v5_global_thirds` in metrics. It assigns SVD components across all MLP layers to three final precision groups, **BF16, INT8 and INT4**, with exactly one third of the total component count in each group. INT2 is disabled in the active allocation and execution stages.
@@ -16,7 +18,7 @@ The three implemented modes are:
 
 The implementation freezes the pretrained model, uses no optimizer or LoRA, and changes only the MLP projections. Attention, embeddings, normalization and the LM head retain their original weights. Activations remain BF16.
 
-Source files are [stripv12_runtime.py](stripv12_runtime.py), [stripv6_layer_prompt.py](stripv6_layer_prompt.py), [stripv12_step_report.py](stripv12_step_report.py), [stripv12_plots.py](stripv12_plots.py) and [stripv12_paths.py](stripv12_paths.py).
+Source files are [stripv12_runtime.py](../methods/stripv12/stripv12_runtime.py), [stripv6_layer_prompt.py](../methods/stripv6/stripv6_layer_prompt.py), [stripv12_step_report.py](../methods/stripv12/stripv12_step_report.py), [stripv12_plots.py](../methods/stripv12/stripv12_plots.py) and [stripv12_paths.py](../methods/stripv12/stripv12_paths.py).
 
 ## 2. SVD representation
 
@@ -26,7 +28,7 @@ $$
 W=U\Sigma V^T=\sum_{i=1}^{r}\sigma_i u_i v_i^T.
 $$
 
-Gate, Up and Down have independent decompositions. Their component indices have no shared meaning. In contrast, [STRIPv11](stripv11.md) partitions matching intermediate neurons into two complete MLP branches.
+Gate, Up and Down have independent decompositions. Their component indices have no shared meaning. In contrast, [STRIPv11](../docs/guides/stripv11.md) partitions matching intermediate neurons into two complete MLP branches.
 
 For each component, assign both $u_i$ and $v_i$ the same bit width. Store $\sigma_i$ in BF16. Each projection evaluates
 

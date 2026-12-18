@@ -6,12 +6,12 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import torch
 from transformers import AutoModelForCausalLM,AutoTokenizer,set_seed,Qwen3Config,Qwen3ForCausalLM
-from stripv14.runtime import compress,CompressionSettings
-from stripv14.checkpoint import architecture,save_student
-from stripv14.data import prepare_balanced
-from stripv14.evaluation import TASKS,CACHE,Loader,evaluate,quality
-from stripv14.plots import plot
-from stripv14.profiling import profile
+from methods.stripv14.runtime import compress, CompressionSettings
+from methods.stripv14.checkpoint import architecture, save_student
+from methods.stripv14.data import prepare_balanced
+from methods.stripv14.evaluation import TASKS, CACHE, Loader, evaluate, quality
+from methods.stripv14.plots import plot
+from methods.stripv14.profiling import profile
 
 
 def write(path,value):
@@ -145,7 +145,7 @@ def main(argv=None):
     summary.mkdir(parents=True,exist_ok=True)
     config_path=summary/'run_config.json'
     current={k:v for k,v in vars(args).items() if k!='resume'}
-    source_paths=sorted(Path('stripv14').glob('*.py'))+[Path('run_stripv14.py'),Path('stripv13_eval.py'),Path('stripv11_layers.py'),Path('accel/v14_w4a16.py')]
+    source_paths=sorted(Path('methods/stripv14').glob('*.py'))+[Path('run_stripv14.py'),Path('methods/stripv13/stripv13_eval.py'),Path('methods/stripv11/stripv11_layers.py'),Path('accel/v14_w4a16.py')]
     source_hashes={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in source_paths}
     source_file=summary/'source_fingerprint.json'
     if args.resume and config_path.exists():
@@ -164,7 +164,7 @@ def main(argv=None):
             if not args.resume:raise FileExistsError(str(existing))
         else:pending.append(value)
     if args.baseline_history_run:
-        from stripv14.history import update
+        from methods.stripv14.history import update
         update(summary,args.model,args.baseline_history_run);plot(summary)
     if not pending:return 0
     if args.smoke_test:
@@ -180,12 +180,12 @@ def main(argv=None):
         if tokenizer.pad_token_id is None:tokenizer.pad_token=tokenizer.eos_token
         tokenizer.padding_side='left'
         if args.calibration_protocol=='gisp':
-            from stripv14.gisp_data import prepare as prepare_all_gisp
+            from methods.stripv14.gisp_data import prepare as prepare_all_gisp
             guide,search,verify,manifest=prepare_all_gisp(tokenizer,args.tasks,total_tokens=args.gisp_total_tokens,
                 max_tokens_per_task=args.gisp_max_tokens,seed=args.seed,search_size=args.search_size,verify_size=args.verify_size,batch=args.batch,
                 artifact_dir=Path('npz_artifacts/stripv14')/model_name/args.compression/args.run/'calibration')
         elif args.calibration_protocol=='gisp_obqa':
-            from stripv14.gisp_obqa import prepare as prepare_gisp
+            from methods.stripv14.gisp_obqa import prepare as prepare_gisp
             guide,search,verify,manifest=prepare_gisp(tokenizer,max_tokens=args.gisp_max_tokens or 512000//7,seed=args.seed,
                 search_size=args.search_size,verify_size=args.verify_size,batch=args.batch,
                 artifact_dir=Path('npz_artifacts/stripv14')/model_name/args.compression/args.run/'calibration')
@@ -206,7 +206,7 @@ def main(argv=None):
                 write(summary/'teacher_training_metrics.json',
                     {role:{name:result[0] for name,result in data.items()} for role,data in teacher.items()})
             if args.evaluate_baseline:
-                from stripv14.runtime import sections
+                from methods.stripv14.runtime import sections
                 original_sections=sections(original)
                 baseline=dict(version='stripv14',model=args.model,method=args.compression,run=args.run,quality_accepted=True,
                     budget=dict(requested_savings=0.,actual_savings=0.,before=original_sections,after=original_sections,layers=[]),datasets={})
@@ -240,7 +240,7 @@ def main(argv=None):
         result=compress(model,guide,settings,tokenizer=tokenizer,progress=progress)
         artifact=Path('npz_artifacts/stripv14')/model_name/target_tag/args.compression/args.run
         budget=export_budget(result,out/'budget.json',artifact)
-        from stripv14.layer_plots import plot_layer_dimensions
+        from methods.stripv14.layer_plots import plot_layer_dimensions
         plot_layer_dimensions(budget,summary/target_tag)
         write(out/'architecture.json',architecture(model));write(out/'run_config.json',vars(args))
         heldout=None

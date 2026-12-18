@@ -1,6 +1,6 @@
 import unittest
 from pathlib import Path
-from stripv12_paths import task_dir, summary_dir
+from methods.stripv12.stripv12_paths import task_dir, summary_dir
 
 
 class PathTests(unittest.TestCase):

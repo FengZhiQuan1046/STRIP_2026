@@ -20,8 +20,8 @@ def main():
         training_teacher_forward='Required on V14 training-only search/verify splits; not a baseline official-test rerun',
         resource_measurements='Warm prefill/decode forward plus full likelihood-loop time and GPU peaks',
         timing_conditions='GPU0 model lanes concurrent; historical timings have different contention/compilation',commands=[])
-    from stripv14.history import update
-    from stripv14.plots import plot
+    from methods.stripv14.history import update
+    from methods.stripv14.plots import plot
     for model in manifest['models']:
         name=model.split('/')[-1];lane=name.lower().replace('-','_')
         summary=Path('logs/summaries/stripv14')/name/'structural'/run
@@ -39,7 +39,7 @@ def main():
         manifest['commands'].append(dict(model=model,session=session,command=command,log=str(log),summary=str(summary)))
     # Snapshot before spawning, so every lane sees the same recorded implementation.
     hashes={}
-    files=list(Path('stripv14').glob('*.py'))+[Path('run_stripv14.py'),Path(__file__).resolve()]
+    files=list(Path('methods/stripv14').glob('*.py'))+[Path('run_stripv14.py'),Path(__file__).resolve()]
     for path in files:
         relative=path.relative_to(ROOT) if path.is_absolute() else path
         dest=root/'source_snapshot'/relative;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(path,dest)

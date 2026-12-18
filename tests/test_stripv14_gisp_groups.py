@@ -6,11 +6,11 @@ import torch
 from datasets import Dataset
 from transformers import AutoTokenizer
 from test_stripv14 import make
-from stripv14.gisp_obqa import Guide
-from stripv14.gisp_data import native_records
-from stripv14.calibration import capture,split_probes
-from stripv14.hybrid_policy import semantic_reference,semantic_damage
-from stripv14.evaluation import CACHE
+from methods.stripv14.gisp_obqa import Guide
+from methods.stripv14.gisp_data import native_records
+from methods.stripv14.calibration import capture, split_probes
+from methods.stripv14.hybrid_policy import semantic_reference, semantic_damage
+from methods.stripv14.evaluation import CACHE
 
 
 class GispGroupTests(unittest.TestCase):
@@ -45,7 +45,7 @@ class GispGroupTests(unittest.TestCase):
         docs=[dict(id=str(n),question='Which answer is correct?',choices=dict(text=['answer '+str(i) for i in range(n)],label=[str(i) for i in range(n)]),answerKey=str(n-1)) for n in (3,5)]
         dataset=Dataset.from_list(docs)
         task=SimpleNamespace(dataset={'train':dataset,'validation':dataset},config=SimpleNamespace(dataset_path='allenai/ai2_arc',dataset_name='ARC-Challenge'))
-        with patch('stripv14.gisp_data.task_for',return_value=task):
+        with patch('methods.stripv14.gisp_data.task_for',return_value=task):
             records,_,groups,m=native_records('arcc',tok,100000,0)
         self.assertEqual(sorted(g['option_count'] for g in groups),[3,5]);self.assertEqual(len(records),8)
         self.assertEqual(m['label_mismatches'],0)

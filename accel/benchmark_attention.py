@@ -1,15 +1,18 @@
 """GPU0 pilot: same mixed MLP, attention on/off, three W4 execution variants."""
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import argparse,csv,json,statistics,time
 from pathlib import Path
 from types import SimpleNamespace
 import torch
 from transformers import AutoModelForCausalLM,AutoTokenizer,set_seed
 from run_stripv13 import CalibrationModel,calibration
-from stripv13_eval import CACHE,task_for
-from stripv11_select import collect_many,token_catalog,scores,neuron_scores
-from stripv11_layers import SplitPrecisionMLP,tensor_bytes
-from stripv11_budget import allocate
-from stripv13_attention import prune
+from methods.stripv13.stripv13_eval import CACHE, task_for
+from methods.stripv11.stripv11_select import collect_many, token_catalog, scores, neuron_scores
+from methods.stripv11.stripv11_layers import SplitPrecisionMLP, tensor_bytes
+from methods.stripv11.stripv11_budget import allocate
+from methods.stripv13.stripv13_attention import prune
 from accel.integration import accelerated
 
 

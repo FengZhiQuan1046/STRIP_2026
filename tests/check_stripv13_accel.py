@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import torch
-from stripv12_runtime import Rows,Projection as Ref
+from methods.stripv12.stripv12_runtime import Rows, Projection as Ref
 from accel.component import linear,Projection,W8Linear
 from mlp_baselines import W8Linear as RefW8
 

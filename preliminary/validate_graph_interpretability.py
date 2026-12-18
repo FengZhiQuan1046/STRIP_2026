@@ -17,10 +17,10 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 sys.path.insert(0,str(ROOT/'reference/NaNA_reproduce'))
-from npz_storage import npz_path
+from core.npz_storage import npz_path
 from deu_circuits import TASKS, MODELS, module_map, predict, save, spectrum, stats
 from deu_circuit_semantics import tops, judge
-from stripv3_data import get_rows, tokenize
+from methods.stripv3.stripv3_data import get_rows, tokenize
 
 CONCEPTS={
     'negation':r'\b(not|never|except|least|false|incorrect|cannot|without)\b',

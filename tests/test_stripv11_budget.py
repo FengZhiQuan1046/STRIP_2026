@@ -1,6 +1,6 @@
 import random
 import unittest
-from stripv11_budget import allocate
+from methods.stripv11.stripv11_budget import allocate
 
 class BudgetTest(unittest.TestCase):
     def test_exact_half_for_all_qwen_models(self):
@@ -36,7 +36,7 @@ class BudgetTest(unittest.TestCase):
 
 class RetryTest(unittest.TestCase):
     def test_retry(self):
-        from stripv11_budget import retry_plans
+        from methods.stripv11.stripv11_budget import retry_plans
         plans=list(retry_plans([512]*3,[1,1,1],[384,320,320],64,64))
         self.assertEqual([p[0] for p in plans],[384,256,192,128])
         for p in plans:

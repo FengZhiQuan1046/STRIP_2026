@@ -9,7 +9,7 @@ import torch
 from transformers import AutoModelForCausalLM
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT),str(ROOT/'preliminary'),str(ROOT/'reference/NaNA_reproduce')]
-from npz_storage import npz_path
+from core.npz_storage import npz_path
 from deu_circuits import MODELS, TASKS, save, predict, module_map
 from validate_graph_interpretability import get_factors
 from deu_plot_layout import add_reading_guide

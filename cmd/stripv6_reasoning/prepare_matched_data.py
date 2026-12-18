@@ -9,8 +9,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from datasets import load_dataset
-from task_data import format_example
-from reasoning_prompt_data import label_spec
+from data_processing.task_data import format_example
+from data_processing.reasoning_prompt_data import label_spec
 
 EXPECTED = dict(arcc=1172, arce=2376, boolq=3270, hellaswag=10042, obqa=500,
                 piqa=1838, siqa=1954, winogrande=1267)

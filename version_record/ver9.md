@@ -1,5 +1,7 @@
 # STRIPv9 — Shared-Exponent Gate / Up / Down Quantization
 
+> Historical subversions: [v9.1–v9.2](revision_index.md#v9). This base document retains its original scope; related branches are recorded separately.
+
 **Project** MediaTek_2026_LoRA
 
 **狀態** 標準 reasoning／generation 入口在 BF16 LoRA 訓練與評估後直接結束，使用完整 training split。共享 exponent reference、Triton kernel、三個 FFN projection 的校準與 recovery 保留為可直接呼叫的實作，完整任務與 overhead 待 benchmark 驗證。

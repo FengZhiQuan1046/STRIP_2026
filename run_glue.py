@@ -14,7 +14,7 @@
 # limitations under the License.
 """ Finetuning a 🤗 Transformers model for sequence classification on GLUE."""
 import argparse
-import fisher_runtime as runtime
+import core.fisher_runtime as runtime
 import logging
 import math
 import os
@@ -29,7 +29,7 @@ import evaluate
 from torch.utils.data.dataloader import DataLoader
 from tqdm.auto import tqdm
 from models import modeling_llama, modeling_mistral, modeling_qwen2
-from tools import get_logger
+from core.tools import get_logger
 import transformers
 from accelerate import Accelerator
 from transformers import (
@@ -52,13 +52,7 @@ from models import (
     configuration_mistral,
     configuration_qwen2
 )
-from preprocess_functions import (
-    data_to_sequence_arc,
-    data_to_sequence_classification,
-    data_to_sequence_four_choices,
-    data_to_sequence_three_choices,
-    data_to_sequence_two_choices,
-)
+from data_processing.preprocess_functions import data_to_sequence_arc, data_to_sequence_classification, data_to_sequence_four_choices, data_to_sequence_three_choices, data_to_sequence_two_choices
 # from transformers import LlamaForSequenceClassification as LFC_B
 import peft
 import json
@@ -70,7 +64,7 @@ import time
 from multiprocessing import Pool
 logger = logging.getLogger(__name__)
 
-from task_data import GLUE
+from data_processing.task_data import GLUE
 from models import lora_layer, lora_moe_layer
 
 task_to_keys = GLUE

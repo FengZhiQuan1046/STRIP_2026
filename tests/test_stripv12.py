@@ -8,7 +8,7 @@ from transformers import Qwen3Config, Qwen3ForCausalLM, PreTrainedTokenizerFast
 from tokenizers import Tokenizer
 from tokenizers.models import WordLevel
 from tokenizers.pre_tokenizers import Whitespace
-from stripv12_runtime import BITS, MODES, Rows, Projection, allocate, losses, costs, stage_assignment
+from methods.stripv12.stripv12_runtime import BITS, MODES, Rows, Projection, allocate, losses, costs, stage_assignment
 
 
 class TestV12(unittest.TestCase):
@@ -56,8 +56,8 @@ class TestV12(unittest.TestCase):
                 out = root/mode
                 with patch('torch.optim.AdamW',side_effect=AssertionError('No training')), \
                      patch('torch.save',side_effect=AssertionError('No checkpoints')), \
-                     patch('stripv6_layer_prompt.AutoTokenizer.from_pretrained',return_value=tok), \
-                     patch('stripv6_layer_prompt.AutoModelForCausalLM.from_pretrained',return_value=base):
+                     patch('methods.stripv6.stripv6_layer_prompt.AutoTokenizer.from_pretrained',return_value=tok), \
+                     patch('methods.stripv6.stripv6_layer_prompt.AutoModelForCausalLM.from_pretrained',return_value=base):
                     result = run_reasoning.main(['--mode',mode,'--task_name','arcc',
                         '--model_name_or_path','tiny','--train_file',str(root/'train.jsonl'),
                         '--validation_file',str(root/'eval.jsonl'),'--output_dir',str(out),
@@ -98,7 +98,7 @@ class PrecisionStageTest(unittest.TestCase):
 
 class QuarterTests(unittest.TestCase):
     def test_nested_quarters(self):
-        from stripv12_runtime import quarter_assignment
+        from methods.stripv12.stripv12_runtime import quarter_assignment
         final=quarter_assignment([[i*8.,i*4.,i*2.,0.] for i in range(16)])
         self.assertEqual([final.count(b) for b in BITS],[4,4,4,4])
         for stage,counts in [(16,[0,0,0,16]),(8,[0,0,12,4]),(4,[0,8,4,4]),(2,[4,4,4,4])]:
@@ -106,7 +106,7 @@ class QuarterTests(unittest.TestCase):
             self.assertEqual([assignment.count(b) for b in BITS],counts)
 
     def test_global_quarters_allow_unequal_layer_shares(self):
-        from stripv12_runtime import quarter_assignment
+        from methods.stripv12.stripv12_runtime import quarter_assignment
         scores=[[i*8.,i*4.,i*2.,0.] for i in range(16)]
         final=quarter_assignment(scores)
         self.assertEqual(final[:4],[2]*4)
@@ -116,7 +116,7 @@ class QuarterTests(unittest.TestCase):
 
 class ThirdTests(unittest.TestCase):
     def test_global_nested_thirds(self):
-        from stripv12_runtime import third_assignment
+        from methods.stripv12.stripv12_runtime import third_assignment
         bits=third_assignment([[i*8.,i*4.,i*2.,0.] for i in range(12)])
         self.assertEqual([bits.count(b) for b in BITS],[0,4,4,4])
         self.assertEqual(bits[:4],[4]*4)

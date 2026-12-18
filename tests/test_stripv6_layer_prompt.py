@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import torch
 from transformers import LlamaConfig,LlamaForCausalLM
-from stripv6_layer_prompt import FrozenAnswerModel
+from methods.stripv6.stripv6_layer_prompt import FrozenAnswerModel
 
 class PurePromptTest(unittest.TestCase):
     def test_frozen_lm_head_scoring_padding_and_masks(self):

@@ -1,5 +1,7 @@
 # STRIPv6 — Iterative 16-Matrix Backbone Pruning
 
+> Historical subversions: [v6.1–v6.7](revision_index.md#v6). This base document retains its original scope; related branches are recorded separately.
+
 **Project:** MediaTek_2026_LoRA
 **Status:** Reference implementation for reasoning and generation. Full-scale validation is pending.
 

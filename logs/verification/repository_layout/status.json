@@ -1,0 +1,19 @@
+{
+  "moved_paths": 51,
+  "public_entry_help_checks": 7,
+  "layout_regression_tests": 3,
+  "v14_regression_tests": 32,
+  "gisp_all_task_calibration_integration": "passed",
+  "full_suite": {
+    "tests_run": 101,
+    "errors": 5,
+    "new_errors": 0,
+    "baseline_reproduction": "All five errors reproduced in isolated pre-migration HEAD source",
+    "existing_error_groups": [
+      "test_reasoning: lora/molora prediction expects a run_config.json not saved by the current training loop",
+      "test_stripv3: expects scaling/scaling.pt absent in current source",
+      "test_stripv3_predictions and test_stripv3_optimization: mock absent save_export symbol"
+    ]
+  },
+  "historical_results_migrated": false
+}

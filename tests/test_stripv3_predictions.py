@@ -8,7 +8,7 @@ from unittest.mock import patch
 import torch
 from transformers import BertTokenizerFast, LlamaConfig, LlamaForCausalLM
 import run_reasoning
-from stripv3_runtime import BestPredictions
+from methods.stripv3.stripv3_runtime import BestPredictions
 
 
 class PredictionOnlyTest(unittest.TestCase):
@@ -35,7 +35,7 @@ class PredictionOnlyTest(unittest.TestCase):
                 '--stripv3_recovery_steps','1','--stripv3_candidates','1',
                 '--stripv3_benchmark_repeats','1','--stripv3_benchmark_decode_tokens','1']
             with patch('torch.save', side_effect=AssertionError('checkpoint write')), \
-                 patch('stripv3_runtime.save_export', side_effect=AssertionError('export write')):
+                 patch('methods.stripv3.stripv3_runtime.save_export', side_effect=AssertionError('export write')):
                 run_reasoning.main(args)
             self.assertEqual([p.name for p in (root/'out').iterdir()], ['predictions.json'])
             result = json.loads((root/'out'/'predictions.json').read_text())

@@ -124,7 +124,7 @@ def main():
         project = str(Path(__file__).resolve().parents[1])
         if project not in sys.path:
             sys.path.insert(0, project)
-        from result_paths import ROOT, model_name, normalize, relative
+        from core.result_paths import ROOT, model_name, normalize, relative
         spec = SimpleNamespace(mode=options['--mode'], model_name_or_path=options.get('--model_name_or_path', 'unknown'),
             task_name=options.get('--task_name', options.get('--dataset_name')), dataset_name=None,
             log_dir=options.get('--log_dir'), output_dir=options.get('--output_dir'),

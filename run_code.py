@@ -34,7 +34,7 @@ Fine-tuning a 🤗 Transformers model on summarization.
 # You can also adapt this script on your own summarization task. Pointers for this are left as comments.
 
 import argparse
-import fisher_runtime as runtime
+import core.fisher_runtime as runtime
 import json
 import logging
 import math
@@ -73,7 +73,7 @@ from transformers import (
 # from models.data_collator import DataCollatorForSeq2Seq
 from transformers.utils import check_min_version, is_offline_mode
 from transformers.utils.versions import require_version
-import tools
+import core.tools as tools
 import logging
 from models.modeling_qwen2 import Qwen2ForCausalLM, Qwen2Config
 from models.modeling_gemma import GemmaForCausalLM, GemmaConfig
@@ -442,7 +442,7 @@ def find_last(text, token):
 def main(argv=None):
     args = parse_args(argv)
     if args.mode == "stripv3":
-        from stripv3_runtime import main as strip_main
+        from methods.stripv3.stripv3_runtime import main as strip_main
         return strip_main(args)
     if args.action != "train" or args.train_file or args.validation_file:
         raise ValueError("run_code retains FisherMoE code datasets; use run_generation for local-data training/prediction")

@@ -15,9 +15,9 @@ def write(p,d):
 def baseline(run,mode):
     import torch
     from transformers import AutoModelForCausalLM,AutoTokenizer
-    from stripv14.evaluation import CACHE,Loader,evaluate
-    from stripv14.profiling import profile
-    from stripv11_layers import PackedW4Linear,tensor_bytes
+    from methods.stripv14.evaluation import CACHE, Loader, evaluate
+    from methods.stripv14.profiling import profile
+    from methods.stripv11.stripv11_layers import PackedW4Linear, tensor_bytes
     from mlp_baselines import W8Linear
     torch.set_num_threads(4)
     class Fast4(PackedW4Linear):
@@ -109,10 +109,10 @@ def refresh(run):
 def launch(run):
     root=Path('logs/launches/stripv14')/run;root.mkdir(parents=True,exist_ok=False)
     write(root/'manifest.json',dict(run=run,gpu=0,model=MODEL,datasets=['obqa'],baselines=MODES,v14_savings=[.2,.3],
-        v14_algorithm='hybrid_deu_projection_action_kl_v2',calibration='Native GISP get_openbookqa; all four options; all returned records consumed',seed=0,max_tokens=512000//7,
+        v14_algorithm='hybrid_output_error_teacher_kl_v3',calibration='Native GISP get_openbookqa; all four options; all returned records consumed',seed=0,max_tokens=512000//7,
         token_budget_reference='512000 / 7, matching OBQA share of GISP cmqa_no_pad reference config',
         baseline_reuse=False,official_test_samples=500,metrics=['acc','acc_norm'],resources=True,layer_dimension_plots=True))
-    files=list(Path('stripv14').glob('*.py'))+[Path('run_stripv14.py'),Path('accel/v14_w4a16.py'),Path(__file__).resolve()]
+    files=list(Path('methods/stripv14').glob('*.py'))+[Path('run_stripv14.py'),Path('accel/v14_w4a16.py'),Path(__file__).resolve()]
     for p in files:
         rel=p.relative_to(ROOT) if p.is_absolute() else p;target=root/'source_snapshot'/rel;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,target)
     write(root/'source_hashes.json',{str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in files})

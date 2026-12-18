@@ -9,10 +9,10 @@ from torch import nn
 from torch.nn import functional as F
 from torch.utils.data import DataLoader
 from transformers import AutoModelForCausalLM, AutoTokenizer
-from stripv6_layer_prompt import FrozenAnswerModel, answer_tokens
-from reasoning_prompt_data import choice_labels
-from strip_common import evaluate
-from stripv11_layers import PackedW4Linear, tensor_bytes
+from methods.stripv6.stripv6_layer_prompt import FrozenAnswerModel, answer_tokens
+from data_processing.reasoning_prompt_data import choice_labels
+from core.strip_common import evaluate
+from methods.stripv11.stripv11_layers import PackedW4Linear, tensor_bytes
 
 BITS = {'baseline4bit': 4, 'baseline8bit': 8, 'baselinebf16': 16}
 LENGTH = dict(arcc=200, arce=200, boolq=900, hellaswag=360, obqa=128,
@@ -49,7 +49,7 @@ def convert(base, mode):
 
 @torch.no_grad()
 def evaluate_gisp_task(base,tokenizer,args,task,output):
-    from stripv14.evaluation import Loader,evaluate as gisp_evaluate
+    from methods.stripv14.evaluation import Loader, evaluate as gisp_evaluate
     dest=output/task/args.run
     if (dest/'metrics.json').exists():raise FileExistsError('Use a fresh baseline run: '+str(dest))
     loader=Loader(task,tokenizer,batch=args.batch);score,_=gisp_evaluate(base,loader,'cuda')

@@ -1,26 +1,28 @@
 # STRIPv14: budget-matched DEU pruning and dimension-reduced attention
 
+> Current detailed record: [v14.10](ver14.10.md). Historical revisions: [revision index](revision_index.md). Decimal IDs are documentation labels, not renamed experiment IDs.
+
 ## 1. Objective and status
 
-V14 compares models at **20%, 30%, 40%, and 50% savings in total deployed model weight storage relative to the original BF16 checkpoint**. The current default, `hybrid_qkvo_w4`, jointly allocates QK/VO structural pruning and channel-coupled MLP BF16/INT4 precision one complete layer at a time. The earlier `structural` method deletes MLP channels; `mixed_w4a16` quantizes attention rows. Both remain explicit alternatives. All candidates use the same block-output reconstruction criterion at matched storage saving. O maps the smaller attention output back to the original residual width. Source singular-component theory explains the detector/effector basis; a separate source-DEU deletion quota is no longer imposed.
+V14 compares models at **20%, 30%, 40%, and 50% savings in total deployed model weight storage relative to the original BF16 checkpoint**. The current default, `hybrid_qkvo_w4`, jointly allocates QK/VO structural pruning and channel-coupled MLP BF16/INT4 precision one complete layer at a time. The earlier `structural` method deletes MLP channels; `mixed_w4a16` quantizes attention rows. Both remain explicit alternatives. The current protected hybrid screens candidates by block-output reconstruction, then selects by the smallest incremental original-teacher response KL under the storage constraint. O maps the smaller attention output back to the original residual width. Source singular-component theory explains the detector/effector basis; a separate source-DEU deletion quota is no longer imposed.
 
-The primary structural V14 path is implemented in [stripv14/](stripv14/README.md), with [run_stripv14.py](run_stripv14.py) as its entry point. CPU/CUDA small-model integration checks validate its byte budgets, reduced forward, caches, serialization, and evaluation integration. Pretrained-model accuracy or speed improvements are not established by these functional checks. The existing V13 attention pilot physically deletes entire GQA head groups; V14 targets directions inside retained heads. Its result files are separate from V13. Optional control families below remain experimental specifications unless explicitly identified as implemented.
+The primary structural V14 path is implemented in [stripv14/](../methods/stripv14/README.md), with [run_stripv14.py](../run_stripv14.py) as its entry point. CPU/CUDA small-model integration checks validate its byte budgets, reduced forward, caches, serialization, and evaluation integration. Pretrained-model accuracy or speed improvements are not established by these functional checks. The existing V13 attention pilot physically deletes entire GQA head groups; V14 targets directions inside retained heads. Its result files are separate from V13. Optional control families below remain experimental specifications unless explicitly identified as implemented.
 
 The earlier `structural` variant uses BF16 structural compression in both attention and MLPs. The current hybrid default uses dense BF16 structural attention and BF16/INT4 MLP channel branches. V13-style BF16/INT4 MLPs are a matched-storage control and an optional hybrid variant, identified separately. A reduced bit width and a physically reduced dimension are different operations even when their storage savings match.
 
 ### 1.1 Current default: DEU-projected structural units with action-specific risk
 
-The current default remains named V14, using `--compression hybrid_qkvo_w4 --hybrid-attention-policy protected`. Its algorithm identifier is `hybrid_deu_projection_action_kl_v2`. Existing v1 runs are not modified or reinterpreted. The implementation is in [deu_projection.py](../stripv14/deu_projection.py), [hybrid_policy.py](../stripv14/hybrid_policy.py), and [hybrid.py](../stripv14/hybrid.py).
+The current default remains named V14, using `--compression hybrid_qkvo_w4 --hybrid-attention-policy protected`. Its algorithm identifier is `hybrid_output_error_teacher_kl_v3`. Existing v1/v2 runs are not modified or reinterpreted. Revision v3 replaces the DEU-weighted MLP quantization proposal with measured output error; final action selection retains the common teacher KL objective. The implementation is in [deu_projection.py](../methods/stripv14/deu_projection.py), [hybrid_policy.py](../methods/stripv14/hybrid_policy.py), and [hybrid.py](../methods/stripv14/hybrid.py).
 
-The shared principle for Attention and MLP is:
+The shared principle for Attention and MLP is to preserve measured outputs, with action-specific proposals:
 
-1. Score SVD DEUs using calibration-dependent output contribution.
-2. Project those scores back onto original matrix coordinates / intermediate channels.
+1. For Attention, score SVD DEUs using calibration-dependent output contribution and project them onto original coordinates.
+2. For MLP, measure the output perturbation caused by quantization and rank channels by the smallest error. Retain SVD projections as diagnostics, without using format association to rank channels.
 3. Propose physically executable structural or precision actions.
 4. Evaluate the **actual action**, using separate deletion and quantization diagnostics.
 5. Compare feasible joint candidates in a common final-model response space, at measured matched storage saving.
 
-This is **DEU-guided coordinate/channel selection**, not direct deletion of singular components. Every source SVD component remains available when choosing the original coordinate subset. There is no source-DEU truncation followed by a second dimension reduction.
+Attention uses **DEU-guided coordinate selection**; MLP precision assignment uses **quantization-output error**. Neither directly deletes singular components. Every source SVD component remains available when choosing the original coordinate subset. There is no source-DEU truncation followed by a second dimension reduction.
 
 #### DEU importance and projection
 
@@ -68,13 +70,17 @@ $$
 e_j=\mathbb E_w\left[\|D[:,j]z_j-\widehat D[:,j]\widehat z_j\|_2^2\right].
 $$
 
-With original contribution energy $c_j$, the ordering score is
+The ordering score in revision v3 is the measured perturbation itself:
 
 $$
-q_j=I_j\frac{e_j}{c_j+\epsilon}.
+q_j=e_j,
+\qquad
+Q_k=\operatorname*{arg\,min}_{Q:\,|Q|=k}\sum_{j\in Q}e_j.
 $$
 
-Lower scores are proposed for INT4 first. This is a DEU-weighted **relative quantization-noise proposal**, not deletion energy. Full-matrix Down grouping is used for this cheap proposal; actual selected-column packing changes scale/padding groups, so the assembled narrow MLP is separately evaluated in its real representation.
+Thus the $k$ channels with the **smallest** output perturbations are proposed for INT4. Neither format/DEU association $I_j$ nor original contribution magnitude $c_j$ weights this ranking. The former v2 score $I_j e_j/(c_j+\epsilon)$ is superseded. Layer allocation estimates risk from the lowest-error third of channels, normalized by block-output energy, rather than from their original activation magnitude. This remains a capacity-allocation heuristic, not a globally optimal allocation.
+
+Single-channel errors are an initial proposal: simultaneous quantization can introduce cross-channel interactions, so their sum is not assumed to equal the actual assembled MLP error. Full-matrix Down grouping is used for this cheap proposal; actual selected-column packing changes scale/padding groups, so the assembled narrow MLP is separately evaluated in its real representation.
 
 Attention deletion diagnostics measure attention-map KL and relative attention-output error. MLP diagnostics measure actual relative MLP-output error after packed quantization. The defaults are attention-map KL 0.01, attention-output error 0.02, and MLP quantization-output error 0.05. These are distinct, configurable checks; their raw scores are not added as though they shared a physical unit. They are experimental thresholds rather than established optimal constants.
 
@@ -120,7 +126,7 @@ The prior `legacy` policy remains available for controlled ablations. Source-val
 
 ### 1.2 Historical hybrid v1: QK/VO pruning with MLP BF16/INT4
 
-The earlier hybrid method is available with `--compression hybrid_qkvo_w4 --hybrid-attention-policy legacy`, algorithm `hybrid_qkvo_prune_mlp_w4_v1`, in [stripv14/hybrid.py](../stripv14/hybrid.py). This method addresses both dimension-pruning accuracy loss in MLPs and the overhead of mixed-precision attention projections. Historical runs are preserved in their existing method/run directories.
+The earlier hybrid method is available with `--compression hybrid_qkvo_w4 --hybrid-attention-policy legacy`, algorithm `hybrid_qkvo_prune_mlp_w4_v1`, in [stripv14/hybrid.py](../methods/stripv14/hybrid.py). This method addresses both dimension-pruning accuracy loss in MLPs and the overhead of mixed-precision attention projections. Historical runs are preserved in their existing method/run directories.
 
 | Object | Compression action | Deployment |
 | --- | --- | --- |
@@ -918,17 +924,17 @@ The primary comparison is therefore: **at the same verified total deployed weigh
 
 | File | Responsibility |
 | --- | --- |
-| [run_stripv14.py](run_stripv14.py) | Four-target CLI, shared training roles, baseline/quality checks, official evaluation and outputs |
-| [stripv14/layers.py](stripv14/layers.py) | Reduced Q/K/V/O forward, retained-frequency RoPE, dense smaller MLP, explicit SDPA dispatch |
-| [stripv14/allocation.py](stripv14/allocation.py) | Head-local DEU masks, value subspaces, score widths and byte-aware MLP plans |
+| [run_stripv14.py](../run_stripv14.py) | Four-target CLI, shared training roles, baseline/quality checks, official evaluation and outputs |
+| [stripv14/layers.py](../methods/stripv14/layers.py) | Reduced Q/K/V/O forward, retained-frequency RoPE, dense smaller MLP, explicit SDPA dispatch |
+| [stripv14/allocation.py](../methods/stripv14/allocation.py) | Head-local DEU masks, value subspaces, score widths and byte-aware MLP plans |
 | `stripv14/progressive.py` | Joint per-layer QK/VO/MLP search, output correction and measured budget assertions |
 | `stripv14/runtime.py` | Settings, structural MLP primitives and explicit legacy dispatch |
-| [stripv14/calibration.py](stripv14/calibration.py) | Visible training positions, complete-block probes, current-prefix refresh |
-| [stripv14/data.py](stripv14/data.py) | Balanced disjoint guide/search/verify indices and reproducible manifests |
-| [stripv14/evaluation.py](stripv14/evaluation.py) | Independent GISP task configuration with corrected SIQA choices |
-| [stripv14/profiling.py](stripv14/profiling.py) | Warm prefill and fixed-context cached-decode forward measurements |
-| [stripv14/checkpoint.py](stripv14/checkpoint.py) | Reduced-architecture save/reload, tied tensors and original RoPE state |
-| [stripv14/plots.py](stripv14/plots.py) | Actual-budget score/resource curves and allocation diagnostics |
+| [stripv14/calibration.py](../methods/stripv14/calibration.py) | Visible training positions, complete-block probes, current-prefix refresh |
+| [stripv14/data.py](../methods/stripv14/data.py) | Balanced disjoint guide/search/verify indices and reproducible manifests |
+| [stripv14/evaluation.py](../methods/stripv14/evaluation.py) | Independent GISP task configuration with corrected SIQA choices |
+| [stripv14/profiling.py](../methods/stripv14/profiling.py) | Warm prefill and fixed-context cached-decode forward measurements |
+| [stripv14/checkpoint.py](../methods/stripv14/checkpoint.py) | Reduced-architecture save/reload, tied tensors and original RoPE state |
+| [stripv14/plots.py](../methods/stripv14/plots.py) | Actual-budget score/resource curves and allocation diagnostics |
 
 Run the primary method from the project root:
 
@@ -946,8 +952,8 @@ The guide cap is distributed across examples to preserve task balance. The defau
 
 The following checks exercise actual model forwards rather than a mirror of the allocation formulas:
 
-- [tests/test_stripv14.py](tests/test_stripv14.py): all four byte targets, original-width attention reconstruction, padded/cached chunk inference, sliding-window caches, unequal Q/K and V dimensions, nonstandard Qwen query width, frozen embeddings and bitwise checkpoint roundtrip.
-- [tests/check_stripv14_evaluation.py](tests/check_stripv14_evaluation.py): balanced training roles and two official examples of all eight tasks, evaluated through a compressed small model and checked against GISP's own evaluator using the corrected task definitions.
+- [tests/test_stripv14.py](../tests/test_stripv14.py): all four byte targets, original-width attention reconstruction, padded/cached chunk inference, sliding-window caches, unequal Q/K and V dimensions, nonstandard Qwen query width, frozen embeddings and bitwise checkpoint roundtrip.
+- [tests/check_stripv14_evaluation.py](../tests/check_stripv14_evaluation.py): balanced training roles and two official examples of all eight tasks, evaluated through a compressed small model and checked against GISP's own evaluator using the corrected task definitions.
 - CPU/CUDA CLI smoke mode: end-to-end target construction, prefill/decode profiling, artifact export, and plots using a small random model. These outputs are synthetic functional checks, not evidence of real-model task accuracy or acceleration.
 
 All formulas use dollar-sign Markdown delimiters. The implemented structural path is separate from V13, and the SIQA correction is isolated to V14's task instances.
@@ -959,7 +965,7 @@ The current launcher `cmd/stripv14_reasoning/grouped_qwen3_gpu0.py` starts two G
 
 The current comparison launch imports prior results with `--baseline-history-run v13_gisp_accel_20261217_153430` and does not pass `--evaluate-baseline`. Existing BF16/INT8/INT4 and available V13 mixed-precision results are read without rerunning their official datasets. Fresh teacher evaluation is restricted to the V14 training-side search/verification roles required for cumulative quality checks.
 
-[stripv14/history.py](stripv14/history.py) records source hashes, missing datasets, scoring compatibility and storage values. The corrected V14 SIQA score is not compared with old literal-placeholder SIQA scores. Older answer-letter evaluations can provide weight-storage references, but are not substituted for compatible continuation-scoring accuracy or timing. Available historical Qwen3-4B forward-pilot measurements are displayed separately from full likelihood-loop timings.
+[stripv14/history.py](../methods/stripv14/history.py) records source hashes, missing datasets, scoring compatibility and storage values. The corrected V14 SIQA score is not compared with old literal-placeholder SIQA scores. Older answer-letter evaluations can provide weight-storage references, but are not substituted for compatible continuation-scoring accuracy or timing. Available historical Qwen3-4B forward-pilot measurements are displayed separately from full likelihood-loop timings.
 
 Historical baselines and new model lanes have different GPU contention, warmup, compilation and allocator histories. Comparison tables expose this mismatch; they retain raw observations without claiming controlled hardware speedups. Baseline graphs and per-dataset results update as V14 work finishes. No missing historical score is filled with a fabricated value or a newly scheduled baseline run.
 

@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import torch
-from stripv11_layers import PackedW4Linear
+from methods.stripv11.stripv11_layers import PackedW4Linear
 from accel.group_dot import linear
 
 torch.manual_seed(42)
@@ -18,7 +18,7 @@ for m,n,k in [(1,33,65),(17,96,128),(4,40,70),(32,129,192)]:
     torch.testing.assert_close(fused,out+residual,atol=.01,rtol=.02)
     print((m,n,k),'PASS',float((out-ref).abs().max()))
 from torch import nn
-from stripv11_layers import SplitPrecisionMLP
+from methods.stripv11.stripv11_layers import SplitPrecisionMLP
 from accel.group_dot import SplitMLP
 class MLP(nn.Module):
  def __init__(self):

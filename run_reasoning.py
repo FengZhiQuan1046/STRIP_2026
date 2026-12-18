@@ -14,7 +14,7 @@
 # limitations under the License.
 """ Finetuning a 🤗 Transformers model for sequence classification on GLUE."""
 import argparse
-import fisher_runtime as runtime
+import core.fisher_runtime as runtime
 import logging
 import math
 import os
@@ -29,7 +29,7 @@ import evaluate
 from torch.utils.data.dataloader import DataLoader
 from tqdm.auto import tqdm
 from models import modeling_llama, modeling_mistral, modeling_qwen2
-from tools import get_logger
+from core.tools import get_logger
 import transformers
 from accelerate import Accelerator
 from transformers import (
@@ -52,13 +52,7 @@ from models import (
     configuration_mistral,
     configuration_qwen2
 )
-from preprocess_functions import (
-    data_to_sequence_arc,
-    data_to_sequence_classification,
-    data_to_sequence_four_choices,
-    data_to_sequence_three_choices,
-    data_to_sequence_two_choices,
-)
+from data_processing.preprocess_functions import data_to_sequence_arc, data_to_sequence_classification, data_to_sequence_four_choices, data_to_sequence_three_choices, data_to_sequence_two_choices
 # from transformers import LlamaForSequenceClassification as LFC_B
 import peft
 import json
@@ -276,13 +270,13 @@ def parse_args(argv=None):
     parser.add_argument('--tokenizer_name', default=None)
     parser.add_argument('--num_beams', type=int, default=1)
     runtime.add_arguments(parser)
-    import stripv4_runtime
-    import stripv5_runtime
-    import stripv6_runtime
-    import stripv7_runtime
-    import stripv8_runtime
-    import stripv9_runtime
-    import stripv10_runtime
+    import methods.stripv4.stripv4_runtime as stripv4_runtime
+    import methods.stripv5.stripv5_runtime as stripv5_runtime
+    import methods.stripv6.stripv6_runtime as stripv6_runtime
+    import methods.stripv7.stripv7_runtime as stripv7_runtime
+    import methods.stripv8.stripv8_runtime as stripv8_runtime
+    import methods.stripv9.stripv9_runtime as stripv9_runtime
+    import methods.stripv10.stripv10_runtime as stripv10_runtime
     stripv4_runtime.add_arguments(parser)
     stripv5_runtime.add_arguments(parser)
     stripv6_runtime.add_arguments(parser)
@@ -290,7 +284,7 @@ def parse_args(argv=None):
     stripv8_runtime.add_arguments(parser)
     stripv9_runtime.add_arguments(parser)
     stripv10_runtime.add_arguments(parser)
-    import stripv12_runtime
+    import methods.stripv12.stripv12_runtime as stripv12_runtime
     parser.add_argument('--stripv12_run', default=None)
     parser.add_argument('--stripv12_samples', type=int, default=16)
     parser.add_argument('--stripv12_lambda', type=float, default=1.0)
@@ -304,17 +298,17 @@ def parse_args(argv=None):
             args.max_length = normal_length
         args = runtime.prepare(args, allow_stripv4=True)
     if args.mode == 'stripv11':
-        import stripv11_runtime
+        import methods.stripv11.stripv11_runtime as stripv11_runtime
         stripv11_runtime.prepare(args)
     elif args.mode == 'stripv4':
         stripv4_runtime.prepare(args)
     elif args.mode == "stripv5":
         stripv5_runtime.prepare(args)
     elif args.mode == "stripv6_prompt":
-        import stripv6_prompt_runtime
+        import methods.stripv6.stripv6_prompt_runtime as stripv6_prompt_runtime
         stripv6_prompt_runtime.prepare(args)
     elif args.mode == "stripv6_layer":
-        import stripv6_layer_runtime
+        import methods.stripv6.stripv6_layer_runtime as stripv6_layer_runtime
         stripv6_layer_runtime.prepare(args)
     elif args.mode == "stripv6":
         stripv6_runtime.prepare(args)
@@ -384,21 +378,21 @@ def main(argv=None, *, after_training=None):
         return run_v14(requested)
     args = parse_args(argv)
     set_seed(args.seed)
-    import stripv12_runtime
+    import methods.stripv12.stripv12_runtime as stripv12_runtime
     if args.mode in stripv12_runtime.MODES:
-        from stripv6_layer_prompt import run
+        from methods.stripv6.stripv6_layer_prompt import run
         return run(args, pruning_runtime=stripv12_runtime, wrap_projections=False)
     if args.mode == 'stripv11':
-        from stripv6_layer_prompt import run
-        import stripv11_runtime
+        from methods.stripv6.stripv6_layer_prompt import run
+        import methods.stripv11.stripv11_runtime as stripv11_runtime
         return run(args, pruning_runtime=stripv11_runtime, wrap_projections=False)
     if args.stripv6_layer_prompt_only:
         if args.mode != 'stripv6_layer':
             raise ValueError('stripv6_layer_prompt_only requires mode stripv6_layer')
-        from stripv6_layer_prompt import run
+        from methods.stripv6.stripv6_layer_prompt import run
         return run(args)
     if args.mode == "stripv3":
-        from stripv3_runtime import main as strip_main
+        from methods.stripv3.stripv3_runtime import main as strip_main
         args.dataset_name = args.task_name
         args.max_source_length = args.max_source_length or args.max_length
         return strip_main(args)
@@ -407,23 +401,23 @@ def main(argv=None, *, after_training=None):
     post_fit_processing = pruning and args.mode != 'stripv9'
     if pruning:
         if args.mode == 'stripv10':
-            import stripv10_runtime as pruning_runtime
+            import methods.stripv10.stripv10_runtime as pruning_runtime
         elif args.mode == 'stripv9':
-            import stripv9_runtime as pruning_runtime
+            import methods.stripv9.stripv9_runtime as pruning_runtime
         elif args.mode == 'stripv8':
-            import stripv8_runtime as pruning_runtime
+            import methods.stripv8.stripv8_runtime as pruning_runtime
         elif args.mode == 'stripv7':
-            import stripv7_runtime as pruning_runtime
+            import methods.stripv7.stripv7_runtime as pruning_runtime
         elif args.mode == 'stripv6_prompt':
-            import stripv6_prompt_runtime as pruning_runtime
+            import methods.stripv6.stripv6_prompt_runtime as pruning_runtime
         elif args.mode == 'stripv6_layer':
-            import stripv6_layer_runtime as pruning_runtime
+            import methods.stripv6.stripv6_layer_runtime as pruning_runtime
         elif args.mode == 'stripv6':
-            import stripv6_runtime as pruning_runtime
+            import methods.stripv6.stripv6_runtime as pruning_runtime
         elif args.mode == 'stripv5':
-            import stripv5_runtime as pruning_runtime
+            import methods.stripv5.stripv5_runtime as pruning_runtime
         else:
-            import stripv4_runtime as pruning_runtime
+            import methods.stripv4.stripv4_runtime as pruning_runtime
         logger = pruning_runtime.make_logger(args)
         pruning_runtime.log_record(logger, 'hyperparameters', **vars(args))
     else:
@@ -451,7 +445,7 @@ def main(argv=None, *, after_training=None):
     
     
     if args.reasoning_input_format == 'prompt_response':
-        from reasoning_prompt_data import label_spec
+        from data_processing.reasoning_prompt_data import label_spec
         if not args.train_file:
             raise ValueError('prompt_response requires explicit local train/evaluation files')
         num_labels, label_to_id = label_spec(raw_datasets, args.task_name)
@@ -497,7 +491,7 @@ def main(argv=None, *, after_training=None):
 
     def preprocess_function(examples):
         if args.reasoning_input_format == 'prompt_response':
-            from reasoning_prompt_data import encode_labels
+            from data_processing.reasoning_prompt_data import encode_labels
             result = tokenizer(examples['prompt'], max_length=args.max_length, padding=True, truncation=True)
             result['labels'] = encode_labels(examples, args.task_name, label_to_id)
             return result

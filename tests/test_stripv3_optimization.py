@@ -10,7 +10,7 @@ from torch.nn import functional as F
 from transformers import LlamaConfig,LlamaForCausalLM
 from models.stripv3_model import build_model
 from models.stripv3_layer import SpectralLinear,LatentAttention,FactorizedLinear
-from stripv3_runtime import Compression,deployed,collect
+from methods.stripv3.stripv3_runtime import Compression, deployed, collect
 import test_stripv3_predictions as prediction_tests
 import run_reasoning
 
@@ -113,7 +113,7 @@ class OptimizationTests(unittest.TestCase):
             controller.refresh(guide())
             controller.refresh_task_gradients(guide())
             self.assertTrue(all(not getattr(m,'full_value_probe',False) for m in controller.key_modules.values()))
-            with patch('stripv3_runtime.deployed',side_effect=AssertionError('byte count performed export')):
+            with patch('methods.stripv3.stripv3_runtime.deployed',side_effect=AssertionError('byte count performed export')):
                 actual=controller.cost()
             with deployed(model):
                 expected=sum(t.numel()*t.element_size() for t in model.state_dict().values())

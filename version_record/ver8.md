@@ -1,5 +1,7 @@
 # STRIPv8 — Packed FP8 Weights with Two-Lane BF16 FFN Computation
 
+> Historical subversions: [v8.1–v8.6](revision_index.md#v8). This base document retains its original scope; related branches are recorded separately.
+
 **Project** MediaTek_2026_LoRA
 
 **狀態** `stripv8_packed.py`、`stripv8_triton.py` 和 `stripv8_runtime.py` 已實作本文件的 FP8 E4M3FN 儲存與兩路 BF16 計算。CPU、GPU1 A100 上的 byte round-trip、兩路輸出、LoRA / 輸入梯度與校準 / recovery smoke tests 已通過，完整任務評估待完成。以下數學推導描述理想實數運算，BF16 計算的捨入誤差另列。

@@ -13,7 +13,7 @@ import numpy as np
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 sys.path.insert(0,str(ROOT/'reference/NaNA_reproduce'))
-from npz_storage import npz_path
+from core.npz_storage import npz_path
 from deu_plot_layout import add_reading_guide
 from deu_circuits import MODELS
 from validate_graph_interpretability import CONCEPTS, auc

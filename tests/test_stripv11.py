@@ -13,7 +13,7 @@ from tokenizers.models import WordLevel
 from tokenizers.pre_tokenizers import Whitespace
 from transformers import PreTrainedTokenizerFast,Qwen3Config,Qwen3ForCausalLM
 
-from stripv11_layers import SplitPrecisionMLP,FixedLinear,PackedW4Linear,tensor_bytes
+from methods.stripv11.stripv11_layers import SplitPrecisionMLP, FixedLinear, PackedW4Linear, tensor_bytes
 
 
 class Gated(nn.Module):
@@ -104,12 +104,12 @@ class StripV11Test(unittest.TestCase):
                 '--stripv11_calibration_positions','16','--stripv11_positions_per_example','8',
                 '--per_device_eval_batch_size','2','--max_length','32','--torch_dtype','bfloat16']
             if final_only: flags.append('--stripv11_final_eval_only')
-            with patch('stripv6_layer_prompt.AutoTokenizer.from_pretrained',return_value=tok), \
-                 patch('stripv6_layer_prompt.AutoModelForCausalLM.from_pretrained',return_value=base), \
+            with patch('methods.stripv6.stripv6_layer_prompt.AutoTokenizer.from_pretrained',return_value=tok), \
+                 patch('methods.stripv6.stripv6_layer_prompt.AutoModelForCausalLM.from_pretrained',return_value=base), \
                  patch('torch.optim.AdamW',side_effect=AssertionError('No training')), \
                  patch('torch.save',side_effect=AssertionError('No checkpoint')):
                 if reject:
-                    with patch('stripv11_runtime.allowed',return_value=False):
+                    with patch('methods.stripv11.stripv11_runtime.allowed',return_value=False):
                         result=run_reasoning.main(flags)
                     self.assertEqual(result['best_effort_layers'],[0,1])
                     for r in result['rounds']:
@@ -147,11 +147,11 @@ class StripV11Test(unittest.TestCase):
             return result
 
     def test_rejected_width_transfers_to_next_layer(self):
-        from stripv11_budget import allocate
+        from methods.stripv11.stripv11_budget import allocate
         initial=allocate([24,24],[2,1],.5,4,8)
         self.assertEqual(initial[0],[16,8])
-        with patch('stripv11_runtime.allocate',return_value=initial), \
-             patch('stripv11_runtime.allowed',side_effect=[True,False,True,True,True,True]) as check:
+        with patch('methods.stripv11.stripv11_runtime.allocate',return_value=initial), \
+             patch('methods.stripv11.stripv11_runtime.allowed',side_effect=[True,False,True,True,True,True]) as check:
             result=self.native_case()
         self.assertEqual(check.call_count,6)
         self.assertEqual([r['selected']['int4_width'] for r in result['rounds']],[8,16])

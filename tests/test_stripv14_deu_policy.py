@@ -2,13 +2,13 @@
 import copy,unittest
 import torch
 from test_stripv14 import make,guide
-from stripv14.calibration import capture
-from stripv14.deu_projection import attention_projection,mlp_projection
-from stripv14.progressive import full_specs
-from stripv14.allocation import compile_attention
-from stripv14.hybrid_policy import quantization_order,semantic_reference,semantic_damage,attention_damage
-from stripv14.runtime import compress,CompressionSettings
-from stripv14.gisp_obqa import Guide
+from methods.stripv14.calibration import capture
+from methods.stripv14.deu_projection import attention_projection, mlp_projection
+from methods.stripv14.progressive import full_specs
+from methods.stripv14.allocation import compile_attention
+from methods.stripv14.hybrid_policy import quantization_order, semantic_reference, semantic_damage, attention_damage
+from methods.stripv14.runtime import compress, CompressionSettings
+from methods.stripv14.gisp_obqa import Guide
 
 
 class DeuPolicyTests(unittest.TestCase):
@@ -60,8 +60,29 @@ class DeuPolicyTests(unittest.TestCase):
         changed=semantic_damage(model,0,r,ref)
         self.assertGreater(changed['teacher_response_kl'],same['teacher_response_kl'])
 
+    def test_quantization_order_matches_measured_channel_output_error(self):
+        from methods.stripv11.stripv11_layers import PackedW4Linear
+        from torch.nn import functional as F
+        model=make(layers=1).bfloat16();mlp=model.model.layers[0].mlp
+        x=torch.randn(9,64).bfloat16();weights=torch.arange(1,10).float();weights/=weights.sum()
+        record=dict(mlp_x=x,weights=weights)
+        order,error=quantization_order(mlp,record)
+        qg=PackedW4Linear(mlp.gate_proj.weight,64).weight(x.dtype)
+        qu=PackedW4Linear(mlp.up_proj.weight,64).weight(x.dtype)
+        dq=PackedW4Linear(mlp.down_proj.weight,64).weight(x.dtype).float()
+        z=(mlp.act_fn(mlp.gate_proj(x))*mlp.up_proj(x)).float()
+        zq=(mlp.act_fn(F.linear(x,qg,mlp.gate_proj.bias))*F.linear(x,qu,mlp.up_proj.bias)).float()
+        d=mlp.down_proj.weight.float()
+        # Independently form the output vector for each channel, before summing.
+        delta=z[:,:,None]*d.T[None]-zq[:,:,None]*dq.T[None]
+        measured=(delta.square().sum(-1)*weights[:,None]).sum(0)
+        torch.testing.assert_close(error,measured,rtol=.002,atol=1e-8)
+        selected=order[-7:]
+        self.assertEqual(set(selected.tolist()),set(measured.argsort()[:7].tolist()))
+        self.assertLessEqual(float(error[selected].max()),float(error[order[:-7]].min()))
+
     def test_local_mse_can_rank_actions_opposite_to_final_response(self):
-        from stripv14.calibration import probe_error
+        from methods.stripv14.calibration import probe_error
         model=make(layers=1).bfloat16();data=guide();r=capture(model,data,indices=[0],max_positions=16,probes=2)[0]
         reference=semantic_reference(model,0,r);original=model.model.layers[0]
         class ChangedBlock(torch.nn.Module):
@@ -80,7 +101,7 @@ class DeuPolicyTests(unittest.TestCase):
         self.assertLess(scale_kl,offset_kl)
 
     def test_saved_bytes_never_change_action_ranking(self):
-        from stripv14.hybrid_policy import action_key
+        from methods.stripv14.hybrid_policy import action_key
         less_loss=dict(teacher_response_kl_increase=.001,teacher_correct_margin_drop=0.,saved_bytes=1)
         more_loss=dict(teacher_response_kl_increase=.002,teacher_correct_margin_drop=0.,saved_bytes=10**9)
         self.assertLess(action_key(less_loss,.01),action_key(more_loss,.01))
@@ -105,6 +126,12 @@ class DeuPolicyTests(unittest.TestCase):
         self.assertLessEqual(b['attention_protection']['actual_attention_saved_bytes'],b['attention_protection']['maximum_attention_saved_bytes'])
         self.assertGreater(b['attention_coordinates_removed'],0)
         self.assertEqual(b['source_deu_components_removed'],0)
+        for diag,membership in zip(b['channel_proposal_diagnostics'],b['mixed_memberships']):
+            torch.testing.assert_close(diag['proposal_score'],diag['quantization_error'],rtol=0,atol=0)
+            selected=membership['indices'];count=len(selected)
+            if count:
+                expected=torch.argsort(diag['quantization_error'],descending=True,stable=True)[-count:].tolist()
+                self.assertEqual(set(selected),set(expected))
         for l in b['layers']:
             self.assertGreaterEqual(l['score_dim'],12);self.assertGreaterEqual(l['value_dim'],12)
             self.assertIn('teacher_response_kl',l);self.assertIn('mlp_quantization_error',l)

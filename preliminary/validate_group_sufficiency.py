@@ -11,7 +11,7 @@ sys.path[:0]=[str(ROOT),str(ROOT/'preliminary'),str(ROOT/'reference/NaNA_reprodu
 from deu_circuits import MODELS,TASKS,module_map,save
 from validate_graph_interpretability import get_factors
 from validate_dependency_mechanisms import observe,read
-from npz_storage import npz_path
+from core.npz_storage import npz_path
 from deu_plot_layout import add_reading_guide
 import matplotlib
 matplotlib.use('Agg')
@@ -24,7 +24,7 @@ MIN_SIGNAL=.01
 
 def fresh_cases(tok,name,smoke=False):
     from types import SimpleNamespace
-    from stripv3_data import get_rows,tokenize
+    from methods.stripv3.stripv3_data import get_rows, tokenize
     import re
     excluded=set()
     for path in [PREVIOUS/name/'cases.json',GRAPHS/name/'cases.json',ROOT/'preliminary/results/20261207_201758_graph_interpretability'/name/'cases.json']:

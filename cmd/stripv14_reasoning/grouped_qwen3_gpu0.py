@@ -73,15 +73,15 @@ def alias(link,target):
 def launch(run,history_run,compression='hybrid_qkvo_w4',scores_only=False,low_gpu=0,high_gpu=0,parallel_ratios=False):
     GROUPS=({f'ratio_0p{int(s*10)}':[s] for s in [.2,.3,.4,.5]} if parallel_ratios else globals()['GROUPS'])
     group_gpus=({g:(low_gpu if vals[0]<.4 else high_gpu) for g,vals in GROUPS.items()} if parallel_ratios else dict(low=low_gpu,high=high_gpu))
-    from stripv14.history import update
-    from stripv14.plots import plot
+    from methods.stripv14.history import update
+    from methods.stripv14.plots import plot
     root=Path('logs/launches/stripv14')/run
     if root.exists():raise FileExistsError('Use a fresh campaign run')
     root.mkdir(parents=True)
     subruns={group:run+'_'+group for group in GROUPS}
     manifest=dict(version='stripv14',run=run,group_gpus=group_gpus,independent_model_lanes=parallel_ratios,scores_only=scores_only,models=MODELS,groups=GROUPS,group_runs=subruns,
         model_order='Each ratio runs 4B then 8B then 14B independently' if parallel_ratios else 'Both groups must finish 4B before either starts 8B; then both finish 8B before 14B',
-        compression=compression,algorithm=({'mixed_w4a16':'full_width_mixed_w4a16_v1','hybrid_qkvo_w4':'hybrid_deu_projection_action_kl_v2','structural':'joint_progressive_block_reconstruction_v2'}[compression]),evaluation='Unchanged GISP zero-shot continuation scoring',fresh_restart=True,history_run=history_run,baseline_official_evaluation_reexecuted=False,
+        compression=compression,algorithm=({'mixed_w4a16':'full_width_mixed_w4a16_v1','hybrid_qkvo_w4':'hybrid_output_error_teacher_kl_v3','structural':'joint_progressive_block_reconstruction_v2'}[compression]),evaluation='Unchanged GISP zero-shot continuation scoring',fresh_restart=True,history_run=history_run,baseline_official_evaluation_reexecuted=False,
         baselines='Read-only existing BF16/INT8/INT4 and available V13 MLP mixed precision',
         aliases='Campaign paths link to group-specific source runs; no scores moved or overwritten',
         resources='Disabled: reasoning scores only' if scores_only else 'Warm prefill/decode and official likelihood-loop latency/GPU peaks; two concurrent groups')
@@ -100,7 +100,7 @@ def launch(run,history_run,compression='hybrid_qkvo_w4',scores_only=False,low_gp
                     parent=Path(kind)/'stripv14'/name/label/compression
                     alias(parent/run,parent/subruns[group])
         plot(canonical)
-    files=list(Path('stripv14').glob('*.py'))+[Path('run_stripv14.py'),Path(__file__).resolve(),Path('scripts/watch_stripv14_comparisons.py')]
+    files=list(Path('methods/stripv14').glob('*.py'))+[Path('run_stripv14.py'),Path(__file__).resolve(),Path('scripts/watch_stripv14_comparisons.py')]
     hashes={}
     for path in files:
         relative=path.relative_to(ROOT) if path.is_absolute() else path

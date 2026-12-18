@@ -53,6 +53,6 @@ for model,task,method,ratio in jobs:
         time.sleep(30)
     if code:failures.append(dict(model=model,task=task,method=key,exit=code,log=str(logfile)))
     (root/'failures.json').write_text(json.dumps(failures,indent=2)+'\n')
-    subprocess.run([sys.executable,'stripv13_plots.py',args.run],env=env)
+    subprocess.run([sys.executable,'-m','methods.stripv13.stripv13_plots',args.run],env=env)
 print('QUEUE FINISHED',len(jobs),'jobs;',len(failures),'failures',flush=True)
 if failures:sys.exit(1)

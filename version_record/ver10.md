@@ -1,5 +1,7 @@
 # STRIPv10 — Folded LoRA INT8+ Quantization
 
+> Historical subversions: [v10.1–v10.1](revision_index.md#v10). This base document retains its original scope; related branches are recorded separately.
+
 **Project** MediaTek_2026_LoRA  
 **更新日期** 2026-12-03  
 **方法來源** GEPQ `ver8-INT8+` 的完整維度版本，採用 M2–M8。  
@@ -70,7 +72,7 @@ Word 使用 `torch.int16` buffer。解碼時將低 byte 與高 byte 分別 sign-
 
 Axis 0 的兩個值分別使用各自輸出 row 的 scale。Axis 1 的兩個值使用同一輸出 row 的 scale。配對方向的最後一維若為奇數，儲存時補零，計算時依原始 shape 裁切或 mask。
 
-來源與實作見 [GEPQ 方法文件](../../GEPQ/ver8_INT8plus.md) 與 [stripv10_packed.py](../stripv10_packed.py)。
+來源與實作見 GEPQ 方法文件（原路徑 `../../GEPQ/ver8_INT8plus.md`，目前 workspace 未提供） 與 [stripv10_packed.py](../methods/stripv10/stripv10_packed.py)。
 
 ## 3. LoRA 合併與完整 FFN 輸出
 
@@ -205,7 +207,7 @@ $$
 
 並要求結果大於零。Generation 在切分後檢查各 pool 的 prompt identity 互斥。Official labels 用於任務評估，校準決策依據上述 guide NMSE 或 Attention weight error。
 
-實作見 [stripv10_runtime.py](../stripv10_runtime.py)、[run_reasoning.py](../run_reasoning.py) 與 [strip_generation_common.py](../strip_generation_common.py)。
+實作見 [stripv10_runtime.py](../methods/stripv10/stripv10_runtime.py)、[run_reasoning.py](../run_reasoning.py) 與 [strip_generation_common.py](../core/strip_generation_common.py)。
 
 ## 5. 推論的兩種 kernel 路徑
 
@@ -233,7 +235,7 @@ $$
 
 Embedding 先 gather 被選中的 packed vocabulary rows，再解碼這些 rows 並乘 scale。Tied LM head 透過 `PackedEmbedding.tied_linear()` 共用 words 與 scales。
 
-`auto` backend 在可用 Triton 且 CUDA capability 至少為 8 時選 Triton，其餘使用 PyTorch reference。實作見 [stripv10_triton.py](../stripv10_triton.py) 與 [stripv10_packed.py](../stripv10_packed.py)。
+`auto` backend 在可用 Triton 且 CUDA capability 至少為 8 時選 Triton，其餘使用 PyTorch reference。實作見 [stripv10_triton.py](../methods/stripv10/stripv10_triton.py) 與 [stripv10_packed.py](../methods/stripv10/stripv10_packed.py)。
 
 ## 6. Backward 與參數更新
 
@@ -259,7 +261,7 @@ Fit 結束後，`runtime.run()` 呼叫 `model.eval().requires_grad_(False)`，�
 
 參數更新與 frozen-buffer 輸入梯度均由各自階段的 autograd graph 處理。離線 `round`、clipping 與 packing 的選擇固定，因此目前流程採直接校準。
 
-來源見 [fisher_runtime.py](../fisher_runtime.py)、[repo LoRA](../models/lora_layer.py) 與 [stripv10_packed.py](../stripv10_packed.py)。
+來源見 [fisher_runtime.py](../core/fisher_runtime.py)、[repo LoRA](../models/lora_layer.py) 與 [stripv10_packed.py](../methods/stripv10/stripv10_packed.py)。
 
 ## 7. 記憶體成本
 
@@ -353,7 +355,7 @@ Run ID 為 `stripv10_qwen3_8b_reasoning_bf16_r32_int8plus_no_pruning_20261202_20
 | SIQA | 81.474 | 81.883 | +0.409 |
 | WinoGrande | 89.740 | 89.582 | -0.158 |
 
-原始逐任務紀錄包含資料切分後的訓練結果。此表的比較依據是同一次 run 的壓縮前後評估。數據來源為各任務的 `stripv10_metrics.json`。 [Qwen3 reasoning 輸出目錄](../outputs/stripv10/Qwen--Qwen3-8B/backbone/)
+原始逐任務紀錄包含資料切分後的訓練結果。此表的比較依據是同一次 run 的壓縮前後評估。數據來源為各任務的 `stripv10_metrics.json`。 [Qwen3 reasoning 輸出目錄](../outputs/stripv10/Qwen--Qwen3-8B/backbone)
 
 ### Llama-3-8B overhead
 

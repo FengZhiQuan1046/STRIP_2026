@@ -4,9 +4,9 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import torch
 from transformers import AutoTokenizer,Qwen3Config,Qwen3ForCausalLM
-from stripv14.data import prepare_balanced as prepare
-from stripv14.evaluation import TASKS,CACHE,Loader,evaluate
-from stripv14.runtime import compress,CompressionSettings
+from methods.stripv14.data import prepare_balanced as prepare
+from methods.stripv14.evaluation import TASKS, CACHE, Loader, evaluate
+from methods.stripv14.runtime import compress, CompressionSettings
 from lm_eval.models.huggingface import HFLM
 from lm_eval.evaluator import evaluate as harness_evaluate
 

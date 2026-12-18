@@ -3,12 +3,12 @@ import copy,tempfile,unittest
 from pathlib import Path
 import torch
 from transformers import Qwen3Config,Qwen3ForCausalLM,LlamaConfig,LlamaForCausalLM,MistralConfig,MistralForCausalLM
-from stripv14.layers import ReducedAttention
-from stripv14.calibration import capture
-from stripv14.allocation import deu_specs,compile_attention
-from stripv14.runtime import compress,CompressionSettings
-from stripv14.checkpoint import save_student,load_student
-from stripv14.evaluation import siqa_choices
+from methods.stripv14.layers import ReducedAttention
+from methods.stripv14.calibration import capture
+from methods.stripv14.allocation import deu_specs, compile_attention
+from methods.stripv14.runtime import compress, CompressionSettings
+from methods.stripv14.checkpoint import save_student, load_student
+from methods.stripv14.evaluation import siqa_choices
 
 torch.set_num_threads(4)
 
@@ -71,8 +71,8 @@ class V14Tests(unittest.TestCase):
 
     def test_joint_commit_precedes_next_layer_capture(self):
         from unittest.mock import patch
-        from stripv14 import progressive
-        from stripv14.layers import ReducedMLP
+        from methods.stripv14 import progressive
+        from methods.stripv14.layers import ReducedMLP
         model=make().bfloat16();events=[];seen=[]
         original=progressive.capture
         def traced(*args,**kwargs):
@@ -171,7 +171,7 @@ class V14Tests(unittest.TestCase):
 
 
 def sum_unique(model):
-    from stripv11_layers import tensor_bytes
+    from methods.stripv11.stripv11_layers import tensor_bytes
     return tensor_bytes(model)
 
 if __name__=='__main__':unittest.main(verbosity=2)

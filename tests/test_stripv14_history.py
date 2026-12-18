@@ -1,7 +1,7 @@
 """Historical controls must not turn incompatible old predictions into new scores."""
 import json,os,tempfile,unittest
 from pathlib import Path
-from stripv14.history import collect
+from methods.stripv14.history import collect
 
 
 class HistoryTests(unittest.TestCase):

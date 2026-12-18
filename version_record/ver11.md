@@ -1,10 +1,12 @@
 # STRIPv11: SVD-guided partition into BF16 and INT4 MLP branches
 
+> Current detailed record: [v11.4](ver11.4.md). Historical revisions: [revision index](revision_index.md). Decimal IDs are documentation labels, not renamed experiment IDs.
+
 ## Scope and implementation
 
 V11 compresses the frozen pretrained model's gated MLP weights. It does not prune attention, remove intermediate channels, train LoRA adapters, or execute a low-rank SVD factorization. Each MLP becomes two complete narrow MLPs: one retains original BF16 weights, and the other stores all three projections as packed INT4.
 
-This record describes the implemented V11 path in [stripv11_runtime.py](../stripv11_runtime.py), [stripv11_select.py](../stripv11_select.py), [stripv11_budget.py](../stripv11_budget.py), and [stripv11_layers.py](../stripv11_layers.py). Later V13/V14 methods and evaluation changes must be identified separately when comparing results.
+This record describes the implemented V11 path in [stripv11_runtime.py](../methods/stripv11/stripv11_runtime.py), [stripv11_select.py](../methods/stripv11/stripv11_select.py), [stripv11_budget.py](../methods/stripv11/stripv11_budget.py), and [stripv11_layers.py](../methods/stripv11/stripv11_layers.py). Later V13/V14 methods and evaluation changes must be identified separately when comparing results.
 
 ## Exact channel partition and forward
 
@@ -15,7 +17,18 @@ z(x)=\operatorname{SiLU}(Gx+b_G)\odot(Ux+b_U),
 \qquad M(x)=Dz(x)+b_D.
 $$
 
-The original matrix shapes are Gate/Up $[m,d]$ and Down $[d,m]$. Partition intermediate channels into disjoint sets $C$ and $Q$, with $C\cup Q=\{0,\ldots,m-1\}$. Let $|Q|=k$ and $|C|=m-k$.
+Here $x\in\mathbb R^d$ is the MLP input for one token; $G$ and $U$ are the Gate and Up weight matrices, and $D$ is the Down weight matrix. The symbol $\odot$ means elementwise multiplication. The vectors $b_G,b_U\in\mathbb R^m$ and $b_D\in\mathbb R^d$ are the corresponding biases; a missing bias is zero.
+
+The vector $z(x)\in\mathbb R^m$ is the **gated intermediate activation immediately before Down projection**. It is computed from the input, rather than being a weight or an SVD component. Its $j$-th channel is the scalar
+
+$$
+z_j(x)=\operatorname{SiLU}(G[j,:]x+b_{G,j})
+\left(U[j,:]x+b_{U,j}\right).
+$$
+
+For a batch with $B$ sequences and $T$ tokens per sequence, the input and intermediate activation tensors have shapes $[B,T,d]$ and $[B,T,m]$, respectively. The formula above applies independently to each token.
+
+The original matrix shapes are Gate/Up $[m,d]$ and Down $[d,m]$. Partition intermediate channels into disjoint sets $C$ and $Q$, with $C\cup Q=\{0,\ldots,m-1\}$. Let $|Q|=k$ and $|C|=m-k$. The vectors $z_C(x)$ and $z_Q(x)$ select the corresponding entries of $z(x)$, with lengths $m-k$ and $k$.
 
 | Branch | Gate shape | Up shape | Down shape | Precision |
 | --- | --- | --- | --- | --- |
@@ -59,17 +72,60 @@ a_{D,j}=\frac{\sum_{i\in F_D}\sigma_{D,i}^2R_{D,ji}^2}
 {\sum_i\sigma_{D,i}^2R_{D,ji}^2+\epsilon}.
 $$
 
-Their average is the channel association $a_j$. The activity-weighted output-contribution statistic is based on
+Here $F_U$ and $F_D$ are the selected format-associated SVD component indices for Up and Down. The index $i$ identifies an SVD component, while $j$ identifies an original intermediate channel. The quantities $\sigma_{U,i}$ and $\sigma_{D,i}$ are singular values; $L_{U,ji}$ and $R_{D,ji}$ are the corresponding singular-vector coordinates. Up channels index rows of $U$, so they use left singular vectors; Down channels index columns of $D$, so they use right singular vectors. The small positive $\epsilon$ prevents division by zero.
+
+Each fraction measures the share of that channel's weight energy associated with the selected components. A value near one indicates strong format association; it does not, by itself, measure quantization safety. Their average is
+
+$$
+a_j=\frac{a_{U,j}+a_{D,j}}{2}.
+$$
+
+The activity-weighted output-contribution statistic is based on
 
 $$
 e_j(x)=z_j(x)^2\|D[:,j]\|_2^2.
 $$
+
+The vector $D[:,j]\in\mathbb R^d$ is Down's $j$-th column. Channel $j$ contributes $D[:,j]z_j(x)$ to the MLP output, so $e_j(x)$ is exactly the squared norm of that channel's individual contribution. It is not the total output energy: contributions from different channels can reinforce or cancel one another. Here $z_j(x)$ is the original-precision activation measured during calibration, before quantizing the candidate branch.
+
+Explicitly, the weight symbols correspond to the model's stored projection weights:
+
+$$
+G=W_{\mathrm{gate}}=\texttt{gate\_proj.weight}\in\mathbb R^{m\times d},
+\qquad
+U=W_{\mathrm{up}}=\texttt{up\_proj.weight}\in\mathbb R^{m\times d},
+$$
+
+$$
+D=W_{\mathrm{down}}=\texttt{down\_proj.weight}
+=L_D\Sigma_D R_D^T\in\mathbb R^{d\times m}.
+$$
+
+For $N$ calibration-token inputs stacked as columns of $X=[x_1,\ldots,x_N]\in\mathbb R^{d\times N}$, define the uppercase activation matrix explicitly as
+
+$$
+Z=[z(x_1),\ldots,z(x_N)]
+=\operatorname{SiLU}\!\left(GX+b_G\mathbf 1_N^T\right)
+\odot\left(UX+b_U\mathbf 1_N^T\right)
+\in\mathbb R^{m\times N}.
+$$
+
+Thus $Z_{j,t}=z_j(x_t)$, and the output for these tokens is $Y=DZ+b_D\mathbf 1_N^T\in\mathbb R^{d\times N}$. This column-stacked notation is the transpose of the usual flattened PyTorch activation layout $[N,m]$; it describes the same computation. $Z$ contains input-dependent intermediate activations, while $D$ contains the Down projection weights. The SVD equality defines an analysis of $D$; the original forward still applies the stored Down matrix.
 
 The implemented channel proposal score is
 
 $$
 s_j=a_j\,\mathbb E_{\mathrm{format}}[e_j(x)].
 $$
+
+Equivalently, if the $N$ columns above are the selected format-token observations, the score is
+
+$$
+s_j=a_j\left(\frac{1}{N}\sum_{t=1}^{N}Z_{j,t}^{2}\right)
+\left(\sum_{r=1}^{d}D_{r,j}^{2}\right).
+$$
+
+The expectation averages over the selected format-token calibration observations. Thus $a_j$ supplies the SVD-derived format association, while the averaged $e_j(x)$ supplies the activation-dependent output magnitude.
 
 Channels with larger scores are proposed for INT4 first. If format evidence has no supported signal, the selector explicitly falls back to overall output-contribution magnitude. This fallback is recorded; it is not evidence of semantic or format specialization.
 
@@ -123,7 +179,7 @@ Consequently, a channel fraction $f$ does not imply $0.75f$ whole-model savings.
 
 The original `SplitPrecisionMLP` reference forward dequantizes packed matrices for PyTorch linear operations. Its real packed storage does not imply fused low-bit execution or a latency improvement.
 
-The separate [accel](../accel/) integration provides optional packed W4A16 kernels and fused split-MLP variants. Reference V11 and accelerated V11-style runs must identify their execution backend and compare the same weights and inputs. Two branches, extra GEMMs, nonlinearities and branch addition can still introduce overhead; quantization alone is not a speedup theorem.
+The separate [accel](../accel) integration provides optional packed W4A16 kernels and fused split-MLP variants. Reference V11 and accelerated V11-style runs must identify their execution backend and compare the same weights and inputs. Two branches, extra GEMMs, nonlinearities and branch addition can still introduce overhead; quantization alone is not a speedup theorem.
 
 ## Evaluation provenance and outputs
 

@@ -10,9 +10,9 @@ import torch
 from torch.utils.data import DataLoader
 from transformers import LlamaConfig, LlamaForCausalLM, LlamaForSequenceClassification
 
-import fisher_runtime
-import stripv6_prompt_runtime as prompt
-from strip_common import collect_guide
+import core.fisher_runtime as fisher_runtime
+import methods.stripv6.stripv6_prompt_runtime as prompt
+from core.strip_common import collect_guide
 
 
 class PromptTest(unittest.TestCase):
@@ -123,7 +123,7 @@ class PromptTest(unittest.TestCase):
                 self.assertIs(m.base_layer, original[n])
 
     def test_original_lora_v6_still_uses_original_branch(self):
-        import stripv6_runtime as v6
+        import methods.stripv6.stripv6_runtime as v6
         soft, args = self.make(True)
         args.mode = 'stripv6'
         args.target_modules = None

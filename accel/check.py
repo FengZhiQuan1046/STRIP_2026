@@ -3,7 +3,7 @@ import argparse,json
 import torch
 import triton
 from torch import nn
-from stripv11_layers import PackedW4Linear,SplitPrecisionMLP
+from methods.stripv11.stripv11_layers import PackedW4Linear, SplitPrecisionMLP
 from accel.w4a16 import Linear
 from accel.split_mlp import SplitMLP
 

@@ -2,10 +2,10 @@
 import unittest,tempfile,copy
 import torch
 from test_stripv14 import make,guide
-from stripv14.runtime import compress,CompressionSettings
-from stripv14.hybrid import HybridMLP,savings_table
-from stripv14.checkpoint import save_student,load_student
-from stripv11_layers import PackedW4Linear,tensor_bytes
+from methods.stripv14.runtime import compress, CompressionSettings
+from methods.stripv14.hybrid import HybridMLP, savings_table
+from methods.stripv14.checkpoint import save_student, load_student
+from methods.stripv11.stripv11_layers import PackedW4Linear, tensor_bytes
 
 
 class HybridTests(unittest.TestCase):
@@ -29,7 +29,7 @@ class HybridTests(unittest.TestCase):
             with self.subTest(rho=rho):
                 model=make().bfloat16();data=guide();events=[]
                 b=compress(model,data,self.settings(rho),progress=events.append)
-                self.assertEqual(b['algorithm'],'hybrid_deu_projection_action_kl_v2')
+                self.assertEqual(b['algorithm'],'hybrid_output_error_teacher_kl_v3')
                 self.assertGreaterEqual(b['actual_savings'],rho)
                 self.assertLessEqual(b['actual_savings'],rho+.005)
                 self.assertEqual(b['after']['total_bytes'],tensor_bytes(model))

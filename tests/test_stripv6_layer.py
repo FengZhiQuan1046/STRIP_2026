@@ -10,8 +10,8 @@ import torch
 from torch.utils.data import DataLoader
 from transformers import LlamaConfig, LlamaForSequenceClassification
 
-import fisher_runtime
-import stripv6_layer_runtime as layer
+import core.fisher_runtime as fisher_runtime
+import methods.stripv6.stripv6_layer_runtime as layer
 
 
 class LayerTest(unittest.TestCase):
@@ -43,13 +43,13 @@ class LayerTest(unittest.TestCase):
         loader=DataLoader([dict(input_ids=torch.tensor([2,3,4]),attention_mask=torch.ones(3,dtype=torch.long),
             labels=torch.tensor(i%2)) for i in range(4)],batch_size=2)
         captures=[]
-        from strip_common import collect_guide
+        from core.strip_common import collect_guide
         def capture(model,modules,*rest):
             captures.append(list(modules))
             return collect_guide(model,modules,*rest)
         with tempfile.TemporaryDirectory() as folder:
             args.output_dir=args.log_dir=folder
-            with patch('stripv6_runtime.collect_guide',side_effect=capture), \
+            with patch('methods.stripv6.stripv6_runtime.collect_guide',side_effect=capture), \
                  patch('torch.save',side_effect=AssertionError('No checkpoint writes')):
                 layer.run(model,loader,loader,args,layer.make_logger(args),search_loader=loader,verify_loader=loader)
             rounds=json.loads((Path(folder)/'round_details.json').read_text())

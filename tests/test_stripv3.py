@@ -11,7 +11,7 @@ from torch.nn import functional as F
 from transformers import LlamaConfig, LlamaForCausalLM, Qwen2Config, Qwen2ForCausalLM, MistralConfig, MistralForCausalLM, BertTokenizerFast
 from models.stripv3_model import build_model, save_export, load_export, adapter_state
 from models.stripv3_layer import SpectralLinear, FactorizedLinear, LatentAttention, export_linear
-from stripv3_runtime import split_rows, Compression, fit, collect, evaluate
+from methods.stripv3.stripv3_runtime import split_rows, Compression, fit, collect, evaluate
 
 DTYPE = torch.bfloat16
 DEVICE = torch.device('cuda' if torch.cuda.is_available() and torch.cuda.is_bf16_supported() else 'cpu')
@@ -158,7 +158,7 @@ class StripV3Test(unittest.TestCase):
             states=adapter_state(model)
             def damage(model, ex):
                 return [2.] if layer.compressed else [1.]
-            with patch('stripv3_runtime.timing',return_value=1.), patch('stripv3_runtime.evaluate',side_effect=damage), patch('stripv3_runtime.fit'):
+            with patch('methods.stripv3.stripv3_runtime.timing',return_value=1.), patch('methods.stripv3.stripv3_runtime.evaluate',side_effect=damage), patch('methods.stripv3.stripv3_runtime.fit'):
                 _,accepted=c.search(dict(fit=examples(),guide=examples(),search=examples()))
             self.assertEqual(accepted,[])
             self.assertFalse(layer.compressed)

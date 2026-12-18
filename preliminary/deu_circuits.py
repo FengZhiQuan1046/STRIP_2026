@@ -4,9 +4,9 @@
 import sys as _npz_sys
 from pathlib import Path as _NpzPath
 _npz_repo = next(parent for parent in _NpzPath(__file__).resolve().parents
-                 if (parent / "npz_storage.py").is_file())
+                 if (parent / 'core/npz_storage.py').is_file())
 _npz_sys.path.insert(0, str(_npz_repo))
-from npz_storage import npz_path, npz_glob
+from core.npz_storage import npz_path, npz_glob
 
 import argparse
 from collections import defaultdict
@@ -21,7 +21,7 @@ import torch
 import torch.nn.functional as F
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from stripv3_data import check_disjoint, get_rows, tokenize
+from methods.stripv3.stripv3_data import check_disjoint, get_rows, tokenize
 
 
 TASKS = dict(arcc=200, arce=200, boolq=900, obqa=128, piqa=240, siqa=128, winogrande=240, hellaswag=360)

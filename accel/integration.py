@@ -4,8 +4,8 @@ import torch
 
 @contextmanager
 def accelerated(model, enabled=True, w4_backend='tile_dequant'):
-    from stripv11_layers import SplitPrecisionMLP,PackedW4Linear
-    from stripv12_runtime import Projection as ReferenceProjection
+    from methods.stripv11.stripv11_layers import SplitPrecisionMLP, PackedW4Linear
+    from methods.stripv12.stripv12_runtime import Projection as ReferenceProjection
     from accel.split_mlp import SplitMLP
     from accel.w4a16 import Linear
     from accel.component import Projection,W8Linear

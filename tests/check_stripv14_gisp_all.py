@@ -4,8 +4,8 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import torch
 from transformers import AutoTokenizer,Qwen3Config,Qwen3ForCausalLM
-from stripv14.evaluation import CACHE,TASKS,HARNESS,task_for,Loader,evaluate,validate_document,siqa_choices
-from stripv14.gisp_data import build_records,native_records,NATIVE
+from methods.stripv14.evaluation import CACHE, TASKS, HARNESS, task_for, Loader, evaluate, validate_document, siqa_choices
+from methods.stripv14.gisp_data import build_records, native_records, NATIVE
 from lm_eval import utils
 from lm_eval.api.task import ConfigurableTask
 from lm_eval.tasks import TaskManager

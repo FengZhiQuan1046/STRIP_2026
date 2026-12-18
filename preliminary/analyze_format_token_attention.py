@@ -20,7 +20,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from npz_storage import npz_path
+from core.npz_storage import npz_path
 
 MODELS = ['Qwen3-4B', 'Qwen3-8B', 'Qwen3-14B']
 INPUTS = ROOT / 'preliminary/results/20261209_202934_input_token_projection_sigma_neutral_v1'

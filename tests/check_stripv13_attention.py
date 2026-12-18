@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import torch
 from transformers import Qwen3Config,Qwen3ForCausalLM,LlamaConfig,LlamaForCausalLM,MistralConfig,MistralForCausalLM
-from stripv13_attention import physical_prune
+from methods.stripv13.stripv13_attention import physical_prune
 
 torch.set_num_threads(4);torch.manual_seed(42)
 for name,conf,cls,kv,dim in [('qwen3',Qwen3Config,Qwen3ForCausalLM,2,16),
@@ -31,8 +31,8 @@ for name,conf,cls,kv,dim in [('qwen3',Qwen3Config,Qwen3ForCausalLM,2,16),
     assert sum(p.numel() for p in pruned.parameters())<sum(p.numel() for p in ref.parameters())
     print(name,info,'PASS')
 # Exercise global, layer-adaptive calibration/scoring on the compressed MLP.
-from stripv13_attention import prune
-from stripv11_layers import SplitPrecisionMLP
+from methods.stripv13.stripv13_attention import prune
+from methods.stripv11.stripv11_layers import SplitPrecisionMLP
 from torch.utils.data import DataLoader
 config=LlamaConfig(vocab_size=128,hidden_size=32,intermediate_size=128,num_hidden_layers=2,
     num_attention_heads=4,num_key_value_heads=2,head_dim=8,max_position_embeddings=64)

@@ -3,9 +3,9 @@ import unittest,copy
 import torch
 from transformers import AutoTokenizer
 from test_stripv14 import make
-from stripv14.gisp_obqa import builder,prepare,Guide
-from stripv14.calibration import capture
-from stripv14.evaluation import CACHE
+from methods.stripv14.gisp_obqa import builder, prepare, Guide
+from methods.stripv14.calibration import capture
+from methods.stripv14.evaluation import CACHE
 
 
 class GispObqaTests(unittest.TestCase):
@@ -41,7 +41,7 @@ class GispObqaTests(unittest.TestCase):
         for a,b in zip(cached['probes'],full['probes']):torch.testing.assert_close(a['target'],b['target'],rtol=0,atol=0)
 
     def test_native_guide_hybrid_end_to_end(self):
-        from stripv14.runtime import compress,CompressionSettings
+        from methods.stripv14.runtime import compress, CompressionSettings
         torch.manual_seed(42);model=make().bfloat16();records=[]
         for ids,labels,pos in self.guide.records[:8]:
             records.append((ids%127+1,torch.where(labels==-100,labels,labels%127+1),pos))
@@ -54,7 +54,7 @@ class GispObqaTests(unittest.TestCase):
 
     @unittest.skipUnless(torch.cuda.is_available(),'CUDA unavailable')
     def test_dynamic_kernels_against_reference(self):
-        from stripv11_layers import PackedW4Linear
+        from methods.stripv11.stripv11_layers import PackedW4Linear
         from mlp_baselines import W8Linear
         from accel.v14_w4a16 import linear
         torch.manual_seed(42);w=torch.randn(35,130,device='cuda',dtype=torch.bfloat16)

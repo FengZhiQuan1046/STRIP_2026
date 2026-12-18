@@ -17,7 +17,7 @@ manifest=dict(version='v13',run=run,lanes=lanes,total_jobs=528,datasets=8,
     changes='Continuation scoring, canonical dataset sources, fused accel kernels; independent from V11/V12 outputs')
 (root/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
 Path('logs/launches/stripv13/latest_run.txt').write_text(run+'\n')
-subprocess.run([sys.executable,'stripv13_plots.py',run],check=True)
+subprocess.run([sys.executable,'-m','methods.stripv13.stripv13_plots',run],check=True)
 for lane in lanes:
     session='stripv13_'+lane['lane']
     command=[sys.executable,'-u','cmd/stripv13_reasoning/worker.py','--run',run,'--lane',lane['lane'],

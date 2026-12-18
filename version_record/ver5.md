@@ -1,5 +1,7 @@
 # STRIPv5 — Sensitivity-Tracked Rank allocation for Inference Pruning
 
+> Historical subversions: [v5.1–v5.1](revision_index.md#v5). This base document retains its original scope; related branches are recorded separately.
+
 **Project:** MediaTek_2026_LoRA  
 **Status:** Reference implementation for reasoning and generation. Full-scale matched-budget validation is pending.
 

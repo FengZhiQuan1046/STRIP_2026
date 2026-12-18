@@ -4,11 +4,11 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import torch
 from transformers import AutoTokenizer,LlamaConfig,LlamaForCausalLM
-from stripv13_eval import CACHE,Loader,evaluate
+from methods.stripv13.stripv13_eval import CACHE, Loader, evaluate
 from run_stripv13 import CalibrationModel,calibration
 from run_reasoning import parse_args
-import stripv11_runtime as v11
-import stripv12_runtime as v12
+import methods.stripv11.stripv11_runtime as v11
+import methods.stripv12.stripv12_runtime as v12
 
 torch.set_num_threads(4);torch.manual_seed(42)
 tok=AutoTokenizer.from_pretrained('Qwen/Qwen3-4B',cache_dir=str(CACHE),local_files_only=True)

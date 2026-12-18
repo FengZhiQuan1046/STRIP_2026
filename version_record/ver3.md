@@ -1,5 +1,7 @@
 # ver3: Native DEU Pruning with Sparse Spectral Scaling and Latent KV Compression
 
+> Historical subversions: [v3.1–v3.3](revision_index.md#v3). This base document retains its original scope; related branches are recorded separately.
+
 **Project:** Interpretable_LoRA
 
 **Revision date:** October 30, 2026

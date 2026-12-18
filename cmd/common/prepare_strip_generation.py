@@ -5,8 +5,8 @@ import sys
 
 from datasets import Dataset
 
-from stripv3_data import canonical
-from task_data import format_example
+from methods.stripv3.stripv3_data import canonical
+from data_processing.task_data import format_example
 
 
 SOURCES = {

@@ -12,9 +12,9 @@ from torch.nn import functional as F
 from torch.utils.data import DataLoader
 from transformers import LlamaConfig, LlamaForCausalLM
 
-import fisher_runtime
-import stripv10_runtime as runtime
-from stripv10_packed import PackedEmbedding, PackedLinear, pack, quantize, reference_linear, unpack
+import core.fisher_runtime as fisher_runtime
+import methods.stripv10.stripv10_runtime as runtime
+from methods.stripv10.stripv10_packed import PackedEmbedding, PackedLinear, pack, quantize, reference_linear, unpack
 
 
 class StripV10Test(unittest.TestCase):

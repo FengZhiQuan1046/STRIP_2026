@@ -1,5 +1,7 @@
 # STRIPv13: implementation, mathematical foundations, and experimental protocol
 
+> Current detailed record: [v13.3](ver13.3.md). Historical revisions: [revision index](revision_index.md). Decimal IDs are documentation labels, not renamed experiment IDs.
+
 This document specifies the V13 implementation in this repository. It distinguishes mathematical identities, implementation invariants, modeling assumptions, and empirical claims. It describes the code that runs the experiments, rather than an idealized version of the algorithm.
 
 V13 combines task-specific, training-free MLP compression, evaluation through the local GISP likelihood harness, and accelerated inference adapters. Its compression methods reuse the V11 channel-allocation policy and the latest V12 progressive component-allocation policy. V13 has its own entry point and result directories.
@@ -32,19 +34,19 @@ There is no gradient-based training, LoRA adaptation, learned prompt, or trained
 
 | Source | Responsibility |
 | --- | --- |
-| [run_stripv13.py](run_stripv13.py) | V13 entry point, model loading, guide preparation, method dispatch, final outputs |
-| [stripv13_eval.py](stripv13_eval.py) | GISP task loading, requests, likelihood scores, accuracy and resource measurement |
-| [stripv11_select.py](stripv11_select.py) | Format categories, SVD statistics, channel scores, guide capture |
-| [stripv11_budget.py](stripv11_budget.py) | Bounded global channel allocation and budget-preserving retries |
-| [stripv11_layers.py](stripv11_layers.py) | Split MLP, fixed BF16 matrices, packed INT4 matrices, physical tensor-byte accounting |
-| [stripv11_runtime.py](stripv11_runtime.py) | Ratio-method calibration, selection, verification and final evaluation |
-| [stripv12_runtime.py](stripv12_runtime.py) | Component losses, global equal-thirds allocation and progressive execution |
-| [mlp_baselines.py](mlp_baselines.py) | Baseline MLP conversion and INT8 representation |
-| [accel/integration.py](accel/integration.py) | Temporary accelerated-module substitution and restoration |
-| [accel/w4a16.py](accel/w4a16.py), [accel/split_mlp.py](accel/split_mlp.py) | Packed INT4 GEMM, fused Gate/Up and SwiGLU execution |
-| [accel/component.py](accel/component.py) | INT8 and SVD-factor dequantization/GEMM kernels |
-| [stripv13_plots.py](stripv13_plots.py), [stripv13_resources.py](stripv13_resources.py) | Version-filtered accuracy and resource comparisons |
-| [cmd/stripv13_reasoning/launch.py](cmd/stripv13_reasoning/launch.py), [worker.py](cmd/stripv13_reasoning/worker.py) | tmux launch, queueing and job completion checks |
+| [run_stripv13.py](../run_stripv13.py) | V13 entry point, model loading, guide preparation, method dispatch, final outputs |
+| [stripv13_eval.py](../methods/stripv13/stripv13_eval.py) | GISP task loading, requests, likelihood scores, accuracy and resource measurement |
+| [stripv11_select.py](../methods/stripv11/stripv11_select.py) | Format categories, SVD statistics, channel scores, guide capture |
+| [stripv11_budget.py](../methods/stripv11/stripv11_budget.py) | Bounded global channel allocation and budget-preserving retries |
+| [stripv11_layers.py](../methods/stripv11/stripv11_layers.py) | Split MLP, fixed BF16 matrices, packed INT4 matrices, physical tensor-byte accounting |
+| [stripv11_runtime.py](../methods/stripv11/stripv11_runtime.py) | Ratio-method calibration, selection, verification and final evaluation |
+| [stripv12_runtime.py](../methods/stripv12/stripv12_runtime.py) | Component losses, global equal-thirds allocation and progressive execution |
+| [mlp_baselines.py](../mlp_baselines.py) | Baseline MLP conversion and INT8 representation |
+| [accel/integration.py](../accel/integration.py) | Temporary accelerated-module substitution and restoration |
+| [accel/w4a16.py](../accel/w4a16.py), [accel/split_mlp.py](../accel/split_mlp.py) | Packed INT4 GEMM, fused Gate/Up and SwiGLU execution |
+| [accel/component.py](../accel/component.py) | INT8 and SVD-factor dequantization/GEMM kernels |
+| [stripv13_plots.py](../methods/stripv13/stripv13_plots.py), [stripv13_resources.py](../methods/stripv13/stripv13_resources.py) | Version-filtered accuracy and resource comparisons |
+| [cmd/stripv13_reasoning/launch.py](../cmd/stripv13_reasoning/launch.py), [worker.py](../cmd/stripv13_reasoning/worker.py) | tmux launch, queueing and job completion checks |
 
 The GISP harness is imported from `../GISP/modules/eval/lm-evaluation-harness`, whose package version is 0.4.2. V13 uses that checkout's task definitions and functions directly. This is a checkout-specific alignment, not a promise of equivalence with every later lm-eval release.
 
@@ -531,7 +533,7 @@ The optional reported margin is the correct candidate score minus logsumexp of t
 
 ### 8.3 Datasets and prompts
 
-Counts below come from [the prepared task manifest](logs/launches/stripv13/dataset_manifest.json). All examples in each task-specified evaluation split are retained; no custom deduplication is performed.
+Counts below come from [the prepared task manifest](../logs/launches/stripv13/dataset_manifest.json). All examples in each task-specified evaluation split are retained; no custom deduplication is performed.
 
 | V13 task | GISP task | Evaluation split | Evaluation N | Training N |
 | --- | --- | --- | ---: | ---: |
@@ -787,10 +789,10 @@ Accuracy figures preserve the existing annotated heatmap style. Resource figures
 
 | Check | What it establishes | What it does not establish |
 | --- | --- | --- |
-| [GISP parity check](tests/check_stripv13_gisp.py) | For two examples per task on the same deterministic tiny random LM, V13 `acc`/`acc_norm` agree with GISP's evaluator | Full-dataset parity, every model shape, task-template correctness, or valid SIQA semantics |
-| [Allocation integration check](tests/check_stripv13_allocation.py) | A small model completes the ratio and three SVD allocation/evaluation paths | Real-model quality or throughput |
-| [Existing accel checks](accel/check.py) | W4 and split-MLP outputs agree with reference within test tolerances on checked shapes | Universal bitwise equality or end-to-end speedup |
-| [Component accel checks](tests/check_stripv13_accel.py) | Checked 4/8/16-bit factors, transposed factors, padded widths, mixed projection and INT8 baseline match reference within tolerances | All ranks, all long-sequence workloads, or every hardware configuration |
+| [GISP parity check](../tests/check_stripv13_gisp.py) | For two examples per task on the same deterministic tiny random LM, V13 `acc`/`acc_norm` agree with GISP's evaluator | Full-dataset parity, every model shape, task-template correctness, or valid SIQA semantics |
+| [Allocation integration check](../tests/check_stripv13_allocation.py) | A small model completes the ratio and three SVD allocation/evaluation paths | Real-model quality or throughput |
+| [Existing accel checks](../accel/check.py) | W4 and split-MLP outputs agree with reference within test tolerances on checked shapes | Universal bitwise equality or end-to-end speedup |
+| [Component accel checks](../tests/check_stripv13_accel.py) | Checked 4/8/16-bit factors, transposed factors, padded widths, mixed projection and INT8 baseline match reference within tolerances | All ranks, all long-sequence workloads, or every hardware configuration |
 | Runtime assertions | Budget conservation, permitted precision transitions, complete evaluated sample counts and finite selected logits, where checked | Generalization guarantees or absence of every implementation defect |
 
 Existing validation logs are under `logs/launches/stripv13/`: `gisp_parity_check.log`, `allocation_check.log`, `accel_check.log`, and `component_check.log`. The SIQA defect demonstrates why internal parity tests require an independent semantic audit of actual input sequences.
@@ -819,7 +821,7 @@ No theorem in this document proves that the ratio method outperforms uniform INT
 
 ## 17. Implemented attention pruning coupled to the compressed MLP
 
-Sources: [stripv13_attention.py](stripv13_attention.py), [accel/group_dot.py](accel/group_dot.py), and [accel/benchmark_attention.py](accel/benchmark_attention.py).
+Sources: [stripv13_attention.py](../methods/stripv13/stripv13_attention.py), [accel/group_dot.py](../accel/group_dot.py), and [accel/benchmark_attention.py](../accel/benchmark_attention.py).
 
 ### 17.1 Structural unit and exact masking equivalence
 

@@ -1,5 +1,7 @@
 # ver4 — LoRA-Guided Basis Rotation for Backbone Pruning
 
+> Historical subversions: [v4.1–v4.7](revision_index.md#v4). This base document retains its original scope; related branches are recorded separately.
+
 **Project:** MediaTek_2026_LoRA  
 **Status:** Reasoning reference implementation. Large-model pruning results and semantic selectivity remain to be evaluated.
 

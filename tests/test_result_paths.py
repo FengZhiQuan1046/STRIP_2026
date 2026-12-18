@@ -3,7 +3,7 @@ import subprocess
 import unittest
 from types import SimpleNamespace
 
-from result_paths import ROOT,normalize
+from core.result_paths import ROOT, normalize
 
 
 class ResultPathTest(unittest.TestCase):
