@@ -1,8 +1,10 @@
-# V3–V14 revision index
+# V3–V15 revision index
 
 Decimal IDs below are retrospective documentation IDs. They do not rename historical runs, CLI modes, algorithm IDs, or results. Order follows the evidenced method/protocol evolution; related branches can coexist. A launch record does not prove completion. Retries, seeds and GPU changes with unchanged behavior share a revision. Deleted or incompletely preserved prototypes are labeled explicitly.
 
 V11–V14 current specifications: [v11.4](ver11.4.md), [v12.7](ver12.7.md), [v13.3](ver13.3.md), [v14.10](ver14.10.md).
+
+V15 is an [MLP-only BF16/INT2 method](ver15.md). Its implementation passed small-model checks; pretrained Qwen3-4B results are still pending.
 
 V3–V10 base documents retain their original scope. In particular `ver6.md` describes the original LoRA branch, while `ver6.7.md` records the later pure-prompt layer-order branch; these must not be merged. New V3–V10 minor records are written in English even where the original base specification is in Chinese.
 
@@ -117,3 +119,9 @@ V3–V10 base documents retain their original scope. In particular `ver6.md` des
 | [v14.8](ver14.8.md) | All-eight-task GISP data and scoring alignment | Implemented and audited input/evaluation revision; compression policy remains v2. |
 | [v14.9](ver14.9.md) | Scores-only four-ratio parallel campaign | Historical launched execution-protocol revision; compression algorithm remains v2. |
 | [v14.10](ver14.10.md) | Direct output-error MLP proposals and teacher-KL decisions | Current V14; implemented/tested, no new pretrained experiment launched by this change. Full specification copied below. |
+
+## V15
+
+| ID | Change | Evidence/status |
+|---|---|---|
+| [v15](ver15.md) | MLP-only BF16/INT2 channel allocation with teacher-KL selection | Implemented and small-model tested; pretrained Qwen3-4B campaign underway. |

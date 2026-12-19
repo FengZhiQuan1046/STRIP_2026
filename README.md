@@ -8,7 +8,7 @@ Training, DEU pruning, mixed-precision compression and reasoning/generation expe
 |---|---|
 | `run_reasoning.py`, `run_generation.py`, `run_code.py`, `run_glue.py` | Public task entry points; existing command paths are retained |
 | `run_stripv13.py`, `run_stripv14.py`, `mlp_baselines.py` | Dedicated compression/baseline entry points |
-| [`methods/`](methods/README.md) | V3–V14 algorithm implementations, grouped by version |
+| [`methods/`](methods/README.md) | V3–V15 algorithm implementations, grouped by version |
 | `core/` | Shared runtime integration, logging/configuration, result paths and NPZ storage |
 | `data_processing/` | Task loading, preprocessing and reasoning prompt/label construction |
 | `models/` | Local model/LoRA implementations and copied model infrastructure |

@@ -13,8 +13,10 @@ from methods.stripv6.stripv6_layer_prompt import FrozenAnswerModel, answer_token
 from data_processing.reasoning_prompt_data import choice_labels
 from core.strip_common import evaluate
 from methods.stripv11.stripv11_layers import PackedW4Linear, tensor_bytes
+from core.lowbit import PackedLowBitLinear
 
-BITS = {'baseline4bit': 4, 'baseline8bit': 8, 'baselinebf16': 16}
+BITS = {'baseline1bit': 1, 'baseline2bit': 2, 'baseline4bit': 4,
+        'baseline8bit': 8, 'baselinebf16': 16}
 LENGTH = dict(arcc=200, arce=200, boolq=900, hellaswag=360, obqa=128,
               piqa=240, siqa=128, winogrande=240)
 
@@ -42,8 +44,10 @@ def convert(base, mode):
             if linear.bias is not None or linear.weight.dtype != torch.bfloat16:
                 raise ValueError('Expected bias-free BF16 Qwen3 MLP')
             if bits != 16:
-                cls = PackedW4Linear if bits == 4 else W8Linear
-                setattr(layer.mlp, name, cls(linear.weight))
+                converted = (PackedLowBitLinear(linear.weight, bits) if bits in (1, 2)
+                             else PackedW4Linear(linear.weight) if bits == 4
+                             else W8Linear(linear.weight))
+                setattr(layer.mlp, name, converted)
     return base.eval()
 
 
@@ -55,7 +59,12 @@ def evaluate_gisp_task(base,tokenizer,args,task,output):
     loader=Loader(task,tokenizer,batch=args.batch);score,_=gisp_evaluate(base,loader,'cuda')
     result=dict(run=args.run,mode=args.mode,model=args.model,task=task,optimization_steps=0,
         mlp_weight_bits=BITS[args.mode],model_tensor_bytes=tensor_bytes(base),attention_modified=False,
-        execution_backend='Reference PyTorch dequantization/GEMM',**score)
+        execution_backend=('accel.lowbit fused packed dequantization/GEMM' if BITS[args.mode] in (1, 2)
+                           else 'Reference PyTorch dequantization/GEMM'),
+        quantization_scheme=('groupwise symmetric binary' if BITS[args.mode] == 1
+                             else 'groupwise symmetric four-level' if BITS[args.mode] == 2
+                             else None),group_size=64 if BITS[args.mode] in (1, 2) else None,
+        **score)
     dest.mkdir(parents=True,exist_ok=True)
     with (dest/'predictions.jsonl').open('w') as f:
         for row in loader.last_predictions:f.write(json.dumps(row,ensure_ascii=False)+'\n')

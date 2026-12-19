@@ -1,0 +1,170 @@
+{
+  "version": "stripv15",
+  "algorithm": "mlp_channel_int2_teacher_kl_v1",
+  "model": "Qwen/Qwen3-4B",
+  "run": "v15_cpu_smoke_20261219b",
+  "budget": {
+    "version": "stripv15",
+    "algorithm": "mlp_channel_int2_teacher_kl_v1",
+    "settings": {
+      "savings": 0.5,
+      "tolerance": 0.005,
+      "group_size": 64,
+      "max_positions": 16,
+      "probe_examples": 2,
+      "mlp_max_output_error": 0.05
+    },
+    "before": {
+      "total_bytes": 262928,
+      "attention_bytes": 49280,
+      "mlp_bytes": 196608,
+      "fixed_bytes": 17040
+    },
+    "after": {
+      "total_bytes": 131192,
+      "attention_bytes": 49280,
+      "mlp_bytes": 64872,
+      "fixed_bytes": 17040
+    },
+    "requested_savings": 0.5,
+    "actual_savings": 0.5010345037424695,
+    "target_bytes": 131464,
+    "budget_met": true,
+    "quality_accepted": false,
+    "layers": [
+      {
+        "layer": 0,
+        "int2_channels": 177,
+        "mlp_saved_bytes": 57048,
+        "block_error": 0.013864255510270596,
+        "mlp_output_error": 0.40891021490097046,
+        "quality_accepted": false,
+        "pilot_error": 0.013638232368975878,
+        "teacher_response_kl": 0.0001832195557653904,
+        "semantic_metric": "suffix next-token distribution KL",
+        "teacher_response_kl_increase": 0.0001832195557653904,
+        "teacher_reference_scope": "original complete BF16 model",
+        "original_channels": 256,
+        "int2_fraction": 0.69140625,
+        "probe_split": {
+          "mode": "example halves",
+          "fit_examples": 1,
+          "selection_examples": 1
+        },
+        "candidates": [
+          {
+            "layer": 0,
+            "int2_channels": 175,
+            "mlp_saved_bytes": 56360,
+            "block_error": 0.01388651691377163,
+            "mlp_output_error": 0.39546793699264526,
+            "quality_accepted": false,
+            "pilot_error": 0.013608509674668312,
+            "teacher_response_kl": 0.000185834476724267,
+            "semantic_metric": "suffix next-token distribution KL",
+            "teacher_response_kl_increase": 0.000185834476724267,
+            "teacher_reference_scope": "original complete BF16 model"
+          },
+          {
+            "layer": 0,
+            "int2_channels": 177,
+            "mlp_saved_bytes": 57048,
+            "block_error": 0.013864255510270596,
+            "mlp_output_error": 0.40891021490097046,
+            "quality_accepted": false,
+            "pilot_error": 0.013638232368975878,
+            "teacher_response_kl": 0.0001832195557653904,
+            "semantic_metric": "suffix next-token distribution KL",
+            "teacher_response_kl_increase": 0.0001832195557653904,
+            "teacher_reference_scope": "original complete BF16 model"
+          },
+          {
+            "layer": 0,
+            "int2_channels": 176,
+            "mlp_saved_bytes": 56704,
+            "block_error": 0.013916794210672379,
+            "mlp_output_error": 0.4012352526187897,
+            "quality_accepted": false,
+            "pilot_error": 0.013676435686647892,
+            "teacher_response_kl": 0.00018494029063731432,
+            "semantic_metric": "suffix next-token distribution KL",
+            "teacher_response_kl_increase": 0.00018494029063731432,
+            "teacher_reference_scope": "original complete BF16 model"
+          }
+        ],
+        "actual_model_bytes": 205880
+      },
+      {
+        "layer": 1,
+        "int2_channels": 232,
+        "mlp_saved_bytes": 74688,
+        "block_error": 0.015181174501776695,
+        "mlp_output_error": 0.7001222968101501,
+        "quality_accepted": false,
+        "pilot_error": 0.012755455914884806,
+        "teacher_response_kl": 0.0003196661127731204,
+        "semantic_metric": "suffix next-token distribution KL",
+        "teacher_response_kl_increase": 0.00013644655700773,
+        "teacher_reference_scope": "original complete BF16 model",
+        "original_channels": 256,
+        "int2_fraction": 0.90625,
+        "probe_split": {
+          "mode": "example halves",
+          "fit_examples": 1,
+          "selection_examples": 1
+        },
+        "candidates": [
+          {
+            "layer": 1,
+            "int2_channels": 232,
+            "mlp_saved_bytes": 74688,
+            "block_error": 0.015181174501776695,
+            "mlp_output_error": 0.7001222968101501,
+            "quality_accepted": false,
+            "pilot_error": 0.012755455914884806,
+            "teacher_response_kl": 0.0003196661127731204,
+            "semantic_metric": "suffix next-token distribution KL",
+            "teacher_response_kl_increase": 0.00013644655700773,
+            "teacher_reference_scope": "original complete BF16 model"
+          },
+          {
+            "layer": 1,
+            "int2_channels": 233,
+            "mlp_saved_bytes": 75032,
+            "block_error": 0.015290962532162666,
+            "mlp_output_error": 0.6975882649421692,
+            "quality_accepted": false,
+            "pilot_error": 0.012863342184573412,
+            "teacher_response_kl": 0.0003203045343980193,
+            "semantic_metric": "suffix next-token distribution KL",
+            "teacher_response_kl_increase": 0.00013708497863262892,
+            "teacher_reference_scope": "original complete BF16 model"
+          },
+          {
+            "layer": 1,
+            "int2_channels": 234,
+            "mlp_saved_bytes": 75376,
+            "block_error": 0.01557867880910635,
+            "mlp_output_error": 0.705125629901886,
+            "quality_accepted": false,
+            "pilot_error": 0.013028077315539122,
+            "teacher_response_kl": 0.0003356783417984843,
+            "semantic_metric": "suffix next-token distribution KL",
+            "teacher_response_kl_increase": 0.00015245878603309393,
+            "teacher_reference_scope": "original complete BF16 model"
+          }
+        ],
+        "actual_model_bytes": 131192
+      }
+    ],
+    "attention_saved_bytes": 0,
+    "mlp_dimensions_preserved": true,
+    "calibration_protocol": "task-derived complete answer options; training split only",
+    "compression_seconds": 0.04973798617720604,
+    "membership_artifact": "npz_artifacts/stripv15/synthetic-qwen3/save_0p5/v15_cpu_smoke_20261219b/memberships.npz"
+  },
+  "quality_accepted": false,
+  "evaluation_complete": true,
+  "synthetic_smoke": true,
+  "datasets": {}
+}

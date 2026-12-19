@@ -11,6 +11,8 @@ import torch
 ROOT = Path(__file__).resolve().parents[2]
 HARNESS = ROOT.parent / 'GISP/modules/eval/lm-evaluation-harness'
 CACHE = ROOT.parent / 'cache'
+if not HARNESS.is_dir():
+    HARNESS = CACHE / 'gisp_eval_deps'
 for path in (CACHE/'gisp_eval_deps', HARNESS):
     sys.path.insert(0, str(path))
 os.environ.setdefault('HF_EVALUATE_CACHE', str(CACHE/'evaluate'))

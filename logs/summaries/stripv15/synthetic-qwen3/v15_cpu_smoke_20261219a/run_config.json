@@ -1,0 +1,29 @@
+{
+  "model": "Qwen/Qwen3-4B",
+  "savings": [
+    0.2,
+    0.5
+  ],
+  "tasks": [
+    "arcc",
+    "arce",
+    "boolq",
+    "hellaswag",
+    "obqa",
+    "piqa",
+    "siqa",
+    "winogrande"
+  ],
+  "run": "v15_cpu_smoke_20261219a",
+  "device": "cpu",
+  "batch": 4,
+  "seed": 0,
+  "calibration_tokens": 512000,
+  "calibration_max_length": 512,
+  "probe_examples": 2,
+  "max_positions": 16,
+  "tolerance": 0.005,
+  "mlp_max_output_error": 0.05,
+  "cache_dir": "/workspace/P78123011/cache",
+  "smoke_test": true
+}

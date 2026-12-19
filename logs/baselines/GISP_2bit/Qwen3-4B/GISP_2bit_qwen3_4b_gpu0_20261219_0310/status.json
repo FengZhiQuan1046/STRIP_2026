@@ -1,0 +1,29 @@
+{
+  "name": "GISP_2bit",
+  "model": "Qwen/Qwen3-4B",
+  "run": "GISP_2bit_qwen3_4b_gpu0_20261219_0310",
+  "status": "superseded_before_calibration",
+  "results": {},
+  "config": {
+    "run": "GISP_2bit_qwen3_4b_gpu0_20261219_0310",
+    "tokens": 512000,
+    "iterations": 112,
+    "ratio": 0.7,
+    "eval_batch": 4
+  },
+  "protocol": "GISP native 7-task CMQA, 512000 tokens, first-order global scoring, linear 112-step schedule, skip first 10% and last decoder layer, no rollback",
+  "adaptations": [
+    "Qwen3 native forward preserves q/k norms and explicit head_dim; upstream Qwen2 forward is incompatible",
+    "Selected structures use group-64 four-level packed INT2 instead of zeroing/deletion",
+    "GQA shared K/V remain BF16, matching upstream parameter masking scope (Q/O only)",
+    "Single-sequence calibration batches for 24GB GPU; BF16 reduction order may differ from upstream dynamic batches",
+    "BoolQ dataset alias and Winogrande string/int label normalization use audited existing adapter"
+  ],
+  "source_sha256": {
+    "/workspace/P78123011/STRIP_2026/run_gisp_2bit.py": "754f747fc7095862e92aa49d173bf364fecc132c8e750629cc1087259fc03bb7",
+    "/workspace/P78123011/GISP/external_code/GISP/pruners/grad_sp_global.py": "cbab8ecb26ec8a7acb57dcbd391b02bf6e0117ec2623bbd656d1ec3e8554d047",
+    "methods/gisp_2bit/runtime.py": "2da793519a1195e8d3945a698df107ce4f6274f82721e66772c9309e7411e4dd",
+    "core/lowbit.py": "5e45b37bbb4a4ec0f4faa81ef9f805b230166fb402855995d9919bba45bc75b5"
+  },
+  "replacement_run": "GISP_2bit_qwen3_4b_gpu0_20261219_0259"
+}
