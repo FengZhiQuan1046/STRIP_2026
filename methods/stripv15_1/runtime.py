@@ -30,7 +30,12 @@ def restore_checkpoint(path,device='cpu'):
     config=Qwen3Config.from_dict(saved['model_config'])
     config._attn_implementation='sdpa'
     model=Qwen3ForCausalLM(config).bfloat16().eval().requires_grad_(False)
-    for row in saved['memberships']:
+    memberships=saved.get('memberships')
+    if memberships is None:
+        memberships=[dict(layer=i,indices=saved['state_dict'].get(
+            f'model.layers.{i}.mlp.selected_indices',torch.empty(0,dtype=torch.int32)).tolist())
+            for i in range(config.num_hidden_layers)]
+    for row in memberships:
         if row['indices']:
             layer=model.model.layers[row['layer']]
             layer.mlp=MixedMLP151(layer.mlp,row['indices'])

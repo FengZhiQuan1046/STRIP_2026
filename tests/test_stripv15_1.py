@@ -71,5 +71,12 @@ class V151Tests(unittest.TestCase):
                 restored=restore_checkpoint(checkpoint)
                 ids=torch.randint(1,64,(1,8))
                 torch.testing.assert_close(base(ids).logits,restored(ids).logits,rtol=0,atol=0)
+                from run_stripv15_1 import compact_checkpoint,save_checkpoint
+                compact_checkpoint(checkpoint)
+                compacted=torch.load(checkpoint,weights_only=True)
+                self.assertNotIn('memberships',compacted)
+                torch.testing.assert_close(base(ids).logits,restore_checkpoint(checkpoint)(ids).logits,rtol=0,atol=0)
+                for key,tensor in base.state_dict().items():
+                    self.assertTrue(torch.equal(tensor,compacted['state_dict'][key]))
 
 if __name__=='__main__':unittest.main()

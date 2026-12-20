@@ -83,8 +83,13 @@ $$
 The activity-weighted output-contribution statistic is based on
 
 $$
+z_j(x)=\operatorname{SiLU}\!\left((Gx)_j+b_{G,j}\right)
+\left((Ux)_j+b_{U,j}\right),
+\qquad
 e_j(x)=z_j(x)^2\|D[:,j]\|_2^2.
 $$
+
+For the bias-free Qwen3 MLP, this simplifies to $z_j(x)=\operatorname{SiLU}((Gx)_j)(Ux)_j$: the Gate activation multiplied by the Up activation at the same intermediate channel $j$.
 
 The vector $D[:,j]\in\mathbb R^d$ is Down's $j$-th column. Channel $j$ contributes $D[:,j]z_j(x)$ to the MLP output, so $e_j(x)$ is exactly the squared norm of that channel's individual contribution. It is not the total output energy: contributions from different channels can reinforce or cancel one another. Here $z_j(x)$ is the original-precision activation measured during calibration, before quantizing the candidate branch.
 
