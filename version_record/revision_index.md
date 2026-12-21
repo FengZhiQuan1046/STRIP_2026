@@ -125,3 +125,6 @@ V3–V10 base documents retain their original scope. In particular `ver6.md` des
 | ID | Change | Evidence/status |
 |---|---|---|
 | [v15](ver15.md) | MLP-only BF16/INT2 channel allocation with teacher-KL selection | Implemented and small-model tested; pretrained Qwen3-4B campaign underway. |
+| [v15.3](ver15.3.md) | Add per-layer mean normalization to task/DEU neuron scores before existing global ranking | Implemented; four focused checks passed; GPU0 tmux campaign launched, results pending. |
+| [v15.4](ver15.4.md) | Target-conditioned soft lower/upper MLP quantization bounds with a fixed whole-model byte budget | Implemented; five focused checks and real ARC-C four-target allocation checks passed; GPU0 tmux campaign launched as `v15_4_softbounds_1bit_qwen3_4b_gpu0_20261221_004913`, results pending. |
+| [v15.5](ver15.5.md) | Uniform layer counts with fresh current-model importance every round; no soft bounds | Implemented; six CPU/CUDA functional checks passed, including initial V15.1 score agreement, changed quantized-model gradients and checkpoint recovery. No pretrained campaign launched. |

@@ -1,0 +1,30 @@
+{
+  "run": "GISP_pruning_qwen3_4b_gpu1_20261221_024109",
+  "session": "gisp_pruning_qwen3_4b_gpu1",
+  "physical_gpu": 1,
+  "started_at": "2026-12-21T02:41:09.409524+08:00",
+  "command": [
+    "bash",
+    "cmd/gisp_pruning_reasoning/run.sh",
+    "--run",
+    "GISP_pruning_qwen3_4b_gpu1_20261221_024109",
+    "--tokens",
+    "512000",
+    "--iterations",
+    "112",
+    "--ratio",
+    "0.7",
+    "--eval-batch",
+    "4"
+  ],
+  "log": "/workspace/P78123011/STRIP_2026/logs/launches/GISP_pruning/GISP_pruning_qwen3_4b_gpu1_20261221_024109.log",
+  "report": "/workspace/P78123011/STRIP_2026/docs/reports/GISP_pruning_qwen3_4b_gpu1_20261221_024109.md",
+  "stopped_run": "v15_1_1bit_qwen3_4b_gpu1_20261220_152510",
+  "method": "Original GISP upstream scoring and prune_oneshot zero masking; no low-bit replacement",
+  "evaluation_thresholds": [
+    0.2,
+    0.3,
+    0.4,
+    0.5
+  ]
+}

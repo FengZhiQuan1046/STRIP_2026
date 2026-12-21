@@ -1,0 +1,49 @@
+{
+  "name": "GISP_pruning",
+  "model": "Qwen/Qwen3-4B",
+  "physical_gpu": 1,
+  "run": "GISP_pruning_qwen3_4b_gpu1_20261221_024109",
+  "status": "calibrating",
+  "config": {
+    "run": "GISP_pruning_qwen3_4b_gpu1_20261221_024109",
+    "tokens": 512000,
+    "iterations": 112,
+    "ratio": 0.7,
+    "eval_batch": 4,
+    "resume": false
+  },
+  "results": {},
+  "source_sha256": {
+    "/workspace/P78123011/STRIP_2026/run_gisp_pruning.py": "95dec62c5bd7c2a0f725c1d9ff16e79b0186c843d17c75f7315c7e1c7fa22d1f",
+    "methods/gisp_pruning/runtime.py": "5c58f5ab001a0e86270d01ec4ce0e0b2d0151dc14a0ec4e968da5e735d955cd8",
+    "methods/gisp_2bit/runtime.py": "4ebcc8ad690b76201a92c827425bc124d52b2e23acd6bf940537ec3e039e2c01",
+    "run_gisp_2bit.py": "a3b56016b2bb99fed3d3673c56ba7d7e49174a625a44758309c6759dc81cfa5a",
+    "methods/stripv14/gisp_data.py": "8e7ab940aeea30ebc65eeada7c5404a9ed44f345d87b5f4335a33fa7ce6b2f3c",
+    "methods/stripv14/gisp_obqa.py": "382802afdd4ce22da92a68beb12528144e8de8b4d48f2a44e945f40444f95fac",
+    "methods/stripv14/evaluation.py": "73eeac80ece13f0edc9e0c6d9708babfd9e558802b060ccbaf7e12e7022362c9",
+    "/workspace/P78123011/GISP/modules/data/data_prune_ds.py": "acd3b5cccecc3c1e65ba29baf173810b53ef4e298fed1c6ccad5058601d4ea0e",
+    "/workspace/P78123011/GISP/external_code/GISP/pruners/grad_sp_global.py": "cbab8ecb26ec8a7acb57dcbd391b02bf6e0117ec2623bbd656d1ec3e8554d047",
+    "/workspace/P78123011/GISP/external_code/GISP/pruners/non_uniform_pruner.py": "c0debe803a0b2f52fdd003dfb6107991ddc550e3f3133576c10fad531e966137",
+    "/workspace/P78123011/GISP/external_code/GISP/script/GISP/cmqa/GISPv2_0_llama2_7b_cmqa_ori.yml": "e632a9ba768bc01a626f786dd8b3eaf7561854a04f548f7abd400bc363fff541"
+  },
+  "protocol": "Original GISP first-order global Attention+MLP pruning, native seven-task CMQA calibration, 512000-token budget, 112-step linear schedule toward 0.7, seed 0, skip first 10% and last decoder layer, no rollback or fine-tuning",
+  "adaptations": [
+    "Execute upstream obtain_info_iterative and prune_oneshot directly from the local GISP source.",
+    "Use native Qwen3 SDPA forward, head_dim and q/k norms; upstream Qwen2 forward is incompatible.",
+    "Original GQA masking zeros Q rows and O columns; shared K/V parameters remain unchanged. Native Qwen3 gives equivalent active-head outputs without replacing attention forward.",
+    "Reuse the audited Qwen3 calibration adapter: one-sequence gradient microbatches with exact native batch token weights. BF16 accumulation order can differ from upstream dynamic batches.",
+    "Retain audited BoolQ cache alias and Winogrande string-label normalization.",
+    "Evaluate the upstream dense zero-mask representation. No low-bit conversion, no scale fitting, and no physical matrix shrinking.",
+    "Evaluate the original seven CMQA tasks plus SIQA; SIQA is evaluation-only.",
+    "Stop this trajectory after all four measured decoder-sparsity thresholds are evaluated; later schedule steps are not needed for the requested baseline."
+  ],
+  "progress": {
+    "event": "gradient_progress",
+    "positive": false,
+    "options_done": 2560,
+    "time": "2026-12-21 14:47:08"
+  },
+  "model_revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "step": 35,
+  "structural_ratio": 0.22072070837020874
+}

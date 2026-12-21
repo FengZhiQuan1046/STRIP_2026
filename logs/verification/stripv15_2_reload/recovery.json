@@ -1,0 +1,21 @@
+{
+  "run": "v15_2_1bit_qwen3_4b_gpu0_20261220_224900",
+  "time": "2026-12-20T23:08:05.567911",
+  "cause": "The shared V15.1 reload helper rounded nonpersistent FP32 RoPE inv_freq to BF16 through model.bfloat16(). V15.2 correctly stopped before official evaluation.",
+  "full_model_reproduction": {
+    "original_rope_dtype": "torch.float32",
+    "old_reloaded_rope_dtype": "torch.bfloat16",
+    "different_probe_elements_before_fix": 95319,
+    "probe_elements": 112640,
+    "max_absolute_difference_before_fix": 1.0,
+    "max_absolute_difference_after_fix": 0.0,
+    "different_probe_elements_after_fix": 0
+  },
+  "fix": "V15.2-specific reload reconstructs native RoPE from the Qwen3 config for legacy checkpoints; new checkpoints explicitly save nonpersistent buffers. Resume verifies original non-MLP tensors, registered bytes and recorded complete-student KL before official evaluation.",
+  "unit_tests": {
+    "passed": 4,
+    "failed": 0,
+    "includes_native_fp32_rope_regression": true
+  },
+  "reuse": "Preserve saved ARC-C 0.2 packed checkpoint, original-teacher statistics, all global scores and three accepted exchanges; do not recompress completed weights."
+}

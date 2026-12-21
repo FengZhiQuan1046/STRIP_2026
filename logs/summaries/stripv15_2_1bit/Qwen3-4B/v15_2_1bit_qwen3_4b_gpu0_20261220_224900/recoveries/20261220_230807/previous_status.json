@@ -1,0 +1,60 @@
+{
+  "version": "stripv15.2",
+  "algorithm": "mlp_global_deu_task_int1_kl_exchange_v1",
+  "bits": 1,
+  "model": "Qwen/Qwen3-4B",
+  "run": "v15_2_1bit_qwen3_4b_gpu0_20261220_224900",
+  "config": {
+    "run": "v15_2_1bit_qwen3_4b_gpu0_20261220_224900",
+    "tasks": [
+      "arcc",
+      "arce",
+      "boolq",
+      "hellaswag",
+      "obqa",
+      "piqa",
+      "siqa",
+      "winogrande"
+    ],
+    "savings": [
+      0.2,
+      0.3,
+      0.4,
+      0.5
+    ],
+    "tokens_per_task": 64000,
+    "selection_options": 64,
+    "rank": 128,
+    "batch": 4,
+    "bits": 1,
+    "seed": 0,
+    "resume": false
+  },
+  "status": "failed",
+  "models": {
+    "arcc/0.2": {
+      "task": "arcc",
+      "run": "v15_2_1bit_qwen3_4b_gpu0_20261220_224900_arcc_save_0.2",
+      "bits": 1,
+      "requested_savings": 0.2,
+      "actual_savings": 0.20013046596536643,
+      "initial_kl": 2.467116037381241,
+      "final_kl": 2.4228799711332965,
+      "accepted_exchanges": 3,
+      "quality_accepted": false,
+      "status": "saving_checkpoint",
+      "datasets": {}
+    }
+  },
+  "scope": "Main method, single calibration seed; cross-task evaluation included; research ablations are separate runs",
+  "task": "arcc",
+  "saving": 0.2,
+  "model_revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "progress": {
+    "event": "repair_current_prefix_fit",
+    "options_done": 1344,
+    "options_total": 1380,
+    "time": "2026-12-20 23:01:37"
+  },
+  "error": "AssertionError('Tensor-likes are not equal!\\n\\nMismatched elements: 95319 / 112640 (84.6%)\\nGreatest absolute difference: 1.0 at index (0, 17, 27)\\nGreatest relative difference: inf at index (0, 1, 2162)')"
+}

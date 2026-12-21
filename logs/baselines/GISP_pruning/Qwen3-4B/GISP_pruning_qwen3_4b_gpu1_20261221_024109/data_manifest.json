@@ -1,0 +1,303 @@
+{
+  "boolq": {
+    "builder": "get_boolq",
+    "native_builder": true,
+    "source": "/workspace/P78123011/GISP/modules/data/data_prune_ds.py",
+    "source_sha256": "acd3b5cccecc3c1e65ba29baf173810b53ef4e298fed1c6ccad5058601d4ea0e",
+    "sequence_length": 366,
+    "used_tokens": 73106,
+    "max_tokens": 73142,
+    "seed": 0,
+    "cache_loads": [
+      {
+        "requested": "boolq",
+        "config": null,
+        "split": "train",
+        "resolved": "super_glue",
+        "resolved_config": "boolq",
+        "dataset_fingerprint": "0ea7d22286625949"
+      },
+      {
+        "requested": "boolq",
+        "config": null,
+        "split": "validation",
+        "resolved": "super_glue",
+        "resolved_config": "boolq",
+        "dataset_fingerprint": "e219ab598d932d9d"
+      }
+    ],
+    "corrections": [
+      "Standalone boolq cache alias uses super_glue/boolq; label is exposed as boolean answer"
+    ],
+    "label_mismatches": 0,
+    "dataset": "boolq",
+    "questions": 238,
+    "option_sequences": 476,
+    "positive_sequences": 238,
+    "negative_sequences": 238,
+    "option_counts": [
+      2
+    ],
+    "tensor_sha256": "3446f66a5f9faa9ecf97c23736d25686b8085e4bde13a94a8eac55c210bd320d",
+    "actual_length_min": 366,
+    "actual_length_max": 366,
+    "artifact": "npz_artifacts/GISP_pruning/Qwen3-4B/GISP_pruning_qwen3_4b_gpu1_20261221_024109/boolq_calibration.npz"
+  },
+  "arce": {
+    "builder": "get_arc_easy",
+    "native_builder": true,
+    "source": "/workspace/P78123011/GISP/modules/data/data_prune_ds.py",
+    "source_sha256": "acd3b5cccecc3c1e65ba29baf173810b53ef4e298fed1c6ccad5058601d4ea0e",
+    "sequence_length": 81,
+    "used_tokens": 72932,
+    "max_tokens": 73142,
+    "seed": 0,
+    "cache_loads": [
+      {
+        "requested": "allenai/ai2_arc",
+        "config": "ARC-Easy",
+        "split": "train",
+        "resolved": "allenai/ai2_arc",
+        "resolved_config": "ARC-Easy",
+        "dataset_fingerprint": "3f0efa3624a04562"
+      },
+      {
+        "requested": "allenai/ai2_arc",
+        "config": "ARC-Easy",
+        "split": "validation",
+        "resolved": "allenai/ai2_arc",
+        "resolved_config": "ARC-Easy",
+        "dataset_fingerprint": "85bbde565a00cd05"
+      }
+    ],
+    "corrections": [],
+    "label_mismatches": 0,
+    "dataset": "arce",
+    "questions": 578,
+    "option_sequences": 2311,
+    "positive_sequences": 578,
+    "negative_sequences": 1733,
+    "option_counts": [
+      3,
+      4,
+      5
+    ],
+    "tensor_sha256": "de5b31e071a2894d63cbd43947f7624d5062ab9f32bec3479844ef4f9caa9ac3",
+    "actual_length_min": 81,
+    "actual_length_max": 81,
+    "artifact": "npz_artifacts/GISP_pruning/Qwen3-4B/GISP_pruning_qwen3_4b_gpu1_20261221_024109/arce_calibration.npz"
+  },
+  "arcc": {
+    "builder": "get_arc_challenge",
+    "native_builder": true,
+    "source": "/workspace/P78123011/GISP/modules/data/data_prune_ds.py",
+    "source_sha256": "acd3b5cccecc3c1e65ba29baf173810b53ef4e298fed1c6ccad5058601d4ea0e",
+    "sequence_length": 96,
+    "used_tokens": 73022,
+    "max_tokens": 73142,
+    "seed": 0,
+    "cache_loads": [
+      {
+        "requested": "allenai/ai2_arc",
+        "config": "ARC-Challenge",
+        "split": "train",
+        "resolved": "allenai/ai2_arc",
+        "resolved_config": "ARC-Challenge",
+        "dataset_fingerprint": "4cad81c53cd88966"
+      },
+      {
+        "requested": "allenai/ai2_arc",
+        "config": "ARC-Challenge",
+        "split": "validation",
+        "resolved": "allenai/ai2_arc",
+        "resolved_config": "ARC-Challenge",
+        "dataset_fingerprint": "7ad52fe9b4847f33"
+      }
+    ],
+    "corrections": [],
+    "label_mismatches": 0,
+    "dataset": "arcc",
+    "questions": 529,
+    "option_sequences": 2117,
+    "positive_sequences": 529,
+    "negative_sequences": 1588,
+    "option_counts": [
+      4,
+      5
+    ],
+    "tensor_sha256": "3bbc6b27527b2275361c5d3d6030f4bee89c07e92bed867746394e549abaf0f9",
+    "actual_length_min": 96,
+    "actual_length_max": 96,
+    "artifact": "npz_artifacts/GISP_pruning/Qwen3-4B/GISP_pruning_qwen3_4b_gpu1_20261221_024109/arcc_calibration.npz"
+  },
+  "hellaswag": {
+    "builder": "get_hellaswag",
+    "native_builder": true,
+    "source": "/workspace/P78123011/GISP/modules/data/data_prune_ds.py",
+    "source_sha256": "acd3b5cccecc3c1e65ba29baf173810b53ef4e298fed1c6ccad5058601d4ea0e",
+    "sequence_length": 125,
+    "used_tokens": 73123,
+    "max_tokens": 73142,
+    "seed": 0,
+    "cache_loads": [
+      {
+        "requested": "hellaswag",
+        "config": null,
+        "split": "train",
+        "resolved": "hellaswag",
+        "resolved_config": null,
+        "dataset_fingerprint": "e36a594096044c95"
+      },
+      {
+        "requested": "hellaswag",
+        "config": null,
+        "split": "validation",
+        "resolved": "hellaswag",
+        "resolved_config": null,
+        "dataset_fingerprint": "914d542c5a889f88"
+      }
+    ],
+    "corrections": [],
+    "label_mismatches": 0,
+    "dataset": "hellaswag",
+    "questions": 233,
+    "option_sequences": 932,
+    "positive_sequences": 233,
+    "negative_sequences": 699,
+    "option_counts": [
+      4
+    ],
+    "tensor_sha256": "731b7daa3ccacb4da403c7c0ba1f1712fce9389a1f08a27f8afc6ac763c3f703",
+    "actual_length_min": 125,
+    "actual_length_max": 149,
+    "artifact": "npz_artifacts/GISP_pruning/Qwen3-4B/GISP_pruning_qwen3_4b_gpu1_20261221_024109/hellaswag_calibration.npz"
+  },
+  "obqa": {
+    "builder": "get_openbookqa",
+    "native_builder": true,
+    "source": "/workspace/P78123011/GISP/modules/data/data_prune_ds.py",
+    "source_sha256": "acd3b5cccecc3c1e65ba29baf173810b53ef4e298fed1c6ccad5058601d4ea0e",
+    "sequence_length": 39,
+    "used_tokens": 73124,
+    "max_tokens": 73142,
+    "seed": 0,
+    "cache_loads": [
+      {
+        "requested": "allenai/openbookqa",
+        "config": "main",
+        "split": "train",
+        "resolved": "openbookqa",
+        "resolved_config": "main",
+        "dataset_fingerprint": "ce444f1af7dcbb2b"
+      },
+      {
+        "requested": "allenai/openbookqa",
+        "config": "main",
+        "split": "validation",
+        "resolved": "openbookqa",
+        "resolved_config": "main",
+        "dataset_fingerprint": "f77d50ae1177c468"
+      }
+    ],
+    "corrections": [],
+    "label_mismatches": 0,
+    "dataset": "obqa",
+    "questions": 1211,
+    "option_sequences": 4844,
+    "positive_sequences": 1211,
+    "negative_sequences": 3633,
+    "option_counts": [
+      4
+    ],
+    "tensor_sha256": "c344442734e9eed62c092733aecd09811136f9e2a49b35dc785fd6296e3ce85c",
+    "actual_length_min": 39,
+    "actual_length_max": 42,
+    "artifact": "npz_artifacts/GISP_pruning/Qwen3-4B/GISP_pruning_qwen3_4b_gpu1_20261221_024109/obqa_calibration.npz"
+  },
+  "winogrande": {
+    "builder": "get_winogrande",
+    "native_builder": true,
+    "source": "/workspace/P78123011/GISP/modules/data/data_prune_ds.py",
+    "source_sha256": "acd3b5cccecc3c1e65ba29baf173810b53ef4e298fed1c6ccad5058601d4ea0e",
+    "sequence_length": 33,
+    "used_tokens": 73111,
+    "max_tokens": 73142,
+    "seed": 0,
+    "cache_loads": [
+      {
+        "requested": "winogrande",
+        "config": "winogrande_xl",
+        "split": "train",
+        "resolved": "winogrande",
+        "resolved_config": "winogrande_xl",
+        "dataset_fingerprint": "3448470ec5f4e4f9"
+      },
+      {
+        "requested": "winogrande",
+        "config": "winogrande_xl",
+        "split": "validation",
+        "resolved": "winogrande",
+        "resolved_config": "winogrande_xl",
+        "dataset_fingerprint": "d86221ec28ba3c4f"
+      }
+    ],
+    "corrections": [
+      "String answer 1/2 is normalized to integer for the native builder comparison"
+    ],
+    "label_mismatches": 0,
+    "dataset": "winogrande",
+    "questions": 1674,
+    "option_sequences": 3348,
+    "positive_sequences": 1674,
+    "negative_sequences": 1674,
+    "option_counts": [
+      2
+    ],
+    "tensor_sha256": "44ef0acfb81ae7d7f3b9446f065a862a9098eb24fbc92a100e06b987e00b7d1d",
+    "actual_length_min": 33,
+    "actual_length_max": 33,
+    "artifact": "npz_artifacts/GISP_pruning/Qwen3-4B/GISP_pruning_qwen3_4b_gpu1_20261221_024109/winogrande_calibration.npz"
+  },
+  "piqa": {
+    "builder": "get_piqa",
+    "native_builder": true,
+    "source": "/workspace/P78123011/GISP/modules/data/data_prune_ds.py",
+    "source_sha256": "acd3b5cccecc3c1e65ba29baf173810b53ef4e298fed1c6ccad5058601d4ea0e",
+    "sequence_length": 134,
+    "used_tokens": 73119,
+    "max_tokens": 73142,
+    "seed": 0,
+    "cache_loads": [
+      {
+        "requested": "piqa",
+        "config": null,
+        "split": "train",
+        "resolved": "piqa",
+        "resolved_config": null,
+        "dataset_fingerprint": "d967784d16cf3a1a"
+      },
+      {
+        "requested": "piqa",
+        "config": null,
+        "split": "validation",
+        "resolved": "piqa",
+        "resolved_config": null,
+        "dataset_fingerprint": "c305b46a7e84e936"
+      }
+    ],
+    "corrections": [],
+    "label_mismatches": 0,
+    "dataset": "piqa",
+    "questions": 1107,
+    "option_sequences": 2214,
+    "positive_sequences": 1107,
+    "negative_sequences": 1107,
+    "option_counts": [
+      2
+    ],
+    "tensor_sha256": "c47248314d7f404485fa10eb366c4fc3cc537af38511a7c97e721036c3e99189",
+    "actual_length_min": 134,
+    "actual_length_max": 134,
+    "artifact": "npz_artifacts/GISP_pruning/Qwen3-4B/GISP_pruning_qwen3_4b_gpu1_20261221_024109/piqa_calibration.npz"
+  }
+}

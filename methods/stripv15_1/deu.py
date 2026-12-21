@@ -80,15 +80,15 @@ def teacher_statistics(model,guide,factors,emit=lambda **kw:None):
     return statistics,dict(choice=True,observations=observed[guide.fit_count:],teacher_scope='original complete BF16 model')
 
 @torch.no_grad()
-def channel_scores(mlp,record,factor,statistics,lam=1.,mu=1.):
+def channel_scores(mlp,record,factor,statistics,lam=1.,mu=1.,bits=2):
     device=mlp.down_proj.weight.device;dtype=mlp.down_proj.weight.dtype
     x=record['mlp_x'].to(device);g=statistics['gradients'].to(device).float()
     if len(x)!=len(g):raise ValueError('Teacher gradient / progressive fit input mismatch')
     z=(mlp.act_fn(mlp.gate_proj(x))*mlp.up_proj(x)).float()
-    qg=PackedLowBitLinear(mlp.gate_proj.weight,2).weight(dtype)
-    qu=PackedLowBitLinear(mlp.up_proj.weight,2).weight(dtype)
+    qg=PackedLowBitLinear(mlp.gate_proj.weight,bits).weight(dtype)
+    qu=PackedLowBitLinear(mlp.up_proj.weight,bits).weight(dtype)
     zq=(mlp.act_fn(F.linear(x,qg))*F.linear(x,qu)).float()
-    d=mlp.down_proj.weight.float();dq=PackedLowBitLinear(mlp.down_proj.weight,2).weight(dtype).float()
+    d=mlp.down_proj.weight.float();dq=PackedLowBitLinear(mlp.down_proj.weight,bits).weight(dtype).float()
     a=z.square().mean(0);b=zq.square().mean(0);c=(z*zq).mean(0)
     base=(a*d.square().sum(0)+b*dq.square().sum(0)-2*c*(d*dq).sum(0)).clamp_min(0)
     u=factor['u'].to(device);r=statistics['relevance'].to(device)

@@ -9,6 +9,11 @@ Each `stripvN/` directory owns that version's implementation. Root-level `run_*.
 - [V14](stripv14/README.md): joint structural attention and MLP mixed precision with measured action losses.
 - V15: MLP-only BF16/INT2 channel allocation with original-teacher KL selection; Attention stays BF16.
 
+
+- [V15.4](stripv15_4/README.md): target-conditioned soft lower/upper quantization bounds, adaptive count redistribution and fixed whole-model bytes.
+- [V15.5](stripv15_5/README.md): uniform layer counts with current-model likelihoods, gradients and DEU importance recomputed before every quantization round.
+- [GISP pruning](gisp_pruning/README.md): original upstream global scores and zero-masking pruning with native Qwen3 compatibility, without quantization.
+
 Use explicit package imports, for example `from methods.stripv11.stripv11_runtime import run` or `from methods.stripv14.runtime import CompressionSettings`. This directory contains implementation code; predictions, logs and array artifacts belong in the repository's existing result directories.
 
 [Version history](../version_record/revision_index.md) · [Repository layout](../docs/repository_layout.md)

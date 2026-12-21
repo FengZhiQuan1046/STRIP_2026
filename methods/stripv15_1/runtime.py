@@ -12,14 +12,21 @@ from .deu import channel_scores
 
 ALGORITHM='mlp_channel_int2_deu_dataset_kl_v1'
 
+def algorithm(bits):return f'mlp_channel_int{bits}_deu_dataset_kl_v1'
+
 @dataclass
 class Settings(V15Settings):
     deu_lambda:float=1.
     margin_mu:float=1.
+    bits:int=2
+
+    def validate(self):
+        super().validate()
+        if self.bits not in (1,2):raise ValueError('Expected 1-bit or 2-bit weights')
 
 class MixedMLP151(MixedMLP):
-    def __init__(self,source,indices,group_size=64):
-        super().__init__(source,indices,group_size)
+    def __init__(self,source,indices,group_size=64,bits=2):
+        super().__init__(source,indices,group_size,bits=bits)
         self.register_buffer('selected_indices',torch.tensor(sorted(indices),dtype=torch.int32,device=source.up_proj.weight.device))
 
 class _StopCapture(Exception):pass
@@ -38,7 +45,7 @@ def restore_checkpoint(path,device='cpu'):
     for row in memberships:
         if row['indices']:
             layer=model.model.layers[row['layer']]
-            layer.mlp=MixedMLP151(layer.mlp,row['indices'])
+            layer.mlp=MixedMLP151(layer.mlp,row['indices'],saved.get('group_size',64),bits=saved.get('bits',2))
     model.load_state_dict(saved['state_dict'],strict=True)
     return model.to(device)
 
@@ -92,16 +99,16 @@ def compress(model,guide,factors,statistics,teacher,settings,emit=lambda **kw:No
     metadata_reserve=min(1048576,math.floor(.001*before['total_bytes']))
     target=math.floor((1-settings.savings)*before['total_bytes'])-metadata_reserve
     tolerance=max(0,math.floor(settings.tolerance*before['total_bytes'])-metadata_reserve);layers=model.model.layers
-    tables=[[s-4*k for k,s in enumerate(savings_table(l.mlp))] for l in layers]
+    tables=[[s-4*k for k,s in enumerate(savings_table(l.mlp,settings.group_size,bits=settings.bits))] for l in layers]
     caps=[max(t) for t in tables]
-    if before['total_bytes']-target>sum(caps):raise ValueError('MLP-only INT2 target infeasible')
+    if before['total_bytes']-target>sum(caps):raise ValueError(f'MLP-only INT{settings.bits} target infeasible')
     guide.reset_cache();rows=[];memberships=[]
     allocation=[tensor_bytes(l.mlp) for l in layers]
     for i,layer in enumerate(layers):
         emit(event='layer_start',layer=i,total_layers=len(layers))
         record,fit,selection=capture_layer(model,guide,i,emit)
         factor=torch.load(factors[i],weights_only=True)
-        order,diagnostic=channel_scores(layer.mlp,record,factor,statistics[i],settings.deu_lambda,settings.margin_mu)
+        order,diagnostic=channel_scores(layer.mlp,record,factor,statistics[i],settings.deu_lambda,settings.margin_mu,bits=settings.bits)
         source=layer.mlp;remaining=max(0,tensor_bytes(model)-target)
         required=max(0,remaining-sum(caps[i+1:]))
         desired=max(required,min(caps[i],math.ceil(remaining*allocation[i]/sum(allocation[i:]))))
@@ -110,32 +117,32 @@ def compress(model,guide,factors,statistics,teacher,settings,emit=lambda **kw:No
         reference=semantic_reference(model,i,selection,teacher=teacher)
         outcomes=[]
         for count in counts:
-            chosen=order[:count].tolist();candidate=MixedMLP151(source,chosen) if count else source
+            chosen=order[:count].tolist();candidate=MixedMLP151(source,chosen,settings.group_size,bits=settings.bits) if count else source
             if tensor_bytes(source)-tensor_bytes(candidate)!=tables[i][count]:raise AssertionError('Byte table mismatch')
             layer.mlp=candidate
             try:
                 local=probe_error(layer,fit);block=probe_error(layer,selection)
                 risk=semantic_damage(model,i,selection,reference);error=mlp_damage(candidate,record)
             finally:layer.mlp=source
-            detail=dict(layer=i,int2_channels=count,mlp_output_error=error,quality_accepted=error<=settings.mlp_max_output_error,
+            detail=dict(layer=i,**{f'int{settings.bits}_channels':count},mlp_output_error=error,quality_accepted=error<=settings.mlp_max_output_error,
                 pilot_error=local,block_error=block,mlp_saved_bytes=tables[i][count],**risk)
             outcomes.append((action_key(detail,block),chosen,detail))
             del candidate
             emit(event='candidate',**detail)
         _,chosen,detail=min(outcomes,key=lambda r:r[0])
-        layer.mlp=MixedMLP151(source,chosen) if chosen else source
+        layer.mlp=MixedMLP151(source,chosen,settings.group_size,bits=settings.bits) if chosen else source
         detail.update(candidates=[o[2].copy() for o in outcomes],original_channels=source.up_proj.out_features,
-            int2_fraction=len(chosen)/source.up_proj.out_features,actual_model_bytes=tensor_bytes(model),
+            **{f'int{settings.bits}_fraction':len(chosen)/source.up_proj.out_features},actual_model_bytes=tensor_bytes(model),
             svd_relative_residual=factor['relative_residual'],deu_zero_fallback=statistics[i]['zero_relevance'])
         rows.append(detail);memberships.append(dict(layer=i,indices=chosen))
         if save_layer:save_layer(i,diagnostic,detail,chosen)
         del source,record,fit,selection,diagnostic
-        emit(event='commit_layer',layer=i,int2_channels=len(chosen),actual_model_bytes=detail['actual_model_bytes'])
+        emit(event='commit_layer',layer=i,**{f'int{settings.bits}_channels':len(chosen)},actual_model_bytes=detail['actual_model_bytes'])
         guide.advance(model,i)
     guide.reset_cache();after=sections(model);actual=1-after['total_bytes']/before['total_bytes']
     if after['total_bytes']>target or actual>settings.savings+settings.tolerance:
         raise ValueError(f"Final byte target mismatch: before={before['total_bytes']}, after={after['total_bytes']}, target={target}, actual_saving={actual}")
-    return dict(version='stripv15.1',algorithm=ALGORITHM,settings=asdict(settings),before=before,after=after,
+    return dict(version='stripv15.1',algorithm=algorithm(settings.bits),bits=settings.bits,settings=asdict(settings),before=before,after=after,
         actual_savings=actual,requested_savings=settings.savings,budget_met=True,attention_saved_bytes=0,
         quality_accepted=all(r['quality_accepted'] for r in rows),layers=rows,memberships=memberships,
         metadata_reserve_bytes=metadata_reserve,compression_seconds=time.perf_counter()-start)

@@ -38,8 +38,10 @@ class Settings:
 
 class MixedMLP(nn.Module):
     """All original channels, with matched Gate/Up rows and Down columns in INT2."""
-    def __init__(self, source, indices, group_size=64):
+    def __init__(self, source, indices, group_size=64, bits=2):
         super().__init__()
+        if bits not in (1,2):raise ValueError('Expected 1-bit or 2-bit MLP weights')
+        self.bits=bits
         m = source.up_proj.out_features
         ids = sorted(map(int, indices))
         if len(ids) != len(set(ids)) or any(i < 0 or i >= m for i in ids):
@@ -54,9 +56,10 @@ class MixedMLP(nn.Module):
         self.int2_count = len(ids)
         self.group_size = group_size
         self.act_fn = source.act_fn
-        self.int2_gate = PackedLowBitLinear(source.gate_proj.weight[low_idx], 2, group_size) if ids else None
-        self.int2_up = PackedLowBitLinear(source.up_proj.weight[low_idx], 2, group_size) if ids else None
-        self.int2_down = PackedLowBitLinear(source.down_proj.weight[:,low_idx], 2, group_size) if ids else None
+        # Legacy attribute names are retained for existing 2-bit checkpoint keys.
+        self.int2_gate = PackedLowBitLinear(source.gate_proj.weight[low_idx], bits, group_size) if ids else None
+        self.int2_up = PackedLowBitLinear(source.up_proj.weight[low_idx], bits, group_size) if ids else None
+        self.int2_down = PackedLowBitLinear(source.down_proj.weight[:,low_idx], bits, group_size) if ids else None
         self.bf16_gate = FixedLinear(source.gate_proj.weight[high_idx]) if high else None
         self.bf16_up = FixedLinear(source.up_proj.weight[high_idx]) if high else None
         self.bf16_down = FixedLinear(source.down_proj.weight[:,high_idx]) if high else None
@@ -74,14 +77,15 @@ class MixedMLP(nn.Module):
         return out
 
 
-def savings_table(source, group_size=64):
+def savings_table(source, group_size=64, bits=2):
     """Exact registered-tensor saving for every channel count, including Down padding."""
     h = source.up_proj.in_features
     m = source.up_proj.out_features
     if any(getattr(source, name).bias is not None for name in ('gate_proj','up_proj','down_proj')):
         raise ValueError('V15 requires bias-free Qwen3 MLP projections')
     original = tensor_bytes(source)
-    group_bytes = group_size // 4 + 4
+    if bits not in (1,2):raise ValueError('Expected 1-bit or 2-bit storage table')
+    group_bytes = group_size * bits // 8 + 4
     gate_up_per_channel = 2 * math.ceil(h / group_size) * group_bytes
     return [0] + [original - (3 * h * (m-k) * 2 + k * gate_up_per_channel
                               + h * math.ceil(k / group_size) * group_bytes)
