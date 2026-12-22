@@ -1,0 +1,43 @@
+{
+  "run": "v16_1bit_qwen3_4b_gpu1_20261222_171216",
+  "session": "stripv16_1bit_qwen3_4b_gpu1",
+  "physical_gpu": 1,
+  "started_at": "2026-12-22T17:12:16.773507+08:00",
+  "command": [
+    "bash",
+    "cmd/stripv16_reasoning/run_1bit.sh",
+    "--run",
+    "v16_1bit_qwen3_4b_gpu1_20261222_171216",
+    "--tasks",
+    "arcc",
+    "arce",
+    "boolq",
+    "hellaswag",
+    "obqa",
+    "piqa",
+    "siqa",
+    "winogrande",
+    "--savings",
+    "0.2",
+    "0.3",
+    "0.4",
+    "0.5",
+    "--rounds",
+    "32",
+    "--score-batch",
+    "8"
+  ],
+  "log": "/workspace/P78123011/STRIP_2026/logs/launches/stripv16_1bit/v16_1bit_qwen3_4b_gpu1_20261222_171216.log",
+  "report": "/workspace/P78123011/STRIP_2026/docs/reports/v16_1bit_qwen3_4b_gpu1_20261222_171216.md",
+  "model": "Qwen/Qwen3-4B",
+  "quantization_format": "v16_symmetric_binary_gqa_qkvo_v1",
+  "importance": "Same V15.5 output/DEU/gradient three-term score; shared capture passes; cached first-order QK and bilinear VO",
+  "calibration_tasks": 8,
+  "requested_savings": [
+    0.2,
+    0.3,
+    0.4,
+    0.5
+  ],
+  "rounds": 32
+}

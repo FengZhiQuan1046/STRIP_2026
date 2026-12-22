@@ -1,0 +1,75 @@
+{
+  "version": "V15.6",
+  "recorded_at": "2026-12-21T08:32:11.404930+00:00",
+  "scope": "Independent implementation only; no pretrained experiment launched",
+  "tests": {
+    "command": "RUN_V156_CUDA_TEST=1 CUDA_VISIBLE_DEVICES=0 python -m unittest tests.test_stripv15_6 -v",
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 1.5
+  },
+  "representation": {
+    "sign_bits": 1,
+    "group_size": 64,
+    "scale_dtype": "float32",
+    "offset_dtype": "float32",
+    "full_group_bytes": 16,
+    "effective_bits_per_weight": 2
+  },
+  "checks": [
+    "Stored affine group offsets/scales and exact unpacking including partial groups",
+    "Constant and shifted group reconstruction",
+    "Exact MLP byte costs across Down padding boundaries; frozen input gradients",
+    "Affine channel score agrees with explicit neuron contribution perturbations",
+    "Two current-state rounds, uniform counts, changed gradients, exact mask recovery and strict format-aware checkpoint reload",
+    "Fused BF16/FP16 CUDA forward and exact frozen input derivative",
+    "Whole CUDA student current-state affine importance refresh with unchanged forward values"
+  ],
+  "geometry_feasibility": {
+    "hidden": 2560,
+    "intermediate": 9728,
+    "layers": 36,
+    "original_bytes": 8044936448,
+    "targets": [
+      {
+        "target": 0.2,
+        "rounds": 32,
+        "uniform_count": 3332,
+        "actual_registered_saving": 0.20016226136880477
+      },
+      {
+        "target": 0.3,
+        "rounds": 32,
+        "uniform_count": 4992,
+        "actual_registered_saving": 0.3001403985733512
+      },
+      {
+        "target": 0.4,
+        "rounds": 32,
+        "uniform_count": 6656,
+        "actual_registered_saving": 0.40018719809780157
+      },
+      {
+        "target": 0.5,
+        "rounds": 32,
+        "uniform_count": 8319,
+        "actual_registered_saving": 0.5001710094304526
+      }
+    ]
+  },
+  "compiled_files": [
+    "run_stripv15_6.py",
+    "core/lowbit_affine.py",
+    "accel/lowbit_affine.py",
+    "methods/stripv15_6/scoring.py",
+    "methods/stripv15_6/data.py",
+    "methods/stripv15_6/plotting.py",
+    "methods/stripv15_6/scores.py",
+    "methods/stripv15_6/lowbit.py",
+    "methods/stripv15_6/autograd.py",
+    "methods/stripv15_6/__init__.py",
+    "methods/stripv15_6/runtime.py",
+    "tests/test_stripv15_6.py"
+  ]
+}

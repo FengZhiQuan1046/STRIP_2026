@@ -1,0 +1,48 @@
+{
+  "version": "stripv16",
+  "algorithm": "v16_currentstate_mlp_qkvo_binary_shared_pass_uniform_v1",
+  "quantization_format": "v16_symmetric_binary_gqa_qkvo_v1",
+  "bits": 1,
+  "model": "Qwen/Qwen3-4B",
+  "run": "v16_1bit_qwen3_4b_gpu1_20261222_171216",
+  "config": {
+    "run": "v16_1bit_qwen3_4b_gpu1_20261222_171216",
+    "tasks": [
+      "arcc",
+      "arce",
+      "boolq",
+      "hellaswag",
+      "obqa",
+      "piqa",
+      "siqa",
+      "winogrande"
+    ],
+    "savings": [
+      0.2,
+      0.3,
+      0.4,
+      0.5
+    ],
+    "tokens_per_task": 64000,
+    "selection_options": 64,
+    "rank": 128,
+    "batch": 4,
+    "bits": 1,
+    "rounds": 32,
+    "score_batch": 8,
+    "seed": 0,
+    "resume": false
+  },
+  "status": "compressing",
+  "models": {},
+  "scope": "Main method, single calibration seed; cross-task evaluation included; research ablations are separate runs",
+  "task": "arcc",
+  "saving": 0.2,
+  "model_revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "progress": {
+    "event": "shared_mlp_attention_backward",
+    "options_done": 288,
+    "options_total": 1380,
+    "time": "2026-12-22 17:29:29"
+  }
+}

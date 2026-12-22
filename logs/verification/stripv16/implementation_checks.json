@@ -1,0 +1,36 @@
+{
+  "version": "V16",
+  "recorded_at": "2026-12-22T09:11:49.141108+00:00",
+  "tests": {
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 2.421,
+    "command": "RUN_V16_CUDA_TEST=1 CUDA_VISIBLE_DEVICES=1 python -m unittest tests.test_stripv16 -v"
+  },
+  "followup": "Complete RMSNorm/RoPE/softmax finite-change derivative convergence check added and verified separately",
+  "checks": [
+    "V15.5 MLP gradients/relevance unchanged under shared capture",
+    "Exactly 2*N fit forwards and N backwards, with current packed Attention/MLP gradients",
+    "Analytic norm/RoPE/softmax derivatives and finite-change convergence",
+    "Cached QK/VO score components agree with explicit full-vector references",
+    "No root model forwards during cached candidate scoring",
+    "GQA repeat=4, Q width different from hidden width, exact storage including indices/padding",
+    "Two-round CPU/CUDA compression, strict checkpoint reload and interrupted recovery"
+  ],
+  "compiled_files": [
+    "run_stripv16.py",
+    "tests/test_stripv16.py",
+    "methods/stripv16/statistics.py",
+    "methods/stripv16/scoring.py",
+    "methods/stripv16/data.py",
+    "methods/stripv16/plotting.py",
+    "methods/stripv16/allocation.py",
+    "methods/stripv16/attention.py",
+    "methods/stripv16/lowbit.py",
+    "methods/stripv16/__init__.py",
+    "methods/stripv16/runtime.py"
+  ],
+  "single_line_equations": 12,
+  "pretrained_accuracy_claimed": false
+}
