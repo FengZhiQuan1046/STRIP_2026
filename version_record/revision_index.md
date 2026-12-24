@@ -1,4 +1,4 @@
-# V3–V15 revision index
+# V3–V17 revision index
 
 Decimal IDs below are retrospective documentation IDs. They do not rename historical runs, CLI modes, algorithm IDs, or results. Order follows the evidenced method/protocol evolution; related branches can coexist. A launch record does not prove completion. Retries, seeds and GPU changes with unchanged behavior share a revision. Deleted or incompletely preserved prototypes are labeled explicitly.
 
@@ -134,3 +134,11 @@ V3–V10 base documents retain their original scope. In particular `ver6.md` des
 | ID | Change | Evidence/status |
 |---|---|---|
 | [v16](ver16.md) | Extend the V15.5 three-term importance signal to Attention QK/VO, sharing existing model passes | Implemented; seven focused CPU/CUDA tests and all four real Qwen3-4B 32-round byte schedules passed. Original Down/O DEU bases, analytic first-order QK proxy, GQA coordinates and uniform common-progress allocation. Pretrained scores belong in the live GPU1 report. The affine prototype is separate. |
+| [v16.1](ver16.1.md) | Adapt layer and MLP/QK/VO allocations using joint costs from actual binary packing | Implemented; seven CPU/GPU checks passed, plus all four 32-round full-geometry storage simulations with synthetic costs. Down/O regrouping, paired QK/VO perturbations, exact whole-model byte constraints and shared-pass refresh; no fixed family quotas or per-layer bounds. Pretrained progress belongs in the live GPU0 report. |
+| [v16.2](ver16.2.md) | V16 ablation retaining Output Squared Error and DEU-Weighted Error only for MLP/QK/VO | Implemented; 10 V16.2/V16 CPU checks and one V16.2 CUDA packed-execution/reload check passed. Direct V16 baseline with uniform common-progress allocation and unchanged shared current-student DEU relevance. Separate entry, artifacts and checkpoint identity; no production campaign launched. |
+
+## V17
+
+| ID | Change | Evidence/status |
+|---|---|---|
+| [v17](ver17.md) | Initialize eligible decoder weights in INT4, then progressively select INT1 structures at a target average precision using V16.2's two-term score | Implemented; seven CPU/CUDA checks and both 32-round Qwen3-4B nominal 3/2-bit geometry schedules passed. Real INT4/INT1 packed execution, shared current-state gradients, exact bytes, precision audits and strict round recovery/reload. Effective model bits are reported separately; pretrained progress belongs in the live GPU1 report. |

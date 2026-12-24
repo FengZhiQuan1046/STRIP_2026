@@ -1,7 +1,7 @@
 """Export horizontal V15.0/V15.1 tables without cross-dataset evaluations."""
-import csv
 import hashlib
 import json
+import re
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -15,11 +15,11 @@ TASKS = [
 ]
 TARGETS = [.2, .3, .4, .5]
 V150 = 'v15_qwen3_4b_gpu1_20261219_012310'
+GISP_RUN = 'GISP_pruning_qwen3_4b_gpu1_20261221_024109'
 RUNS = [
     ('V15.1 INT2', 'Storage saving', 'stripv15_1', 'v15_1_qwen3_4b_gpu1_20261219_1358'),
     ('V15.1 INT1', 'Storage saving', 'stripv15_1_1bit', 'v15_1_1bit_qwen3_4b_gpu1_20261220_152510'),
     ('V15.1 INT0 (Zero)', 'Zeroed weight fraction', 'stripv15_1_zero', 'v15_1_zero_fraction_qwen3_4b_gpu0_20261220_155047'),
-    ('V15.1 INT0 (superseded INT2-mask control)', 'Source INT2 saving', 'stripv15_1_zero', 'v15_1_zero_qwen3_4b_gpu0_20261220_153752'),
 ]
 
 
@@ -32,7 +32,22 @@ def metric(record):
         return float(value) * 100
 
 
-def main():
+def baseline_records(read):
+    """Use the user's completed Qwen3-4B GISP run as the displayed baseline."""
+    result = []
+    for target in TARGETS:
+        values = []; sources = []
+        for task, _, _ in TASKS:
+            path = Path('outputs/baselines/GISP_pruning/Qwen3-4B') / GISP_RUN / f'pruned_{target:g}' / task / 'metrics.json'
+            value = metric(json.loads(read(path)))
+            assert value is not None, path
+            values.append(value); sources.append(path)
+        result.append(dict(method='GISP baseline', model='Qwen3-4B', target=target,
+                           values=values, sources=sources))
+    return result
+
+
+def main(baselines_only=False):
     provenance = {}
 
     def read(path):
@@ -40,12 +55,8 @@ def main():
         provenance[str(path)] = hashlib.sha256(raw).hexdigest()
         return raw.decode()
 
-    baseline_path = Path('reference/all_results.csv')
-    baseline = [row for row in csv.DictReader(read(baseline_path).splitlines())
-                if row['model'] == 'Qwen3-4B-Base' and row['eval_suite'] == 'lm_eval'
-                and row['method'] in ('Dense', 'GISP')]
-    assert len(baseline) == 5
-    baseline.sort(key=lambda row: (row['method'] != 'Dense', float(row['setting'] or 0)))
+    baseline = baseline_records(read)
+    gisp_sources = [path for item in baseline for path in item['sources']]
 
     def row(method, model, target, values):
         present = [value for value in values if value is not None]
@@ -56,21 +67,54 @@ def main():
             average, f'{len(present)}/8',
         ]) + ' |'
 
-    base_rows = [row(item['method'] + ' baseline', item['model'],
-                     f"{float(item['setting']):.0%}" if item['setting'] else '0%',
-                     [float(item[column]) if item[column] else None for _, column, _ in TASKS])
+    base_rows = [row(item['method'], item['model'], f"{item['target']:.0%}", item['values'])
                  for item in baseline]
     header = ['Method', 'Backbone', 'Target',
               *[label for _, _, label in TASKS], 'Average', 'Available']
     table_header = ['| ' + ' | '.join(header) + ' |', '| ' + ' | '.join(['---'] * len(header)) + ' |']
     notes = [
         'Scores are percentages. Use `acc_norm` when available and `acc` otherwise, matching the CSV lm-eval metric policy. ARC-C, ARC-E, HellaSwag, OBQA and PIQA use `acc_norm`; BoolQ, SIQA and Winogrande use `acc`.',
-        'GISP and Dense baseline values come only from `reference/all_results.csv`, filtered to `eval_suite=lm_eval`, `model=Qwen3-4B-Base` and `method` in `{Dense, GISP}`. The incompatible `mc_letter` suite is excluded. The CSV contains no V15.0/V15.1 results; those values come from the saved project metrics listed below.',
-        'The CSV labels its backbone `Qwen3-4B-Base`; project runs use `Qwen/Qwen3-4B`. These are retained as different model labels. The table does not establish identical checkpoints or evaluation implementations.',
-        'Targets describe different budgets: INT1/INT2 use whole-model registered storage saving; INT0 (Zero) uses the selected fraction of all model weights; GISP uses its CSV pruning setting. Equal target labels do not establish equal parameter removal or storage. INT0 denotes the zeroing ablation; its tensors remain stored in dense BF16.',
+        f'GISP baseline values come from the completed local Qwen/Qwen3-4B pruning reproduction `{GISP_RUN}`, using its saved per-task metrics.',
+        'GISP and project runs use Qwen/Qwen3-4B.',
+        'Targets describe different budgets: INT1/INT2 use whole-model registered storage saving; INT0 (Zero) uses the selected fraction of all model weights; GISP uses the decoder sparsity threshold of its original pruning trajectory. Equal target labels do not establish equal parameter removal or storage. GISP and INT0 zero-mask tensors remain stored in dense BF16.',
         'Average is the unweighted mean of all eight task scores, recomputed before rounding. It is left blank unless all eight results exist. `—` means unavailable, never zero. A completed target-task evaluation is included even if that model is still undergoing transfer evaluation.',
     ]
     stamp = datetime.now(ZoneInfo('Asia/Taipei')).isoformat(timespec='seconds')
+
+    if baselines_only:
+        replacements = {f'{item["target"]:.0%}': text for item, text in zip(baseline, base_rows)
+                        if item['method'] == 'GISP baseline'}
+        for version in ('15_0', '15_1'):
+            dest = ROOT / f'docs/reports/v{version}_reasoning_results_horizontal.md'
+            lines = [line for line in dest.read_text().splitlines()
+                     if not line.startswith('| Dense baseline |')
+                     and not (line.startswith('|') and 'superseded' in line.lower())
+                     and not (line.startswith('- [') and ('reference/all_results.csv' in line or 'v15_1_zero_qwen3_4b_gpu0_20261220_153752' in line))]
+            for i, line in enumerate(lines):
+                if line.startswith('| GISP baseline |'):
+                    target = [value.strip() for value in line.strip('|').split('|')][2]
+                    lines[i] = replacements[target]
+                elif line.startswith(('GISP and Dense baseline values', 'GISP baseline values')):
+                    lines[i] = notes[1]
+                elif line.startswith(('The CSV labels its backbone', 'GISP and project runs use')):
+                    lines[i] = notes[2]
+                elif line.startswith('Targets describe different budgets:'):
+                    lines[i] = notes[3]
+                elif line.startswith('Each V15.1 task cell uses only'):
+                    lines[i] = 'Each V15.1 task cell uses only `model.datasets[model.task]`; all cross-dataset evaluations are excluded. Available results retain their existing snapshot. INT0 uses the parameter-fraction-matched Zero experiment. No V15.2–V15.5 rows are included.'
+            text = '\n'.join(lines) + '\n'
+            text = re.sub(r'\n<!-- local-gisp-baselines -->.*?<!-- /local-gisp-baselines -->\n', '\n', text, flags=re.S)
+            text += '\n<!-- local-gisp-baselines -->\n' + f'GISP baseline update: {stamp}. Other method score cells retain their existing snapshot.\n\nGISP baseline sources:\n\n'
+            text += '\n'.join(f'- [{path}](../../{path.as_posix()})' for path in gisp_sources)
+            text += '\n<!-- /local-gisp-baselines -->\n'
+            dest.write_text(text)
+            print(f'{dest.relative_to(ROOT)}: local GISP baseline updated')
+        audit = ROOT / 'logs/verification/v15_reasoning_tables/local_gisp_baseline_update.json'
+        audit.parent.mkdir(parents=True, exist_ok=True)
+        audit.write_text(json.dumps(dict(snapshot=stamp, gisp_run=GISP_RUN,
+            metric_policy='acc_norm when available, else acc', other_score_cells_preserved=True,
+            sources=provenance), indent=2) + '\n')
+        return
 
     def write_report(version, groups, sources, extra):
         dest = ROOT / 'docs/reports' / f'v{version.replace(".", "_")}_reasoning_results_horizontal.md'
@@ -82,7 +126,7 @@ def main():
         for note in notes:
             lines.extend([note, ''])
         lines.extend([extra, '', 'Sources:', ''])
-        for path in [baseline_path, *sources]:
+        for path in [*gisp_sources, *sources]:
             lines.append(f'- [{path}](../../{path.as_posix()})')
         dest.write_text('\n'.join(lines) + '\n')
         print(f'{dest.relative_to(ROOT)}: {len(groups)} tables')
@@ -108,14 +152,12 @@ def main():
         for target in TARGETS:
             models = [record for record in status['models'].values()
                       if abs(float(record.get('requested_savings', record.get('source_target', -1))) - target) < 1e-9]
-            if not models and 'superseded' in method:
-                continue
             by_task = {record['task']: record for record in models}
             values = [metric(by_task.get(task, {}).get('datasets', {}).get(task, {})) for task, _, _ in TASKS]
             group = 'INT0 (Zero)' if 'INT0' in method else ('INT1' if 'INT1' in method else 'INT2')
             v151_groups[group].append(row(method, 'Qwen3-4B', f'{target:.0%}', values))
     write_report('15.1', list(v151_groups.items()), v151_sources,
-                 'Each V15.1 task cell uses only `model.datasets[model.task]`; all cross-dataset evaluations are excluded. The INT1 campaign is still running, so this is a snapshot. The superseded INT2-mask Zero control is retained as a separately labeled historical experiment: its target is the source INT2 storage setting, not its actual zeroed weight fraction. The parameter-fraction-matched Zero run is the replacement experiment. No V15.2–V15.5 rows are included.')
+                 'Each V15.1 task cell uses only `model.datasets[model.task]`; all cross-dataset evaluations are excluded. Available results form a snapshot. INT0 uses the parameter-fraction-matched Zero experiment. No V15.2–V15.5 rows are included.')
     audit = ROOT / 'logs/verification/v15_reasoning_tables/source_fingerprints.json'
     audit.parent.mkdir(parents=True, exist_ok=True)
     audit.write_text(json.dumps(dict(snapshot=stamp, metric_policy='acc_norm when available, else acc',
@@ -123,4 +165,7 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--baselines-only', action='store_true', help='Update GISP without refreshing other method score cells')
+    main(parser.parse_args().baselines_only)

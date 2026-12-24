@@ -66,7 +66,7 @@ def draw(version, section, header, rows, *, name=None, title=None, footnotes_ove
     heights = [body_height for row in rows]
     top = .38
     table_height = .27 + sum(heights)
-    footer_height = .14 * (len(footnotes_override) + 1) if footnotes_override else (.70 if section.startswith('INT0') else .55)
+    footer_height = .14 * (len(footnotes_override) + 1) if footnotes_override else .55
     height = top + table_height + footer_height
     fig, ax = plt.subplots(figsize=(width, height))
     fig.subplots_adjust(left=0, right=1, bottom=0, top=1)
@@ -89,16 +89,14 @@ def draw(version, section, header, rows, *, name=None, title=None, footnotes_ove
     ax.hlines(y, left, right, color='black', linewidth=.8)
     previous = None
     for row, row_height in zip(rows, heights):
-        kind = 'old' if 'superseded' in row[0] else ('ours' if row[0].startswith(('V15', 'GISP_2bit')) else ('dense' if row[0].startswith('Dense') else 'gisp'))
+        kind = 'ours' if row[0].startswith(('V15', 'GISP_2bit')) else 'gisp'
         if previous is not None and kind != previous:
-            ax.hlines(y, left, right, color='black', linewidth=.65 if kind != 'old' else .5)
+            ax.hlines(y, left, right, color='black', linewidth=.65)
         for j, text in enumerate(row):
             highlighted = text.startswith('**') and text.endswith('**')
             text = text.replace('**', '')
             if j == 0:
                 text = text.replace(' baseline', '')
-                if 'superseded' in text:
-                    text = 'INT0 (superseded mask control)'
             ax.text(edges[j] + .035 if j < 2 else centers[j], y + row_height / 2, text,
                     fontsize=9.1,
                     ha='left' if j < 2 else 'center', va='center',
@@ -108,12 +106,11 @@ def draw(version, section, header, rows, *, name=None, title=None, footnotes_ove
     ax.hlines(y, left, right, color='black', linewidth=1.4)
     footnotes = [
         'Metric: acc_norm where available; otherwise acc. Average requires all eight tasks. — indicates unavailable. Cross-dataset evaluations are excluded.',
-        'Baseline source: reference/all_results.csv (lm_eval). Baselines: Qwen3-4B-Base; project runs: Qwen3-4B. Checkpoints are not assumed identical.',
-        'Target: INT1/INT2 = storage saving; GISP = pruning setting. Bold: higher score at the same target; ties are both bold.',
+        'GISP: local Qwen3-4B pruning reproduction. Project runs: Qwen3-4B.',
+        'Target: INT1/INT2 = storage saving; GISP = decoder sparsity threshold. Bold: higher same-target score; ties both bold.',
     ]
     if section.startswith('INT0'):
-        footnotes[2] = 'INT0 target = zeroed weight fraction (BF16 storage); GISP = pruning setting. Bold: higher same-target score; ties are both bold.',
-        footnotes.append('Superseded mask control: target denotes source INT2 storage saving, not the zeroed fraction. Historical results are retained separately.')
+        footnotes[2] = 'INT0 target = zeroed weight fraction (BF16 storage); GISP = decoder sparsity threshold. Bold: higher same-target score; ties both bold.'
     if footnotes_override is not None:
         footnotes = footnotes_override
     for i, note in enumerate(footnotes):
